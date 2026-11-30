@@ -1,0 +1,9 @@
+
+Detector: immutable-states
+ERC1400TokensValidator.owner (src/standards/erc1400/ERC1400TokensValidator.sol#10) should be immutable 
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#state-variables-that-could-be-declared-immutable
+src/standards/erc1400/ERC1400TokensValidator.sol analyzed (1 contracts with 102 detectors), 1 result(s) found
+Multiple frameworks detected: Foundry, solc, Solc-json. Using Foundry (highest priority). Use --compile-force-framework to override.
+'forge clean' running (wd: /home/zidan/Documents/Github/erc-lot-benchmark)
+'forge config --json' running
+'forge build --build-info --deny never src/standards/erc1400/ERC1400TokensValidator.sol' running (wd: /home/zidan/Documents/Github/erc-lot-benchmark)

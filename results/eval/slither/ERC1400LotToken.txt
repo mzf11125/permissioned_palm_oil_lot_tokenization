@@ -1,0 +1,83 @@
+
+Detector: incorrect-equality
+LotTokenBase._baseMerge(uint256[]) (src/common/LotTokenBase.sol#148-175) uses a dangerous strict equality:
+	- _lots[id].createdAt == 0 (src/common/LotTokenBase.sol#156)
+LotTokenBase._baseMerge(uint256[]) (src/common/LotTokenBase.sol#148-175) uses a dangerous strict equality:
+	- _lots[id].mass == 0 (src/common/LotTokenBase.sol#158)
+LotTokenBase._baseRetire(uint256,uint256) (src/common/LotTokenBase.sol#177-189) uses a dangerous strict equality:
+	- _lots[lotId].createdAt == 0 (src/common/LotTokenBase.sol#178)
+LotTokenBase._baseSplit(uint256,uint256[]) (src/common/LotTokenBase.sol#109-146) uses a dangerous strict equality:
+	- _lots[parentLotId].createdAt == 0 (src/common/LotTokenBase.sol#113)
+ERC1400LotToken._canTransferByPartition(bytes32,address,uint256,bytes) (src/standards/erc1400/ERC1400LotToken.sol#130-152) uses a dangerous strict equality:
+	- _lots[lotId].createdAt == 0 (src/standards/erc1400/ERC1400LotToken.sol#139)
+LotTokenBase.acceptSignedClaim(uint256,ILotToken.ComplianceClaim,bytes) (src/common/LotTokenBase.sol#68-88) uses a dangerous strict equality:
+	- _lots[lotId].createdAt == 0 (src/common/LotTokenBase.sol#73)
+LotTokenBase.freeze(uint256) (src/common/LotTokenBase.sol#56-60) uses a dangerous strict equality:
+	- _lots[lotId].createdAt == 0 (src/common/LotTokenBase.sol#57)
+LotTokenBase.getLot(uint256) (src/common/LotTokenBase.sol#46-49) uses a dangerous strict equality:
+	- _lots[lotId].createdAt == 0 (src/common/LotTokenBase.sol#47)
+LotTokenBase.isLotFrozen(uint256) (src/common/LotTokenBase.sol#51-54) uses a dangerous strict equality:
+	- _lots[lotId].createdAt == 0 (src/common/LotTokenBase.sol#52)
+LotTokenBase.unfreeze(uint256) (src/common/LotTokenBase.sol#62-66) uses a dangerous strict equality:
+	- _lots[lotId].createdAt == 0 (src/common/LotTokenBase.sol#63)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#dangerous-strict-equalities
+
+Detector: missing-zero-check
+LotTokenBase.setTrustedClaimIssuer(address)._issuer (src/common/LotTokenBase.sol#42) lacks a zero-check on :
+		- trustedClaimIssuer = _issuer (src/common/LotTokenBase.sol#43)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#missing-zero-address-validation
+
+Detector: timestamp
+LotTokenBase.getLot(uint256) (src/common/LotTokenBase.sol#46-49) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _lots[lotId].createdAt == 0 (src/common/LotTokenBase.sol#47)
+LotTokenBase.isLotFrozen(uint256) (src/common/LotTokenBase.sol#51-54) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _lots[lotId].createdAt == 0 (src/common/LotTokenBase.sol#52)
+LotTokenBase.freeze(uint256) (src/common/LotTokenBase.sol#56-60) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _lots[lotId].createdAt == 0 (src/common/LotTokenBase.sol#57)
+LotTokenBase.unfreeze(uint256) (src/common/LotTokenBase.sol#62-66) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _lots[lotId].createdAt == 0 (src/common/LotTokenBase.sol#63)
+LotTokenBase.acceptSignedClaim(uint256,ILotToken.ComplianceClaim,bytes) (src/common/LotTokenBase.sol#68-88) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _lots[lotId].createdAt == 0 (src/common/LotTokenBase.sol#73)
+	- block.timestamp > claim.validUntil (src/common/LotTokenBase.sol#75)
+LotTokenBase._baseSplit(uint256,uint256[]) (src/common/LotTokenBase.sol#109-146) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _lots[parentLotId].createdAt == 0 (src/common/LotTokenBase.sol#113)
+	- totalChildMass != parentMass (src/common/LotTokenBase.sol#123)
+LotTokenBase._baseMerge(uint256[]) (src/common/LotTokenBase.sol#148-175) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _lots[id].createdAt == 0 (src/common/LotTokenBase.sol#156)
+	- _lots[id].mass == 0 (src/common/LotTokenBase.sol#158)
+LotTokenBase._baseRetire(uint256,uint256) (src/common/LotTokenBase.sol#177-189) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _lots[lotId].createdAt == 0 (src/common/LotTokenBase.sol#178)
+	- amount == 0 || amount > _lots[lotId].mass (src/common/LotTokenBase.sol#180)
+ERC1400LotToken.split(uint256,uint256[]) (src/standards/erc1400/ERC1400LotToken.sol#53-69) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _balancesByPartition[parentPartition][msg.sender] < lotMass (src/standards/erc1400/ERC1400LotToken.sol#59)
+ERC1400LotToken.merge(uint256[]) (src/standards/erc1400/ERC1400LotToken.sol#71-89) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _balancesByPartition[part][msg.sender] < m (src/standards/erc1400/ERC1400LotToken.sol#79)
+ERC1400LotToken._canTransferByPartition(bytes32,address,uint256,bytes) (src/standards/erc1400/ERC1400LotToken.sol#130-152) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _lots[lotId].createdAt == 0 (src/standards/erc1400/ERC1400LotToken.sol#139)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+
+Detector: naming-convention
+Parameter LotTokenBase.setTrustedClaimIssuer(address)._issuer (src/common/LotTokenBase.sol#42) is not in mixedCase
+Parameter ERC1400LotToken.setValidator(address)._validator (src/standards/erc1400/ERC1400LotToken.sol#35) is not in mixedCase
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#conformance-to-solidity-naming-conventions
+
+Detector: immutable-states
+ERC1400TokensValidator.owner (src/standards/erc1400/ERC1400TokensValidator.sol#10) should be immutable 
+LotTokenBase.owner (src/common/LotTokenBase.sol#17) should be immutable 
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#state-variables-that-could-be-declared-immutable
+src/standards/erc1400/ERC1400LotToken.sol analyzed (16 contracts with 102 detectors), 26 result(s) found
+Multiple frameworks detected: Foundry, solc, Solc-json. Using Foundry (highest priority). Use --compile-force-framework to override.
+'forge clean' running (wd: /home/zidan/Documents/Github/erc-lot-benchmark)
+'forge config --json' running
+'forge build --build-info --deny never src/standards/erc1400/ERC1400LotToken.sol' running (wd: /home/zidan/Documents/Github/erc-lot-benchmark)

@@ -1,0 +1,9 @@
+emit DeploymentGas(contractType: "Compliance", gasUsed: 334794
+emit DeploymentGas(contractType: "ComplianceVoucherValidator", gasUsed: 436850
+emit DeploymentGas(contractType: "ERC1155LotToken", gasUsed: 2382745
+emit DeploymentGas(contractType: "ERC1400LotToken", gasUsed: 2197877
+emit DeploymentGas(contractType: "ERC1400TokensValidator", gasUsed: 196231
+emit DeploymentGas(contractType: "ERC3643LotToken", gasUsed: 3207219
+emit DeploymentGas(contractType: "ERC7518LotToken", gasUsed: 3093944
+emit DeploymentGas(contractType: "IdentityRegistry", gasUsed: 354182
+emit DeploymentGas(contractType: "OnchainID", gasUsed: 416675

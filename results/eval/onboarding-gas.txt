@@ -1,0 +1,6 @@
+emit Onboard(standard: "ERC1400", step: "validator.setVerification", gas: 52555 [5.255e4])
+emit Onboard(standard: "ERC7518", step: "validator.setVerification", gas: 52553 [5.255e4])
+emit Onboard(standard: "ERC3643", step: "deploy OnchainID", gas: 496471 [4.964e5])
+emit Onboard(standard: "ERC3643", step: "registry.registerIdentity", gas: 77185 [7.718e4])
+emit Onboard(standard: "ERC3643", step: "identity.addClaim (1 claim)
+emit Onboard(standard: "ERC3643", step: "identity.addClaim (1 claim)", gas: 119950

@@ -1,0 +1,87 @@
+{
+  "success": true,
+  "error": null,
+  "results": {
+    "detectors": [
+      {
+        "elements": [
+          {
+            "type": "variable",
+            "name": "owner",
+            "source_mapping": {
+              "start": 321,
+              "length": 20,
+              "filename_relative": "src/standards/erc1400/ERC1400TokensValidator.sol",
+              "filename_absolute": "/home/zidan/Documents/Github/erc-lot-benchmark/src/standards/erc1400/ERC1400TokensValidator.sol",
+              "filename_short": "src/standards/erc1400/ERC1400TokensValidator.sol",
+              "is_dependency": false,
+              "lines": [
+                10
+              ],
+              "starting_column": 5,
+              "ending_column": 25
+            },
+            "type_specific_fields": {
+              "parent": {
+                "type": "contract",
+                "name": "ERC1400TokensValidator",
+                "source_mapping": {
+                  "start": 283,
+                  "length": 779,
+                  "filename_relative": "src/standards/erc1400/ERC1400TokensValidator.sol",
+                  "filename_absolute": "/home/zidan/Documents/Github/erc-lot-benchmark/src/standards/erc1400/ERC1400TokensValidator.sol",
+                  "filename_short": "src/standards/erc1400/ERC1400TokensValidator.sol",
+                  "is_dependency": false,
+                  "lines": [
+                    9,
+                    10,
+                    11,
+                    12,
+                    13,
+                    14,
+                    15,
+                    16,
+                    17,
+                    18,
+                    19,
+                    20,
+                    21,
+                    22,
+                    23,
+                    24,
+                    25,
+                    26,
+                    27,
+                    28,
+                    29,
+                    30,
+                    31,
+                    32,
+                    33,
+                    34,
+                    35,
+                    36,
+                    37,
+                    38,
+                    39,
+                    40
+                  ],
+                  "starting_column": 1,
+                  "ending_column": 2
+                }
+              }
+            }
+          }
+        ],
+        "description": "ERC1400TokensValidator.owner (src/standards/erc1400/ERC1400TokensValidator.sol#10) should be immutable \n",
+        "markdown": "[ERC1400TokensValidator.owner](src/standards/erc1400/ERC1400TokensValidator.sol#L10) should be immutable \n",
+        "first_markdown_element": "src/standards/erc1400/ERC1400TokensValidator.sol#L10",
+        "id": "3642227c96535a5a5f71f043dd3f1e2de1123aad18ed0abc1c2f716b5ca62887",
+        "check": "immutable-states",
+        "impact": "Optimization",
+        "confidence": "High",
+        "reference": "https://github.com/crytic/slither/wiki/Detector-Documentation#state-variables-that-could-be-declared-immutable"
+      }
+    ]
+  }
+}

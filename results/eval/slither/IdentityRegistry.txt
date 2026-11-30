@@ -1,0 +1,9 @@
+
+Detector: immutable-states
+IdentityRegistry.owner (src/standards/erc3643/IdentityRegistry.sol#12) should be immutable 
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#state-variables-that-could-be-declared-immutable
+src/standards/erc3643/IdentityRegistry.sol analyzed (3 contracts with 102 detectors), 1 result(s) found
+Multiple frameworks detected: Foundry, solc, Solc-json. Using Foundry (highest priority). Use --compile-force-framework to override.
+'forge clean' running (wd: /home/zidan/Documents/Github/erc-lot-benchmark)
+'forge config --json' running
+'forge build --build-info --deny never src/standards/erc3643/IdentityRegistry.sol' running (wd: /home/zidan/Documents/Github/erc-lot-benchmark)

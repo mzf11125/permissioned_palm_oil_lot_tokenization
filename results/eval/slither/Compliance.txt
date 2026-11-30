@@ -1,0 +1,10 @@
+
+Detector: immutable-states
+Compliance.maxHolders (src/standards/erc3643/Compliance.sol#15) should be immutable 
+Compliance.owner (src/standards/erc3643/Compliance.sol#11) should be immutable 
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#state-variables-that-could-be-declared-immutable
+src/standards/erc3643/Compliance.sol analyzed (2 contracts with 102 detectors), 2 result(s) found
+Multiple frameworks detected: Foundry, solc, Solc-json. Using Foundry (highest priority). Use --compile-force-framework to override.
+'forge clean' running (wd: /home/zidan/Documents/Github/erc-lot-benchmark)
+'forge config --json' running
+'forge build --build-info --deny never src/standards/erc3643/Compliance.sol' running (wd: /home/zidan/Documents/Github/erc-lot-benchmark)
