@@ -53,13 +53,13 @@ abstract contract LotTokenBase is ILotToken, EIP712 {
         return _lots[lotId].isFrozen;
     }
 
-    function freeze(uint256 lotId) external virtual override {
+    function freeze(uint256 lotId) public virtual override {
         if (_lots[lotId].createdAt == 0) revert LotNotFound(lotId);
         _lots[lotId].isFrozen = true;
         emit LotFrozen(lotId);
     }
 
-    function unfreeze(uint256 lotId) external virtual override {
+    function unfreeze(uint256 lotId) public virtual override {
         if (_lots[lotId].createdAt == 0) revert LotNotFound(lotId);
         _lots[lotId].isFrozen = false;
         emit LotUnfrozen(lotId);
