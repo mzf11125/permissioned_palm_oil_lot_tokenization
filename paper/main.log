@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.11.20)  30 NOV 2026 16:11
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.11.20)  30 NOV 2026 22:22
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -355,118 +355,105 @@ File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 )
 Underfull \vbox (badness 1558) has occurred while \output is active []
 
+<figures/fig-standards.pdf, id=10, 379.4175pt x 120.45pt>
+File: figures/fig-standards.pdf Graphic file (type pdf)
+<use figures/fig-standards.pdf>
+Package pdftex.def Info: figures/fig-standards.pdf  used on input line 60.
+(pdftex.def)             Requested size: 495.36346pt x 157.2613pt.
 
-Underfull \hbox (badness 1360) in paragraph at lines 60--61
+Underfull \hbox (badness 1360) in paragraph at lines 67--68
 []\OT1/ptm/m/n/10 We eval-u-ate four can-di-date to-ken stan-dards from the
  []
 
-LaTeX Font Info:    Trying to load font information for OT1+pcr on input line 6
-6.
+LaTeX Font Info:    Trying to load font information for OT1+pcr on input line 7
+3.
 (/usr/share/texlive/texmf-dist/tex/latex/psnfss/ot1pcr.fd
 File: ot1pcr.fd 2001/06/04 font definitions for OT1/pcr.
 )
-Underfull \hbox (badness 10000) in paragraph at lines 69--71
+Underfull \hbox (badness 10000) in paragraph at lines 76--78
 \OT1/ptm/m/n/10 The core op-er-a-tional meth-ods com-prise
  []
 
 [2]
-Underfull \hbox (badness 6141) in paragraph at lines 83--84
-\OT1/ptm/m/n/10 via the in-ter-face method \OT1/pcr/m/n/10 canTransfer(address
+Underfull \hbox (badness 5133) in paragraph at lines 101--102
+\OT1/ptm/m/n/10 The stan-dard uni-fies a co-or-di-nated set of in-ter-faces.
  []
 
 
-Underfull \hbox (badness 7291) in paragraph at lines 83--84
-\OT1/pcr/m/n/10 _from, address _to, uint256 _value)\OT1/ptm/m/n/10 , ver-i-
+Underfull \hbox (badness 1527) in paragraph at lines 101--102
+\OT1/ptm/m/n/10 ERC-1410 tracks par-tially fun-gi-ble bal-ances across par-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 110--111
-[]\OT1/ptm/m/it/10 ERC-1594 (Core Se-cu-rity To-ken): \OT1/ptm/m/n/10 In-tro-du
-ces
+Underfull \hbox (badness 5446) in paragraph at lines 101--102
+\OT1/ptm/m/n/10 ti-tions us-ing \OT1/pcr/m/n/10 balanceOfByPartition \OT1/ptm/m
+/n/10 and ex-e-cutes
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 110--111
-\OT1/ptm/m/n/10 trans-fer val-i-da-tion func-tions, specif-i-cally
+Underfull \hbox (badness 2781) in paragraph at lines 101--102
+\OT1/ptm/m/n/10 par-ti-tion trans-fers via \OT1/pcr/m/n/10 transferByPartition\
+OT1/ptm/m/n/10 . ERC-
  []
 
+[3 <./figures/fig-standards.pdf>]
+<figures/fig-lifecycle.pdf, id=48, 189.70876pt x 169.38281pt>
+File: figures/fig-lifecycle.pdf Graphic file (type pdf)
+<use figures/fig-lifecycle.pdf>
+Package pdftex.def Info: figures/fig-lifecycle.pdf  used on input line 121.
+(pdftex.def)             Requested size: 246.95892pt x 220.5026pt.
+ [4 <./figures/fig-lifecycle.pdf>]
+<figures/fig-harness.pdf, id=103, 189.70876pt x 143.03438pt>
+File: figures/fig-harness.pdf Graphic file (type pdf)
+<use figures/fig-harness.pdf>
+Package pdftex.def Info: figures/fig-harness.pdf  used on input line 162.
+(pdftex.def)             Requested size: 246.95892pt x 186.20218pt.
 
-Underfull \hbox (badness 10000) in paragraph at lines 110--111
-\OT1/pcr/m/n/10 canTransferByPartition\OT1/ptm/m/n/10 , re-turn-ing a sta-tus
- []
-
-[3]
-Underfull \hbox (badness 2158) in paragraph at lines 177--178
-[]\OT1/ptm/m/it/10 Split ($[]$): \OT1/ptm/m/n/10 Takes an ac-tive par-ent lot $
-\OML/cmm/m/it/10 L[]$ \OT1/ptm/m/n/10 with
- []
-
-
-Underfull \hbox (badness 1817) in paragraph at lines 177--178
-\OT1/ptm/m/n/10 quan-tity $\OML/cmm/m/it/10 Q[]$ \OT1/ptm/m/n/10 and di-vides i
-t into $\OML/cmm/m/it/10 N$ \OT1/ptm/m/n/10 daugh-ter lots
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 177--178
-\OMS/cmsy/m/n/10 f\OML/cmm/m/it/10 L[]; [] ; L[]\OMS/cmsy/m/n/10 g$ \OT1/ptm/m/
-n/10 with cor-re-spond-ing quan-ti-ties
- []
-
-[4]
-Underfull \hbox (badness 8170) in paragraph at lines 225--226
+Underfull \hbox (badness 8170) in paragraph at lines 175--176
 []\OT1/ptm/m/n/10 To en-sure ex-per-i-men-tal fair-ness, we en-gi-neered a
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 225--226
+Underfull \hbox (badness 10000) in paragraph at lines 175--176
 \OT1/ptm/m/n/10 uni-fied wrap-per in-ter-face, \OT1/pcr/m/n/10 ILotToken\OT1/pt
 m/m/n/10 , im-ple-mented
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 225--226
+Underfull \hbox (badness 10000) in paragraph at lines 175--176
 \OT1/ptm/m/n/10 across all four can-di-date back-ends. The in-ter-face
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 225--226
+Underfull \hbox (badness 10000) in paragraph at lines 175--176
 \OT1/ptm/m/n/10 stan-dard-izes six core life-cy-cle meth-ods: \OT1/pcr/m/n/10 m
 intLot\OT1/ptm/m/n/10 ,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 225--226
+Underfull \hbox (badness 10000) in paragraph at lines 175--176
 \OT1/pcr/m/n/10 splitLot\OT1/ptm/m/n/10 , \OT1/pcr/m/n/10 mergeLots\OT1/ptm/m/n
 /10 , \OT1/pcr/m/n/10 retireLot\OT1/ptm/m/n/10 , \OT1/pcr/m/n/10 freezeLot\OT1/
 ptm/m/n/10 ,
  []
 
-
-Underfull \hbox (badness 4467) in paragraph at lines 235--236
-[]\OT1/ptm/m/it/10 Unauthorized Trans-fer Re-jec-tion: \OT1/ptm/m/n/10 Any in-v
-o-ca-tion of
+[5 <./figures/fig-harness.pdf>]
+Underfull \hbox (badness 10000) in paragraph at lines 195--196
+ \OT1/ptm/m/it/10 b) Byte-code Foot-print and Com-plex-ity: [][] \OT1/ptm/m/n/1
+0 [TODO-
  []
 
 
-Underfull \hbox (badness 2277) in paragraph at lines 235--236
-\OT1/pcr/m/n/10 transferLotWithClaim \OT1/ptm/m/n/10 ex-e-cuted with-out a vali
-d
+Underfull \hbox (badness 6792) in paragraph at lines 195--196
+\OT1/ptm/m/n/10 RESULTS-BYTECODE: In-sert com-piled byte-code size
  []
 
 
-Underfull \hbox (badness 2452) in paragraph at lines 236--237
-[]\OT1/ptm/m/it/10 Freeze Im-mutabil-ity: \OT1/ptm/m/n/10 When-ever \OT1/pcr/m/
-n/10 freezeLot(lotId,
+Underfull \hbox (badness 1365) in paragraph at lines 195--196
+\OT1/ptm/m/n/10 com-par-i-son high-light-ing prox-im-ity to EIP-170 limit and
  []
 
-
-Underfull \hbox (badness 2573) in paragraph at lines 252--253
-[]\OT1/pcr/m/n/10 results/gas.csv\OT1/ptm/m/n/10 : Gas con-sump-tion mea-sure-m
-ents
- []
-
-[5] (./main.bbl
+(./main.bbl
 Underfull \hbox (badness 6316) in paragraph at lines 95--98
 []\OT1/ptm/m/n/8 ------, ``Se-cu-rity En-hance-ment and Per-for-mance As-sess-m
 ent in
@@ -497,33 +484,29 @@ L3 programming layer <2026-03-20>
  ***********
  ) 
 Here is how much of TeX's memory you used:
- 4756 strings out of 469296
- 74115 string characters out of 5465560
- 506747 words of memory out of 6000000
- 33533 multiletter control sequences out of 15000+600000
- 671057 words of font info for 122 fonts, out of 8000000 for 9000
+ 4768 strings out of 469296
+ 74706 string characters out of 5465560
+ 504679 words of memory out of 6000000
+ 33549 multiletter control sequences out of 15000+600000
+ 666126 words of font info for 115 fonts, out of 8000000 for 9000
  36 hyphenation exceptions out of 8191
- 57i,17n,65p,1603b,310s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 57i,8n,65p,1603b,355s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></us
 r/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/shar
-e/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb></usr/share/texli
-ve/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb></usr/share/texlive/texm
-f-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></usr/share/texlive/texmf-dist/
-fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/t
-ype1/public/amsfonts/cm/cmr6.pfb></usr/share/texlive/texmf-dist/fonts/type1/pub
-lic/amsfonts/cm/cmr7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsf
-onts/cm/cmsy10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/c
-m/cmsy7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8
-.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.
-pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/courier/ucrr8a.pfb></usr/sha
-re/texlive/texmf-dist/fonts/type1/urw/times/utmb8a.pfb></usr/share/texlive/texm
-f-dist/fonts/type1/urw/times/utmbi8a.pfb></usr/share/texlive/texmf-dist/fonts/t
-ype1/urw/times/utmr8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/
-utmri8a.pfb>
-Output written on main.pdf (6 pages, 210919 bytes).
+e/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb></usr/share/texli
+ve/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/share/texlive/texm
+f-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></usr/share/texlive/texmf-dist/f
+onts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/texmf-dist/fonts/t
+ype1/public/amsfonts/cm/cmsy7.pfb></usr/share/texlive/texmf-dist/fonts/type1/pu
+blic/amsfonts/symbols/msbm10.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw
+/courier/ucrr8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmb8a
+.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmbi8a.pfb></usr/sha
+re/texlive/texmf-dist/fonts/type1/urw/times/utmr8a.pfb></usr/share/texlive/texm
+f-dist/fonts/type1/urw/times/utmri8a.pfb>
+Output written on main.pdf (6 pages, 298539 bytes).
 PDF statistics:
- 109 PDF objects out of 1000 (max. 8388607)
- 66 compressed objects within 1 object stream
+ 205 PDF objects out of 1000 (max. 8388607)
+ 132 compressed objects within 2 object streams
  0 named destinations out of 1000 (max. 500000)
- 1 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 16 words of extra memory for PDF output out of 10000 (max. 10000000)
 
