@@ -146,4 +146,11 @@ W.~Radomski, A.~Cooke, P.~Castonguay, J.~Therien, E.~Binet, and R.~Sandford,
   [Online]. Available: \url{https://eips.ethereum.org/EIPS/eip-1155}
 \BIBentrySTDinterwordspacing
 
+\bibitem{erc1400}
+\BIBentryALTinterwordspacing
+``{{ERC-1400}: Security Token Standard (GitHub issue 1411, ethereum/EIPs)},''
+  GitHub issue, opened 2018-09-13, closed, 2018. [Online]. Available:
+  \url{https://github.com/ethereum/EIPs/issues/1411}
+\BIBentrySTDinterwordspacing
+
 \end{thebibliography}
