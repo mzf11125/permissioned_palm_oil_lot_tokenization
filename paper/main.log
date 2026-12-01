@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.11.20)  1 DEC 2026 08:31
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.11.20)  1 DEC 2026 09:15
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -336,106 +336,126 @@ Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 4
 File: epstopdf-sys.cfg 2010/07/13 v1.3 Configuration of (r)epstopdf for TeX Liv
 e
 ))
-Underfull \vbox (badness 2142) has occurred while \output is active []
-
- [1{/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}{/usr/share/texlive/texmf
--dist/fonts/enc/dvips/base/8r.enc}
+[1{/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}{/usr/share/texlive/texmf-
+dist/fonts/enc/dvips/base/8r.enc}
 
 
 ]
-LaTeX Font Info:    Trying to load font information for U+msa on input line 51.
+<figures/fig-standards.pdf, id=10, 379.4175pt x 120.45pt>
+File: figures/fig-standards.pdf Graphic file (type pdf)
+<use figures/fig-standards.pdf>
+Package pdftex.def Info: figures/fig-standards.pdf  used on input line 50.
+(pdftex.def)             Requested size: 454.08252pt x 144.15697pt.
+
+Underfull \hbox (badness 1360) in paragraph at lines 57--58
+[]\OT1/ptm/m/n/10 We eval-u-ate four can-di-date to-ken stan-dards from the
+ []
+
+LaTeX Font Info:    Trying to load font information for OT1+pcr on input line 6
+1.
+(/usr/share/texlive/texmf-dist/tex/latex/psnfss/ot1pcr.fd
+File: ot1pcr.fd 2001/06/04 font definitions for OT1/pcr.
+) [2]
+LaTeX Font Info:    Trying to load font information for U+msa on input line 87.
 
 
 (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 51.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 87.
 
 
 (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 )
-<figures/fig-standards.pdf, id=10, 379.4175pt x 120.45pt>
-File: figures/fig-standards.pdf Graphic file (type pdf)
-<use figures/fig-standards.pdf>
-Package pdftex.def Info: figures/fig-standards.pdf  used on input line 60.
-(pdftex.def)             Requested size: 495.36346pt x 157.2613pt.
-
-Underfull \hbox (badness 1360) in paragraph at lines 67--68
-[]\OT1/ptm/m/n/10 We eval-u-ate four can-di-date to-ken stan-dards from the
- []
-
-LaTeX Font Info:    Trying to load font information for OT1+pcr on input line 7
-3.
-(/usr/share/texlive/texmf-dist/tex/latex/psnfss/ot1pcr.fd
-File: ot1pcr.fd 2001/06/04 font definitions for OT1/pcr.
-)
-Underfull \hbox (badness 3302) in paragraph at lines 73--74
-\OT1/ptm/m/n/10 un-signed 256-bit in-te-ger iden-ti-fier (\OT1/pcr/m/n/10 id\OT
-1/ptm/m/n/10 ), with bal-ances
- []
-
-
-Underfull \hbox (badness 1642) in paragraph at lines 73--74
-\OT1/ptm/m/n/10 tracked through a nested map-ping \OT1/pcr/m/n/10 mapping(uint2
-56
- []
-
-
-Underfull \hbox (badness 7925) in paragraph at lines 83--84
-\OT1/ptm/m/n/10 sen-tial for reg-u-lated as-sets, in-clud-ing con-tract paus-
- []
-
-[2] [3 <./figures/fig-standards.pdf>]
-<figures/fig-lifecycle.pdf, id=46, 189.70876pt x 169.38281pt>
+<figures/fig-lifecycle.pdf, id=15, 189.70876pt x 169.38281pt>
 File: figures/fig-lifecycle.pdf Graphic file (type pdf)
 <use figures/fig-lifecycle.pdf>
-Package pdftex.def Info: figures/fig-lifecycle.pdf  used on input line 117.
-(pdftex.def)             Requested size: 246.95892pt x 220.5026pt.
-<figures/fig-harness.pdf, id=47, 189.70876pt x 143.03438pt>
+Package pdftex.def Info: figures/fig-lifecycle.pdf  used on input line 91.
+(pdftex.def)             Requested size: 196.5597pt x 175.50264pt.
+
+Underfull \hbox (badness 2261) in paragraph at lines 98--99
+\OT1/ptm/m/n/10 da-men-tally on pre-vent-ing vol-ume in-fla-tion. We for-mal-
+ []
+
+
+Underfull \hbox (badness 1728) in paragraph at lines 107--108
+\OT1/ptm/m/n/10 con-tract acts as a de-ter-min-is-tic pol-icy en-force-ment en-
+
+ []
+
+
+Underfull \hbox (badness 1661) in paragraph at lines 107--108
+\OT1/ptm/m/n/10 feree ad-dress, \OT1/pcr/m/n/10 claimTopic \OT1/ptm/m/n/10 iden
+-ti-fies reg-u-la-tory scope,
+ []
+
+[3 <./figures/fig-standards.pdf> <./figures/fig-lifecycle.pdf
+
+pdfTeX warning: pdflatex (file ./figures/fig-lifecycle.pdf): PDF inclusion: mul
+tiple pdfs with page group included in a single page
+>]
+<figures/fig-harness.pdf, id=98, 189.70876pt x 143.03438pt>
 File: figures/fig-harness.pdf Graphic file (type pdf)
 <use figures/fig-harness.pdf>
-Package pdftex.def Info: figures/fig-harness.pdf  used on input line 158.
-(pdftex.def)             Requested size: 246.95892pt x 186.20218pt.
- [4 <./figures/fig-lifecycle.pdf>]
-Underfull \hbox (badness 2564) in paragraph at lines 171--172
-\OT1/ptm/m/n/10 all four can-di-date back-ends. The in-ter-face stan-dard-izes
+Package pdftex.def Info: figures/fig-harness.pdf  used on input line 111.
+(pdftex.def)             Requested size: 196.5597pt x 148.20222pt.
+
+Underfull \hbox (badness 8170) in paragraph at lines 124--125
+[]\OT1/ptm/m/n/10 To en-sure ex-per-i-men-tal fair-ness, we en-gi-neered a
  []
 
 
-Underfull \hbox (badness 1394) in paragraph at lines 171--172
+Underfull \hbox (badness 10000) in paragraph at lines 124--125
+\OT1/ptm/m/n/10 uni-fied wrap-per in-ter-face, \OT1/pcr/m/n/10 ILotToken\OT1/pt
+m/m/n/10 , im-ple-mented
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 124--125
+\OT1/ptm/m/n/10 across all four back-ends. The in-ter-face stan-dard-izes
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 124--125
 \OT1/ptm/m/n/10 core life-cy-cle op-er-a-tions: lot mint-ing (\OT1/pcr/m/n/10 m
-intLot\OT1/ptm/m/n/10 ), split-
+intLot\OT1/ptm/m/n/10 ),
  []
 
 
-Underfull \hbox (badness 1990) in paragraph at lines 187--188
-\OT1/ptm/m/n/10 ti-ta-tive met-rics will be pop-u-lated di-rectly from project
+Underfull \hbox (badness 10000) in paragraph at lines 124--125
+\OT1/ptm/m/n/10 ad-min-is-tra-tive re-stric-tion (\OT1/pcr/m/n/10 freeze \OT1/p
+tm/m/n/10 and \OT1/pcr/m/n/10 unfreeze\OT1/ptm/m/n/10 ),
  []
 
 
-Underfull \hbox (badness 1748) in paragraph at lines 187--188
-\OT1/ptm/m/n/10 ar-ti-facts upon com-ple-tion of har-ness ex-e-cu-tion. Specif-
-i-
+Underfull \hbox (badness 3260) in paragraph at lines 124--125
+\OT1/ptm/m/n/10 cus-to-dial trans-fer (\OT1/pcr/m/n/10 transferLot\OT1/ptm/m/n/
+10 ), and ex-ter-nal claim
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 193--194
- \OT1/ptm/m/it/10 b) Byte-code Foot-print and Com-plex-ity: [][] \OT1/ptm/m/n/1
-0 [TODO-
+Underfull \hbox (badness 6300) in paragraph at lines 130--131
+[]\OT1/ptm/m/n/10 We im-ple-mented property-based in-vari-ant test-ing in
  []
 
 
-Underfull \hbox (badness 6792) in paragraph at lines 193--194
-\OT1/ptm/m/n/10 RESULTS-BYTECODE: In-sert com-piled byte-code size
+Underfull \hbox (badness 5954) in paragraph at lines 134--135
+[]\OT1/ptm/m/n/10 Gas bench-marks ex-e-cute un-der trans-ac-tion iso-la-tion
  []
 
 
-Underfull \hbox (badness 1365) in paragraph at lines 193--194
-\OT1/ptm/m/n/10 com-par-i-son high-light-ing prox-im-ity to EIP-170 limit and
+Underfull \hbox (badness 2213) in paragraph at lines 134--135
+\OT1/ptm/m/n/10 (\OT1/pcr/m/n/10 forge test --isolate\OT1/ptm/m/n/10 ) en-sur-i
+ng fresh trans-ac-tions
  []
 
-[5 <./figures/fig-harness.pdf>] (./main.bbl
+[4 <./figures/fig-harness.pdf>] [5]
+Underfull \hbox (badness 1484) in paragraph at lines 216--217
+[]\OT1/ptm/m/n/10 This pa-per pre-sented an em-pir-i-cal eval-u-a-tion of four
+ []
+
+(./main.bbl
 Underfull \hbox (badness 6316) in paragraph at lines 95--98
 []\OT1/ptm/m/n/8 ------, ``Se-cu-rity En-hance-ment and Per-for-mance As-sess-m
 ent in
@@ -466,29 +486,28 @@ L3 programming layer <2026-03-20>
  ***********
  ) 
 Here is how much of TeX's memory you used:
- 4766 strings out of 469296
- 74687 string characters out of 5465560
- 501766 words of memory out of 6000000
- 33547 multiletter control sequences out of 15000+600000
- 665694 words of font info for 113 fonts, out of 8000000 for 9000
+ 4767 strings out of 469296
+ 74627 string characters out of 5465560
+ 503126 words of memory out of 6000000
+ 33546 multiletter control sequences out of 15000+600000
+ 667933 words of font info for 117 fonts, out of 8000000 for 9000
  36 hyphenation exceptions out of 8191
- 57i,8n,65p,1640b,355s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 57i,8n,65p,2098b,355s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></us
 r/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/shar
 e/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb></usr/share/texli
 ve/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/share/texlive/texm
 f-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></usr/share/texlive/texmf-dist/f
 onts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/texmf-dist/fonts/t
-ype1/public/amsfonts/cm/cmsy7.pfb></usr/share/texlive/texmf-dist/fonts/type1/pu
-blic/amsfonts/symbols/msbm10.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw
-/courier/ucrr8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmb8a
-.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmbi8a.pfb></usr/sha
-re/texlive/texmf-dist/fonts/type1/urw/times/utmr8a.pfb></usr/share/texlive/texm
-f-dist/fonts/type1/urw/times/utmri8a.pfb>
-Output written on main.pdf (6 pages, 297414 bytes).
+ype1/public/amsfonts/symbols/msbm10.pfb></usr/share/texlive/texmf-dist/fonts/ty
+pe1/urw/courier/ucrr8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times
+/utmb8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmbi8a.pfb></
+usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmr8a.pfb></usr/share/texli
+ve/texmf-dist/fonts/type1/urw/times/utmri8a.pfb>
+Output written on main.pdf (6 pages, 289839 bytes).
 PDF statistics:
- 205 PDF objects out of 1000 (max. 8388607)
- 132 compressed objects within 2 object streams
+ 199 PDF objects out of 1000 (max. 8388607)
+ 128 compressed objects within 2 object streams
  0 named destinations out of 1000 (max. 500000)
  16 words of extra memory for PDF output out of 10000 (max. 10000000)
 
