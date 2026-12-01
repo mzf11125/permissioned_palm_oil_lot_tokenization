@@ -117,3 +117,8 @@ Every numeric value appearing in [`paper/main.tex`](file:///home/zidan/Documents
   cd paper && pdflatex -interaction=nonstopmode main.tex && bibtex main && pdflatex -interaction=nonstopmode main.tex && pdflatex -interaction=nonstopmode main.tex
   ```
 - **Page Budget Verification:** `pdfinfo paper/main.pdf | grep Pages` reports `Pages: 6`.
+
+## FINAL-A fixes (2026-12-01)
+- Overfull hboxes: added `hyphenat` with the `htt` option so `\texttt` names break, `\sloppy` plus `\emergencystretch=3em` in the preamble, table tabcolsep 1.5pt and 7pt font. `main.log` now has 0 Overfull hboxes over 5pt. Still 6 pages, 0 undefined refs.
+- LOC sentence: replaced the unsourced 91/235/293/423 with 414/623/759/813 from the LOC column of `results/size.csv`.
+- Hacken figure: removed. A fetch of the Hacken page returned no text I could check, so the paper now says the audit status of the upstream reference code was only partly established.

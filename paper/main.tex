@@ -8,10 +8,12 @@
 \usepackage{booktabs}
 \usepackage{url}
 \usepackage{enumitem}
+\usepackage[htt]{hyphenat}
 
 \setlist[itemize]{noitemsep,topsep=1pt,leftmargin=1.1em}
 \setlist[enumerate]{noitemsep,topsep=1pt,leftmargin=1.1em}
 
+\sloppy\emergencystretch=3em
 \begin{document}
 
 \title{Benchmarking Ethereum Token Standards for Palm Oil Lot Traceability: A Comparative Evaluation of ERC-1155, ERC-1400, ERC-3643, and ERC-7518}
@@ -124,8 +126,8 @@ Table \ref{tab:benchmark} compiles contract bytecode sizes, EIP-170 headroom, de
 \caption{Benchmark Results: Size, Deployment, and Operational Gas (ERC-3643 and ERC-7518 columns represent simplified style backends)}
 \label{tab:benchmark}
 \centering
-\scriptsize
-\setlength{\tabcolsep}{3pt}
+\fontsize{7}{8}\selectfont
+\setlength{\tabcolsep}{1.5pt}
 \begin{tabular}{lrrrr}
 \toprule
 Metric / Lifecycle Operation & ERC-1155 & ERC-1400 & ERC-3643* & ERC-7518* \\
@@ -171,7 +173,7 @@ Property-based invariant testing across 10,000 runs of depth 32 per invariant fu
 
 \subsection{Multi-Lot Scalability and Architectural Fit}
 
-Physical palm oil logistics involve thousands of discrete consignments across estates, extraction mills, bulking terminals, and refineries. Standards providing multi-token or partitioned architectures (ERC-1155, ERC-1400, and ERC-7518 style (simplified)) naturally accommodate discrete lot identifiers within a single deployed contract. In contrast, ERC-3643 is architected as a single fungible ERC-20 token per contract deployment. While our benchmark evaluates a discrete lot tracking ledger layered onto ERC-20 balances in ERC-3643 style (simplified), reference ERC-3643 architecture requires deploying a new token contract per lot or maintaining an external wrapping contract, imposing substantial deployment overhead when scaling. Integration complexity also differs: our harness requires 91 lines of code for ERC-1155, 235 lines for ERC-1400, and 293 lines for ERC-7518 style (simplified), compared to 423 lines across three contracts for ERC-3643 style (simplified).
+Physical palm oil logistics involve thousands of discrete consignments across estates, extraction mills, bulking terminals, and refineries. Standards providing multi-token or partitioned architectures (ERC-1155, ERC-1400, and ERC-7518 style (simplified)) naturally accommodate discrete lot identifiers within a single deployed contract. In contrast, ERC-3643 is architected as a single fungible ERC-20 token per contract deployment. While our benchmark evaluates a discrete lot tracking ledger layered onto ERC-20 balances in ERC-3643 style (simplified), reference ERC-3643 architecture requires deploying a new token contract per lot or maintaining an external wrapping contract, imposing substantial deployment overhead when scaling. Integration complexity also differs: the LOC column of \texttt{results/size.csv} records 414 lines for ERC-1155, 623 for ERC-1400, 759 for ERC-7518 style (simplified), and 813 for ERC-3643 style (simplified).
 
 \subsection{Onboarding Economics for Smallholders}
 
@@ -183,7 +185,7 @@ Validation architectures exhibit divergent trade-offs between on-chain execution
 
 \subsection{Ecosystem Maturity and Implementation Bounds}
 
-Evaluating candidate standards requires examining specification status and library maturity. ERC-1155 holds Final status with production-hardened libraries such as OpenZeppelin. ERC-3643 holds Final status with commercial deployments supported by the ERC-3643 Association, including Hacken audits reporting 102 findings between 2022 and 2025. Conversely, ERC-1400 originated as an unmerged proposal under closed GitHub issue 1411 \cite{erc1400}, resulting in fragmented reference implementations. ERC-7518 remains in Review status with unverified independent audit status. None of the four standards is immediately production-ready for physical commodity lots without enterprise adaptations, audit verification, and Layer-2 scaling.
+Evaluating candidate standards requires examining specification status and library maturity. ERC-1155 holds Final status with production-hardened libraries such as OpenZeppelin. ERC-3643 holds Final status with commercial deployments supported by the ERC-3643 Association, while the audit status of its upstream reference code was only partly established. Conversely, ERC-1400 originated as an unmerged proposal under closed GitHub issue 1411 \cite{erc1400}, resulting in fragmented reference implementations. ERC-7518 remains in Review status with unverified independent audit status. None of the four standards is immediately production-ready for physical commodity lots without enterprise adaptations, audit verification, and Layer-2 scaling.
 
 \subsection{Threats to Validity}
 
