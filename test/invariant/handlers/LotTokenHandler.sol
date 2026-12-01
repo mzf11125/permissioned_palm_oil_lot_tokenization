@@ -3,6 +3,9 @@ pragma solidity ^0.8.24;
 
 import "forge-std/Test.sol";
 import "src/interfaces/ILotToken.sol";
+import "src/interfaces/IERC1400Lot.sol";
+import "@openzeppelin/contracts/token/ERC1155/IERC1155.sol";
+import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
 /**
  * @title LotTokenHandler
@@ -239,6 +242,116 @@ contract LotTokenHandler is Test {
                 vm.prank(alice);
                 token.transferLot(charlie, lotId, amount);
             }
+        }
+    }
+
+    function verifyHolderBalancesSumToLotMass() external view returns (bool) {
+        for (uint256 i = 0; i < activeLotIds.length; i++) {
+            uint256 lotId = activeLotIds[i];
+            uint256 lotMass = token.getLot(lotId).mass;
+            uint256 sumBalances = token.lotBalanceOf(alice, lotId) +
+                token.lotBalanceOf(bob, lotId) +
+                token.lotBalanceOf(charlie, lotId) +
+                token.lotBalanceOf(admin, lotId);
+            if (sumBalances != lotMass) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    function verifyFrozenLotsImmovable() external returns (bool) {
+        for (uint256 i = 0; i < activeLotIds.length; i++) {
+            uint256 lotId = activeLotIds[i];
+            if (token.isLotFrozen(lotId)) {
+                // Transfer on frozen lot must revert
+                vm.prank(alice);
+                try token.transferLot(bob, lotId, 1) {
+                    return false;
+                } catch {}
+
+                // Retire on frozen lot must revert
+                vm.prank(alice);
+                try token.retire(lotId, 1) {
+                    return false;
+                } catch {}
+            }
+        }
+        return true;
+    }
+
+    function nativeSafeTransfer(uint256 lotIndexSeed, uint256 amountSeed) external {
+        if (activeLotIds.length == 0) return;
+        string memory std = token.standardName();
+        bytes32 stdHash = keccak256(bytes(std));
+        if (
+            stdHash != keccak256(bytes("ERC-1155 Baseline")) &&
+            stdHash != keccak256(bytes("ERC-7518 (7518 style, simplified)"))
+        ) {
+            return;
+        }
+
+        uint256 lotId = activeLotIds[lotIndexSeed % activeLotIds.length];
+        uint256 bal = token.lotBalanceOf(alice, lotId);
+        if (bal == 0) return;
+        uint256 amount = bound(amountSeed, 1, bal);
+        bool frozen = token.isLotFrozen(lotId);
+
+        vm.prank(alice);
+        try IERC1155(address(token)).safeTransferFrom(alice, bob, lotId, amount, "") {
+            if (frozen) revert("safeTransferFrom on frozen lot should have reverted");
+            // Transfer back to keep balance on alice
+            vm.prank(bob);
+            IERC1155(address(token)).safeTransferFrom(bob, alice, lotId, amount, "");
+        } catch {
+            if (!frozen && !enforcesVerification) {
+                revert("safeTransferFrom unexpectedly reverted");
+            }
+        }
+    }
+
+    function nativeERC20Transfer(uint256 amountSeed) external {
+        string memory std = token.standardName();
+        if (keccak256(bytes(std)) != keccak256(bytes("ERC-3643 (3643 style, simplified)"))) {
+            return;
+        }
+        uint256 amount = bound(amountSeed, 1, 100);
+        vm.prank(alice);
+        try IERC20(address(token)).transfer(bob, amount) {
+            revert("ERC-20 transfer on ERC-3643 must revert to prevent desync");
+        } catch {}
+    }
+
+    function nativeERC1400PartitionOps(uint256 lotIndexSeed, uint256 amountSeed) external {
+        string memory std = token.standardName();
+        if (keccak256(bytes(std)) != keccak256(bytes("ERC-1400 Partitioned"))) {
+            return;
+        }
+        if (activeLotIds.length == 0) return;
+        uint256 index = lotIndexSeed % activeLotIds.length;
+        uint256 lotId = activeLotIds[index];
+
+        // 1. issueByPartition must always revert
+        vm.prank(admin);
+        try IERC1400Lot(address(token)).issueByPartition(bytes32(lotId), alice, 100, "") {
+            revert("issueByPartition must revert to prevent unauthorized minting");
+        } catch {}
+
+        // 2. redeemByPartition
+        uint256 bal = token.lotBalanceOf(alice, lotId);
+        if (bal == 0) return;
+        uint256 amount = bound(amountSeed, 1, bal);
+        bool frozen = token.isLotFrozen(lotId);
+
+        vm.prank(alice);
+        try IERC1400Lot(address(token)).redeemByPartition(bytes32(lotId), amount, "") {
+            if (frozen) revert("redeemByPartition on frozen lot should have reverted");
+            ghost_totalRetired += amount;
+            if (token.getLot(lotId).mass == 0) {
+                _removeLotAtIndex(index);
+            }
+        } catch {
+            if (!frozen) revert("redeemByPartition unexpectedly reverted");
         }
     }
 

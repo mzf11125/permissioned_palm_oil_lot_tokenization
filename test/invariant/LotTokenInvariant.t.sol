@@ -11,7 +11,7 @@ contract ERC1155InvariantTest is BaseLotTest {
 
     function setUp() public {
         setUpActors();
-        vm.prank(admin);
+        vm.startPrank(admin);
         token = new ERC1155LotToken("https://ipfs.io/ipfs/{id}.json", claimIssuer);
 
         handler = new LotTokenHandler(
@@ -22,6 +22,9 @@ contract ERC1155InvariantTest is BaseLotTest {
             charlie,
             false // Baseline does NOT enforce verification
         );
+
+        token.setAgent(address(handler), true);
+        vm.stopPrank();
 
         targetContract(address(handler));
     }
@@ -46,6 +49,20 @@ contract ERC1155InvariantTest is BaseLotTest {
             "Total retired mass accounting must match ghost records"
         );
     }
+
+    function invariant_HolderBalancesSumToLotMass() public view {
+        assertTrue(
+            handler.verifyHolderBalancesSumToLotMass(),
+            "Holder balances must sum to lot mass for every active lot"
+        );
+    }
+
+    function invariant_FrozenLotImmovable() public {
+        assertTrue(
+            handler.verifyFrozenLotsImmovable(),
+            "Frozen lots must be immovable"
+        );
+    }
 }
 
 contract ERC1400InvariantTest is BaseLotTest {
@@ -62,7 +79,6 @@ contract ERC1400InvariantTest is BaseLotTest {
         // charlie is left unverified
 
         token = new ERC1400LotToken(address(validator), claimIssuer);
-        vm.stopPrank();
 
         handler = new LotTokenHandler(
             address(token),
@@ -72,6 +88,9 @@ contract ERC1400InvariantTest is BaseLotTest {
             charlie,
             true // Enforces verification
         );
+
+        token.setAgent(address(handler), true);
+        vm.stopPrank();
 
         targetContract(address(handler));
     }
@@ -94,6 +113,20 @@ contract ERC1400InvariantTest is BaseLotTest {
             handler.getCharlieBalanceTotal(),
             0,
             "Unverified holder Charlie must never hold lot tokens under ERC-1400"
+        );
+    }
+
+    function invariant_HolderBalancesSumToLotMass() public view {
+        assertTrue(
+            handler.verifyHolderBalancesSumToLotMass(),
+            "Holder balances must sum to lot mass for every active lot"
+        );
+    }
+
+    function invariant_FrozenLotImmovable() public {
+        assertTrue(
+            handler.verifyFrozenLotsImmovable(),
+            "Frozen lots must be immovable"
         );
     }
 }
@@ -125,7 +158,6 @@ contract ERC3643InvariantTest is BaseLotTest {
             claimIssuer
         );
         compliance.bindToken(address(token));
-        vm.stopPrank();
 
         handler = new LotTokenHandler(
             address(token),
@@ -135,6 +167,9 @@ contract ERC3643InvariantTest is BaseLotTest {
             charlie,
             true // Enforces verification
         );
+
+        token.setAgent(address(handler), true);
+        vm.stopPrank();
 
         targetContract(address(handler));
     }
@@ -169,6 +204,20 @@ contract ERC3643InvariantTest is BaseLotTest {
             "Unverified holder Charlie must have zero ERC-20 balance under ERC-3643"
         );
     }
+
+    function invariant_HolderBalancesSumToLotMass() public view {
+        assertTrue(
+            handler.verifyHolderBalancesSumToLotMass(),
+            "Holder balances must sum to lot mass for every active lot"
+        );
+    }
+
+    function invariant_FrozenLotImmovable() public {
+        assertTrue(
+            handler.verifyFrozenLotsImmovable(),
+            "Frozen lots must be immovable"
+        );
+    }
 }
 
 contract ERC7518InvariantTest is BaseLotTest {
@@ -189,7 +238,6 @@ contract ERC7518InvariantTest is BaseLotTest {
             address(voucherValidator),
             claimIssuer
         );
-        vm.stopPrank();
 
         handler = new LotTokenHandler(
             address(token),
@@ -199,6 +247,9 @@ contract ERC7518InvariantTest is BaseLotTest {
             charlie,
             true // Enforces verification
         );
+
+        token.setAgent(address(handler), true);
+        vm.stopPrank();
 
         targetContract(address(handler));
     }
@@ -221,6 +272,20 @@ contract ERC7518InvariantTest is BaseLotTest {
             handler.getCharlieBalanceTotal(),
             0,
             "Unverified holder Charlie must never hold lot tokens under ERC-7518"
+        );
+    }
+
+    function invariant_HolderBalancesSumToLotMass() public view {
+        assertTrue(
+            handler.verifyHolderBalancesSumToLotMass(),
+            "Holder balances must sum to lot mass for every active lot"
+        );
+    }
+
+    function invariant_FrozenLotImmovable() public {
+        assertTrue(
+            handler.verifyFrozenLotsImmovable(),
+            "Frozen lots must be immovable"
         );
     }
 }

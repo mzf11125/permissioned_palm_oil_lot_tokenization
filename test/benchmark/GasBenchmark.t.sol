@@ -64,6 +64,11 @@ contract GasBenchmarkTest is BaseLotTest {
             claimIssuer
         );
 
+        token1155.setAgent(address(this), true);
+        token1400.setAgent(address(this), true);
+        token3643.setAgent(address(this), true);
+        token7518.setAgent(address(this), true);
+
         vm.stopPrank();
     }
 

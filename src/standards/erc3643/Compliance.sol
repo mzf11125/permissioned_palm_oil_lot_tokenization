@@ -11,13 +11,13 @@ contract Compliance is ICompliance {
     address public owner;
     mapping(address => bool) internal _boundTokens;
 
-    // Optional compliance rules (e.g. max holders, country restrictions)
     uint256 public maxHolders;
     uint256 public currentHolders;
     mapping(address => bool) public hasHeldTokens;
 
     event TokenBound(address indexed token);
     event TokenUnbound(address indexed token);
+    event MaxHoldersSet(uint256 maxHolders);
 
     error Unauthorized();
     error NotBoundToken();
@@ -30,6 +30,11 @@ contract Compliance is ICompliance {
     constructor() {
         owner = msg.sender;
         maxHolders = 1000;
+    }
+
+    function setMaxHolders(uint256 _maxHolders) external onlyOwner {
+        maxHolders = _maxHolders;
+        emit MaxHoldersSet(_maxHolders);
     }
 
     function bindToken(address token) external override onlyOwner {
@@ -46,9 +51,9 @@ contract Compliance is ICompliance {
         return _boundTokens[token];
     }
 
-    function canTransfer(address /* from */, address /* to */, uint256 /* value */) external view override returns (bool) {
-        // Base compliance rules: token must be bound
+    function canTransfer(address /* from */, address to, uint256 /* value */) external view override returns (bool) {
         if (!_boundTokens[msg.sender]) return false;
+        if (!hasHeldTokens[to] && currentHolders >= maxHolders) return false;
         return true;
     }
 

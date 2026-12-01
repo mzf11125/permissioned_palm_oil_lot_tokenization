@@ -4,7 +4,7 @@ pragma solidity ^0.8.24;
 /**
  * @title ILotToken
  * @notice Unified interface for palm oil lot lifecycle operations across four ERC back ends:
- *         ERC-1155 baseline, ERC-1400 style, ERC-3643 style, and ERC-7518 style.
+ *         ERC-1155 baseline, ERC-1400 style, ERC-3643 style (simplified), and ERC-7518 style (simplified).
  */
 interface ILotToken {
     struct LotMetadata {
@@ -13,6 +13,8 @@ interface ILotToken {
         bool isFrozen;
         uint256 createdAt;
         bytes32 complianceClaimHash;
+        uint256 claimExpiry;
+        bool claimRequired;
     }
 
     struct ComplianceClaim {
@@ -30,6 +32,8 @@ interface ILotToken {
     event LotFrozen(uint256 indexed lotId);
     event LotUnfrozen(uint256 indexed lotId);
     event ComplianceClaimAccepted(uint256 indexed lotId, bytes32 indexed claimType, bytes32 claimHash);
+    event AgentSet(address indexed agent, bool status);
+    event ClaimRequirementSet(uint256 indexed lotId, bool required);
 
     error LotNotFound(uint256 lotId);
     error LotIsFrozen(uint256 lotId);
@@ -39,11 +43,13 @@ interface ILotToken {
     error TransferNotAllowed(address from, address to, uint256 lotId);
     error InvalidClaimSignature();
     error ClaimExpired(uint256 validUntil, uint256 currentTimestamp);
+    error ComplianceClaimRequired(uint256 lotId);
     error InvalidNonce(uint256 expected, uint256 actual);
     error Unauthorized();
 
     /**
      * @notice Mints a new palm oil lot with physical mass and cryptographic origin hash.
+     *         Callable only by authorized agents / owner.
      */
     function mintLot(address to, uint256 mass, bytes32 originHash) external returns (uint256 lotId);
 
@@ -64,11 +70,13 @@ interface ILotToken {
 
     /**
      * @notice Freezes a lot, preventing transfers and lifecycle operations.
+     *         Callable only by authorized agents / owner.
      */
     function freeze(uint256 lotId) external;
 
     /**
      * @notice Unfreezes a frozen lot.
+     *         Callable only by authorized agents / owner.
      */
     function unfreeze(uint256 lotId) external;
 
@@ -86,6 +94,21 @@ interface ILotToken {
      * @notice Consumes a signed EIP-712 external compliance claim without onchain oracle calls.
      */
     function acceptSignedClaim(uint256 lotId, ComplianceClaim calldata claim, bytes calldata signature) external;
+
+    /**
+     * @notice Enables or disables mandatory valid compliance claim gating for lot transfers.
+     */
+    function setClaimRequired(uint256 lotId, bool required) external;
+
+    /**
+     * @notice Authorizes or revokes an operational agent (e.g. mill operator, inspector).
+     */
+    function setAgent(address agent, bool status) external;
+
+    /**
+     * @notice Checks if an address is an authorized agent.
+     */
+    function isAgent(address agent) external view returns (bool);
 
     /**
      * @notice Returns metadata for a given lot ID.

@@ -27,7 +27,7 @@ contract ERC1155LotToken is LotTokenBase, ERC1155 {
         address to,
         uint256 mass,
         bytes32 originHash
-    ) external override returns (uint256 lotId) {
+    ) external override onlyAgent returns (uint256 lotId) {
         lotId = _baseMintLot(to, mass, originHash);
         _mint(to, lotId, mass, "");
     }
@@ -75,6 +75,7 @@ contract ERC1155LotToken is LotTokenBase, ERC1155 {
 
     function transferLot(address to, uint256 lotId, uint256 amount) external override {
         if (isLotFrozen(lotId)) revert LotIsFrozen(lotId);
+        _checkClaimGate(lotId);
         safeTransferFrom(msg.sender, to, lotId, amount, "");
     }
 
