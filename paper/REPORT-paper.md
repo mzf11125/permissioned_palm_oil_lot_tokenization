@@ -52,10 +52,14 @@ The following items from `/home/zidan/Documents/Github/review1.md` were audited 
     - Corrected search log summary to "213 records (not de-duplicated across queries)".
     - Replaced definitive literature claim with "suggesting that no peer-reviewed work on ERC-7518 is indexed in these sources".
     - Removed uncited numbers regarding milling processing hours and percentage extraction yields.
-11. **A13 (Formatting & Space Management):**
-    - High-quality PDF figures (`fig-standards`, `fig-lifecycle`, `fig-harness`) embedded with appropriate scaling.
-    - Two clean, professionally formatted tables (Table I: size & deployment, Table II: operational gas).
-    - Compacted text and run-in paragraph headings in Section VI, achieving exactly 6 pages.
+11. **A13 (Formatting, Page Budget, and Layout Optimization):**
+    - High-quality PDF figures (`fig-standards.pdf`, `fig-lifecycle.pdf`) embedded with column-appropriate scaling, dropping auxiliary `fig-harness.pdf` to adhere to the strict 6-page conference budget.
+    - Consolidated separate tables into a single comprehensive benchmark table (`tab:benchmark`) reporting bytecode sizes, EIP-170 headroom, deployment costs, and operational gas across cold/warm and multi-shape profiles.
+    - Compressed Background (Section II) into four dense paragraphs with bold run-in headers.
+    - Merged Threats to Validity into exactly six single-sentence bullets.
+    - Pruned reference list in `refs-A.bib` from 35 entries down to the 22 cited entries.
+    - Balanced Page 6 layout: placed Section VII (Conclusion) at the top of Page 6 followed by balanced references across both columns (`\IEEEtriggeratref{9}`), avoiding orphan references overflow.
+    - Confirmed strict 6-page limit (`pdfinfo main.pdf | grep Pages` -> `Pages: 6`).
 
 ---
 

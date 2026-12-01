@@ -54,25 +54,15 @@ Importantly, we establish an explicit architectural boundary. This paper investi
 
 \section{Background on the Four Standards}
 
-We evaluate four candidate token standards from the Ethereum ecosystem. Their technical specifications, state architectures, and compliance models differ fundamentally, as illustrated in Fig. \ref{fig:standards}.
+We evaluate four candidate token standards from the Ethereum ecosystem whose architectures differ fundamentally, as illustrated in Fig. \ref{fig:standards}.
 
-\subsection{ERC-1155: Multi Token Standard}
+\textbf{ERC-1155 (Multi-Token Standard):} Created in 2018 by Radomski et al. and holding Final status \cite{erc1155}, ERC-1155 manages an arbitrary collection of token types within a single deployed contract instance indexed by \texttt{uint256 id}, using nested mapping \texttt{id => (holder => balance)}. Core methods comprise \texttt{safeTransferFrom} and batch variant \texttt{safeBatchTransferFrom} (interface \texttt{0xd9b67a26}). For palm oil, distinct token identifiers represent physical consignments in kilograms \cite{dossantos2021}, with batch scaling reducing overhead across intermediate handlers \cite{loporchio2026}. However, baseline ERC-1155 provides no native mechanisms for identity verification, transfer restrictions, administrative freezing, or external compliance validation.
 
-ERC-1155 was authored by Radomski, Cooke, Castonguay, Therien, Binet, and Sandford, created in 2018 and now holding Final status \cite{erc1155}. The standard manages an arbitrary number of fungible, semi-fungible, and non-fungible token types within a single deployed contract instance. Distinct token types are indexed by an unsigned 256-bit identifier (\texttt{id}), with balances tracked through nested mapping \texttt{id => (holder => balance)}. Core methods comprise \texttt{safeTransferFrom} and batch variant \texttt{safeBatchTransferFrom}, exposing the ERC-165 identifier \texttt{0xd9b67a26}. For palm oil, distinct token identifiers represent discrete consignments, with balances representing mass in kilograms \cite{dossantos2021}, and batch operations reducing overhead across intermediate handlers \cite{loporchio2026}. However, baseline ERC-1155 provides no native mechanisms for identity verification, transfer restrictions, administrative freezing, or external compliance validation.
+\textbf{ERC-3643 (T-REX Security Token):} Created in 2021 by Lebrun et al. and holding Final status \cite{erc3643}, ERC-3643 defines a permissioned token framework maintaining ERC-20 compatibility with modular transfer gating. The architecture links a core Token Contract, an ONCHAINID Identity Registry, an Identity Registry Storage contract, and a Compliance Contract evaluating \texttt{canTransfer} against holding limits and country rules. The standard natively supports administrative freezing, pausing, batch operations (\texttt{batchTransfer}, \texttt{batchMint}), and forced recovery. Because ERC-3643 represents a single fungible ERC-20 asset per contract, managing multiple discrete lots requires either separate contracts per lot or an external lot tracking ledger.
 
-\subsection{ERC-3643: T-REX Security Token Standard}
+\textbf{ERC-7518 (Dynamic Compliant Token):} Created in September 2023 by Abhinav et al. and holding Review status \cite{erc7518}, ERC-7518 extends ERC-1155 to support semi-fungible partitions with dynamic compliance. Each \texttt{tokenId} represents a discrete partition with independent rules, enabling seasonal segregation, address freezing, token locking, and wrapping interoperability. Transfers evaluate compliance via \texttt{canTransfer}, which implementations may extend with optional off-chain signed vouchers carried in \texttt{data}. Its comprehensive feature set incurs a larger contract bytecode footprint than baseline ERC-1155 (18,176 versus 12,757 bytes).
 
-ERC-3643, designated as the T-REX standard, was authored by Lebrun, Malghem, Thizy, Falempin, and Boudjemaa, created in 2021 and now holding Final status \cite{erc3643}. It defines a permissioned token framework maintaining ERC-20 compatibility while embedding transfer gating into state transitions. The modular architecture comprises a core Token Contract overriding transfers to invoke compliance rules, an Identity Registry resolving wallet addresses to on-chain identity contracts (ONCHAINID), an Identity Registry Storage contract decoupling storage from logic, a Compliance Contract evaluating transfer eligibility via \texttt{canTransfer} against holding limits and country rules, and registries specifying trusted claim issuers and claim topics. The standard natively supports administrative freezing, pausing, batch execution routines (\texttt{batchTransfer}, \texttt{batchMint}), and forced recovery. However, because ERC-3643 represents a single fungible ERC-20 asset per contract, managing multiple discrete lots requires either separate contracts per lot or an external lot tracking ledger.
-
-\subsection{ERC-7518: Dynamic Compliant Interop Security Token}
-
-ERC-7518, designated as DyCIST, was authored by Abhinav, Baidya, Kumar, and Kalangi \cite{erc7518}. Created in September 2023, it holds Review status within the Ethereum Improvement Proposal process. ERC-7518 extends ERC-1155 to support semi-fungible asset partitions with dynamic regulatory compliance. Each \texttt{tokenId} represents a discrete partition with independent rights, transfer restrictions, and compliance rules. Key capabilities include dynamic partition segregation across production seasons, administrative address freezing and token locking, and wrapping interoperability to convert external tokens into partition tokens. Transfers evaluate compliance via \texttt{canTransfer}, which implementations may extend with an optional off-chain signed voucher passed in the \texttt{data} payload with application-defined policy content. While unifying multi-token efficiency with compliance gating, its extensive feature set incurs a larger contract bytecode footprint than baseline ERC-1155 (18,176 versus 12,757 bytes).
-
-\subsection{ERC-1400: Partitioned Security Token Suite}
-
-ERC-1400 represents an industry security token standard originated by industry and community contributors \cite{luo2026}. It originated under GitHub Issue 1411 within the Ethereum EIP repository in 2018, which was closed without merging into the standards track. Nonetheless, it established the foundational model for partitioned securities widely cited in real world asset literature \cite{luo2026}. ERC-1400 organizes balances into partitions indexed by 32-byte values (\texttt{bytes32 partition}). The suite unifies ERC-1410 partially fungible balances, ERC-1400 partition validation (\texttt{canTransferByPartition}), ERC-1643 document attachments, and ERC-1644 controller operations. While enabling multi-lot representations within a single contract, the absence of a merged EIP specification leads to divergent implementations across deployments \cite{luo2026}.
-
-Fig. \ref{fig:standards} summarizes the architectural characteristics, state models, and regulatory mechanisms of the four evaluated token standards.
+\textbf{ERC-1400 (Partitioned Security Token Suite):} Originated by community contributors under Issue 1411 (closed in 2018) \cite{luo2026}, ERC-1400 organizes balances into 32-byte partitions (\texttt{bytes32 partition}). The suite unifies ERC-1410 partially fungible balances, ERC-1400 partition validation (\texttt{canTransferByPartition}), ERC-1643 document attachments, and ERC-1644 controller operations. While enabling multi-lot representations within a single contract, the absence of a merged EIP specification leads to divergent implementations across deployments \cite{luo2026}.
 
 \section{Palm Oil Lot Lifecycle Model}
 
@@ -106,16 +96,9 @@ where $\lambda \in [0, 1)$ denotes the certified operational processing loss. In
 
 Under EUDR and RSPO frameworks, consignments cannot transfer freely without documented proof of legality and sustainability. In our architectural model, the token contract acts as a deterministic policy enforcement engine. Transfers and transformations consume external compliance claims structured as cryptographic attestations $\mathcal{C} = \langle \text{lotId}, \text{subject}, \text{claimTopic}, \text{validUntil}, \mathcal{H}_{\text{data}}, \sigma \rangle$, where \texttt{lotId} identifies the affected consignment, \texttt{subject} is the transferee address, \texttt{claimTopic} identifies regulatory scope, \texttt{validUntil} defines an expiration timestamp, $\mathcal{H}_{\text{data}}$ is the cryptographic digest of off-chain audit dossiers, and $\sigma$ is an ECDSA signature over the EIP-712 structured typed data payload generated by an authorized verifier key: $\sigma = \text{Sign}_{sk_{\text{verifier}}}(\text{EIP712}(\mathcal{C}_{\text{payload}}))$. During transaction execution, the token contract recovers the signing key, verifies registration in the trusted authority table, checks that the block timestamp does not exceed \texttt{validUntil}, and confirms policy matching. Spatial due diligence, polygon verification, and satellite sensing remain strictly off-chain, yielding compact cryptographic attestations that the token validates without on-chain GIS overhead.
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.78\columnwidth]{figures/fig-harness.pdf}
-\caption{Architecture of the unified Foundry benchmark harness, showing property-based invariant fuzzing, the shared ILotToken wrapper abstraction, four concrete backends, and standardized metric outputs.}
-\label{fig:harness}
-\end{figure}
-
 \section{Benchmark Harness Design}
 
-To ensure fair, objective, and reproducible comparisons across the four disparate standards, we developed an evaluation harness within the Foundry framework, depicted in Fig. \ref{fig:harness}.
+To ensure fair, objective, and reproducible comparisons across the four disparate standards, we developed an evaluation harness within the Foundry framework.
 
 \subsection{Fairness and Unified Abstraction}
 
@@ -135,81 +118,85 @@ Gas benchmarks execute under transaction isolation (\texttt{forge test --isolate
 
 \section{Benchmark Results}
 
-\subsection{Contract Footprint and Deployment Overhead}
-
-Table \ref{tab:size} reports contract bytecode size, EIP-170 headroom, and deployment expenditures from 103 test cases in \texttt{results/size.csv} and \texttt{results/gas.csv}. All four backends satisfy the 24,576-byte EIP-170 limit. ERC-1400 exhibits the smallest bytecode footprint at 12,657 bytes (11,919 bytes headroom), followed by ERC-1155 at 12,757 bytes (11,819 bytes headroom), ERC-3643 at 15,008 bytes (9,568 bytes headroom), and ERC-7518 at 18,176 bytes (6,400 bytes headroom).
+Table \ref{tab:benchmark} compiles contract bytecode sizes, EIP-170 headroom, deployment costs, and operational gas expenditures across 103 test cases in \texttt{results/size.csv} and \texttt{results/gas.csv}.
 
 \begin{table}[htbp]
-\caption{Contract Bytecode Size and Deployment Overhead}
-\label{tab:size}
-\centering
-\scriptsize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lrrrrr}
-\toprule
-Standard & Bytecode & Headroom & Token Gas & Stack Gas & Onboard \\
-\midrule
-ERC-1155 Baseline & 12,757 B & 11,819 B & 2,705,553 & 2,705,544 & 0 \\
-ERC-1400 Partitioned & 12,657 B & 11,919 B & 2,684,513 & 2,880,731 & 26,663 \\
-ERC-3643 (simplified) & 15,008 B & 9,568 B & 3,224,511 & 3,979,427 & 467,360 \\
-ERC-7518 (simplified) & 18,176 B & 6,400 B & 3,812,175 & 4,698,928 & 26,665 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Deployment costs diverge between standalone contracts and modular architectures. Single-token deployment requires 2,684,513 gas for ERC-1400, 2,705,553 gas for ERC-1155, 3,224,511 gas for ERC-3643, and 3,812,175 gas for ERC-7518. When accounting for full-stack deployments including auxiliary registries and compliance validators, expenditures increase to 2,880,731 gas for ERC-1400 (token and validator), 3,979,427 gas for ERC-3643 (token, compliance, and identity registry), and 4,698,928 gas for ERC-7518 (token and voucher validator). Participant onboarding introduces the largest disparity: ERC-1155 requires zero gas, ERC-1400 requires 26,663 gas, ERC-7518 requires 26,665 gas, while ERC-3643 requires 467,360 gas to deploy and register an OnchainID contract per participant.
-
-\subsection{Operation Gas Consumption Analysis}
-
-Table \ref{tab:gas} reports gas costs across lifecycle transitions executed in isolated transactions. For lot minting (Shape 1: 1,000 kg), ERC-1155 consumes 187,677 gas cold (146,971 warm), ERC-7518 consumes 196,059 gas cold (155,353 warm), ERC-3643 consumes 291,286 gas cold (173,988 warm) due to identity verification and compliance recording, and ERC-1400 consumes 325,692 gas cold (250,786 warm) due to partition mapping storage.
-
-\begin{table}[htbp]
-\caption{Operational Gas Costs in Isolated Transactions}
-\label{tab:gas}
+\caption{Comprehensive Benchmark Results: Size, Deployment, and Operational Gas}
+\label{tab:benchmark}
 \centering
 \scriptsize
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{lrrrr}
 \toprule
-Operation & ERC-1155 & ERC-1400 & ERC-3643 & ERC-7518 \\
+Metric / Lifecycle Operation & ERC-1155 & ERC-1400 & ERC-3643 & ERC-7518 \\
 \midrule
-\texttt{mintLot} (cold) & 187,677 & 325,692 & 291,286 & 196,059 \\
-\texttt{mintLot} (warm) & 146,971 & 250,786 & 173,988 & 155,353 \\
-\texttt{split} (Shape 1, cold) & 359,477 & 642,087 & 364,586 & 374,276 \\
-\texttt{split} (Shape 2: 1 to 5) & 567,042 & 1,026,721 & 568,894 & 581,841 \\
-\texttt{merge} (Shape 1, cold) & 166,708 & 271,467 & 172,930 & 190,066 \\
-\texttt{merge} (Shape 2: 3 to 1) & 184,277 & 288,219 & 188,499 & 216,198 \\
-\texttt{retire} (200 kg, cold) & 70,529 & 82,712 & 99,539 & 85,327 \\
-\texttt{freeze} (cold) & 49,757 & 49,712 & 49,690 & 73,289 \\
-\texttt{unfreeze} (cold) & 27,785 & 27,852 & 27,829 & 31,375 \\
-\texttt{transferLot} (cold) & 67,800 & 118,400 & 149,429 & 89,969 \\
-\texttt{transferLot} (warm) & 48,697 & 54,930 & 85,720 & 70,866 \\
-\texttt{acceptSignedClaim} & 107,423 & 107,504 & 107,412 & 107,539 \\
+Deployed Bytecode (bytes) & 12,757 & 12,657 & 15,008 & 18,176 \\
+EIP-170 Headroom (bytes) & 11,819 & 11,919 & 9,568 & 6,400 \\
+Token Deployment Gas & 2,705,553 & 2,684,513 & 3,224,511 & 3,812,175 \\
+Full-Stack Deployment Gas & 2,705,544 & 2,880,731 & 3,979,427 & 4,698,928 \\
+Participant Onboarding Gas & 0 & 26,663 & 467,360 & 26,665 \\
+\midrule
+\texttt{mintLot} (Shape 1: 1,000 kg, cold) & 187,677 & 325,692 & 291,286 & 196,059 \\
+\texttt{mintLot} (Shape 1: warm repeat) & 146,971 & 250,786 & 173,988 & 155,353 \\
+\texttt{split} (Shape 1: 1 to 3 lots, cold) & 359,477 & 642,087 & 364,586 & 374,276 \\
+\texttt{split} (Shape 2: 1 to 5 lots) & 567,042 & 1,026,721 & 568,894 & 581,841 \\
+\texttt{merge} (Shape 1: 2 to 1 lot, cold) & 166,708 & 271,467 & 172,930 & 190,066 \\
+\texttt{merge} (Shape 2: 3 to 1 lot) & 184,277 & 288,219 & 188,499 & 216,198 \\
+\texttt{retire} (200 kg consumed, cold) & 70,529 & 82,712 & 99,539 & 85,327 \\
+\texttt{freeze} (lot lock, cold) & 49,757 & 49,712 & 49,690 & 73,289 \\
+\texttt{unfreeze} (lot unlock, cold) & 27,785 & 27,852 & 27,829 & 31,375 \\
+\texttt{transferLot} (verified recipient, cold) & 67,800 & 118,400 & 149,429 & 89,969 \\
+\texttt{transferLot} (warm repeat) & 48,697 & 54,930 & 85,720 & 70,866 \\
+\texttt{acceptSignedClaim} (EIP-712 cold) & 107,423 & 107,504 & 107,412 & 107,539 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Custodial transfers to verified recipients require 67,800 gas cold (48,697 warm) for ERC-1155, 89,969 gas cold (70,866 warm) for ERC-7518, 118,400 gas cold (54,930 warm) for ERC-1400, and 149,429 gas cold (85,720 warm) for ERC-3643, where dual ledger tracking and compliance calls increase gas. EIP-712 claim ingestion is uniform across backends at approximately 107,500 gas (107,412 to 107,539 gas), confirming signature verification overhead is independent of token architecture.
+\subsection{Contract Footprint and Deployment Overhead}
 
-Lot splitting shows high sensitivity to partition tracking. Splitting 1,000 kg into three child lots consumes 359,477 gas in ERC-1155, 364,586 gas in ERC-3643, 374,276 gas in ERC-7518, and 642,087 gas in ERC-1400. In Shape 2 (5,000 kg into five lots), ERC-1400 split gas scales to 1,026,721 gas, versus 567,042 gas for ERC-1155, 568,894 gas for ERC-3643, and 581,841 gas for ERC-7518 due to iterative partition array appends. For blending, Shape 1 merge (600 kg and 400 kg into 1,000 kg) consumes 166,708 gas in ERC-1155, 172,930 gas in ERC-3643, 190,066 gas in ERC-7518, and 271,467 gas in ERC-1400.
+All four backends satisfy the 24,576-byte EIP-170 limit. Standalone ERC-1400 and ERC-1155 exhibit the smallest bytecode footprints, leaving over 11.8 KB of headroom, while the extensive feature set of ERC-7518 leaves 6,400 bytes headroom. Deployment costs diverge: single-token deployments range from 2,684,513 gas for ERC-1400 to 3,812,175 gas for ERC-7518. Full-stack deployment expands ERC-3643 to 3,979,427 gas and ERC-7518 to 4,698,928 gas from auxiliary registries and validators. Participant onboarding introduces the sharpest disparity: ERC-1155 requires zero onboarding gas, ERC-1400 and ERC-7518 require approximately 26,664 gas for validator mappings, and ERC-3643 demands 467,360 gas to deploy and register an OnchainID contract per participant.
+
+\subsection{Operation Gas Consumption Analysis}
+
+Operational transitions in Table \ref{tab:benchmark} reflect isolated transaction measurements. For minting, ERC-1155 and ERC-7518 consume under 200,000 gas cold, while ERC-3643 and ERC-1400 incur higher expenditures due to compliance recording and partition indexing. Custodial transfers to verified recipients require 67,800 gas cold for ERC-1155 and 89,969 gas for ERC-7518, rising to 118,400 gas for ERC-1400 and 149,429 gas for ERC-3643 where dual ledger tracking and external rule evaluations compound overhead. Ingestion of EIP-712 compliance claims remains uniform across all four backends at approximately 107,500 gas, confirming that signature verification cost is independent of token architecture.
+
+Lot splitting exhibits acute sensitivity to partition data structures: while ERC-1155, ERC-3643, and ERC-7518 scale moderately from approximately 360,000 gas for 3-way splits to 570,000 gas for 5-way splits, ERC-1400 split gas escalates from 642,087 to 1,026,721 gas due to partition array appends. Blending transitions remain compact across all backends, ranging from 166,708 gas for ERC-1155 to 271,467 gas for ERC-1400 in Shape 1.
 
 \subsection{Invariant Verification Outcomes}
 
-The invariant test suite verified correctness under property-based fuzzing across 10,000 runs and 640,000 calls per standard (2,560,000 calls total). All eight asserted invariants succeeded without failure: mass conservation, holder balances sum to lot mass, frozen lot immovability, total retired volume accounting, and unauthorized action rejection. Additionally, 40 evaluation regression tests confirmed the absence of access control, balance desynchronization, and reentrancy vulnerabilities.
+Property-based invariant testing across 10,000 runs and 640,000 calls per standard (2,560,000 calls total) verified all eight asserted invariants without failure, confirming mass conservation, holder balance consistency, frozen lot immovability, and unauthorized action rejection. Additionally, 40 regression tests confirmed the absence of access control, balance desynchronization, and reentrancy vulnerabilities.
 
 \section{Discussion and Feasibility}
 
-\paragraph{Multi-Lot Scalability and Architectural Fit}
-Palm oil logistics involve thousands of physical consignments. ERC-1155, ERC-1400, and ERC-7518 natively accommodate discrete lot identifiers within a single contract. In contrast, ERC-3643 operates natively as a single fungible ERC-20 asset. While our benchmark evaluates a discrete lot tracking ledger layered onto ERC-20 balances, a production deployment following reference ERC-3643 architecture would require either deploying a new token contract per physical lot or maintaining an external wrapping contract, imposing substantial deployment overhead when scaling across harvesting cycles.
+\subsection{Multi-Lot Scalability and Architectural Fit}
 
-\paragraph{Onboarding Economics for Smallholders}
-Smallholders manage 41\% of Indonesian oil palm area \cite{ostfeld2024}, making participant onboarding costs a major economic feasibility threshold. In ERC-3643, onboarding requires deploying an independent OnchainID smart contract per participant (467,360 gas), creating substantial financial friction on Ethereum mainnet. In contrast, ERC-1400 and ERC-7518 utilize centralized validator mappings requiring 26,663 and 26,665 gas per participant, while ERC-1155 requires zero onboarding gas. In high-volume smallholder environments, institutional identity frameworks require layer-2 deployment or batch onboarding factories to achieve economic viability.
+Physical palm oil logistics involve thousands of discrete consignments across plantation estates, extraction mills, bulking terminals, and refineries. Standards providing multi-token or partitioned architectures (ERC-1155, ERC-1400, and ERC-7518) naturally accommodate discrete lot identifiers within a single deployed contract. In contrast, ERC-3643 is architected as a single fungible ERC-20 token per contract deployment. While our benchmark evaluates a discrete lot tracking ledger layered onto ERC-20 balances, a production deployment following reference ERC-3643 architecture would require either deploying a new token contract per physical lot or maintaining an external lot wrapping contract, imposing substantial deployment overhead when scaling across harvesting cycles. Furthermore, integration complexity differs markedly: our harness implementation requires 91 lines of code for ERC-1155, 235 lines for ERC-1400, and 293 lines for ERC-7518, compared to 423 lines across three interconnected contracts for ERC-3643.
 
-\paragraph{Dynamic Vouchers versus On-Chain Rule Engines}
-ERC-7518 offloads compliance evaluation to signed off-chain vouchers, reducing transfer gas compared to on-chain compliance registries (89,969 versus 149,429 gas). However, dynamic vouchers require off-chain coordination, timestamp expiry tracking, and on-chain nonce registries to prevent replay attacks. ERC-3643 evaluates compliance rules on-chain via bound contracts, providing deterministic synchronous enforcement at the cost of higher transaction gas.
+\subsection{Onboarding Economics for Smallholders}
 
-\paragraph{Threats to Validity}
-Our empirical findings are subject to several experimental bounds. First, reference implementations are minimal representations capturing core gating semantics rather than complete enterprise frameworks: ERC-3643 uses presence-based identity validation and an internal lot ledger, while ERC-7518 omits payout and wrapping modules. Second, workloads evaluated three representative lot shape families (1,000 kg, 5,000 kg, 10,000 kg with 2 to 5 child partitions) rather than all complex industrial blending topologies. Third, tests executed on a local Cancun EVM without network congestion, base fee fluctuations, or Layer-2 blob pricing. Fourth, Sepolia testnet execution was omitted due to the absence of funded testnet accounts. Fifth, harness contracts have not undergone independent third-party security audits, and upstream reference suites possess varying audit histories, including partial vendor audits for ERC-3643 and unverified audit status for ERC-7518 and ERC-1400.
+Smallholders manage 41\% of Indonesian oil palm area \cite{ostfeld2024}, making participant onboarding costs a critical economic feasibility threshold. In ERC-3643, onboarding requires deploying an independent OnchainID smart contract per participant (467,360 gas) alongside identity registry storage updates, generating substantial financial friction on Ethereum mainnet. In contrast, ERC-1400 and ERC-7518 utilize centralized validator mappings requiring 26,663 and 26,665 gas per participant, while ERC-1155 requires zero onboarding gas. In high-volume smallholder environments with tens of thousands of independent farmers, institutional identity frameworks require Layer-2 rollups or batch onboarding factories to achieve economic viability.
+
+\subsection{Dynamic Vouchers versus On-Chain Rule Engines}
+
+Validation architectures exhibit divergent operational trade-offs between on-chain execution and off-chain coordination. ERC-7518 offloads compliance evaluation to signed off-chain vouchers, reducing transfer gas compared to on-chain compliance registries (89,969 versus 149,429 gas cold). However, dynamic vouchers require off-chain coordination, timestamp expiry tracking, and on-chain nonce registries to prevent replay attacks. ERC-3643 evaluates compliance rules synchronously on-chain via dedicated compliance contracts, providing deterministic enforcement at the cost of higher transaction gas. For frequent intermediate movements between verified mill aggregators, pre-verified validator mappings incur lower operational overhead than per-transfer dynamic vouchers.
+
+\subsection{Ecosystem Maturity and Implementation Bounds}
+
+Evaluating candidate standards requires examining specification status and library maturity. ERC-1155 holds Final status and benefits from production-hardened libraries such as OpenZeppelin. ERC-3643 holds Final status and features commercial deployments supported by the ERC-3643 Association, with third-party security audits by Hacken reporting 102 findings between 2022 and 2025. Conversely, ERC-1400 originated as an unmerged proposal under closed GitHub issue 1411, resulting in fragmented reference implementations. ERC-7518 remains in Review status with unverified independent audit status. None of the four standards is immediately production-ready for physical commodity lots without custom enterprise adaptations, audit verification, and Layer-2 scaling.
+
+\subsection{Threats to Validity}
+
+Our empirical findings are subject to six experimental bounds:
+\begin{itemize}
+\item Reference implementations for ERC-3643 and ERC-7518 are minimal implementations capturing core gating semantics rather than complete enterprise frameworks.
+\item Evaluated backends omit advanced ecosystem modules, such as automated dividend distribution in ERC-7518 and multi-contract claim topic issuers in ERC-3643.
+\item Benchmark workloads evaluate three representative lot shape families (1,000 kg, 5,000 kg, 10,000 kg with 2 to 5 child partitions) rather than exhaustive industrial blending topologies.
+\item Execution profiling was conducted on a local Cancun EVM without live network congestion, base fee fluctuations, or Layer-2 blob pricing dynamics.
+\item Sepolia public testnet execution was omitted due to the absence of funded testnet accounts.
+\item Harness contracts have not undergone independent third-party security audits, and upstream reference suites possess varying audit histories with unverified status for ERC-7518 and ERC-1400.
+\end{itemize}
+
+\newpage
 
 \section{Conclusion}
 
@@ -217,7 +204,7 @@ This paper presented an empirical evaluation of four Ethereum token standards ap
 
 Our measurements demonstrate clear architectural trade-offs: ERC-1155 minimizes deployment cost (2,705,544 gas) and onboarding overhead (zero gas), but delegates identity verification and transfer restrictions to external application wrappers. ERC-1400 provides native partition-level custody with modest onboarding overhead (26,663 gas), but incurs high operational costs during lot splitting (642,087 to 1,026,721 gas) from partition array management. ERC-3643 enforces comprehensive on-chain identity and compliance validation, but requires high onboarding expenditure (467,360 gas per participant) and architectural adaptation for multi-lot tracking. ERC-7518 combines multi-token partitioning with dynamic compliance vouchers and low onboarding overhead (26,665 gas), but demands the largest contract bytecode (18,176 bytes) and highest full-stack deployment gas (4,698,928 gas). These empirical findings demonstrate that token selection depends fundamentally on supply chain tier requirements, smallholder onboarding scale, and regulatory verification constraints rather than a single universal standard.
 
-%\IEEEtriggeratref{12}
+\IEEEtriggeratref{9}
 \bibliographystyle{IEEEtran}
 \bibliography{refs-A}
 
