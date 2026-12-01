@@ -1,9 +1,21 @@
 Operation,ERC1155,ERC1400,ERC3643,ERC7518
-mintLot (1000 kg lot creation),158821,296754,264644,167035
-"split (1 parent -> 3 child lots: 400, 350, 250)",306927,571696,292635,319377
-merge (2 lots: 600 + 400 -> 1000 kg),114718,201638,103610,135618
-retire (200 kg consumed),30773,29938,31866,43200
-freeze (lot immobilisation),22337,22270,22270,45653
-unfreeze (lot reactivation),2365,2410,2387,3842
-transferLot (to verified holder),33067,34558,86934,50369
-acceptSignedClaim (EIP-712 external compliance claim),52974,53022,53072,53056
+"mintLot (Shape 1: 1000 kg, cold)",187677,325692,291286,196059
+"split (Shape 1: 1 -> 3 child lots: 400, 350, 250, cold)",359477,642087,364586,374276
+"merge (Shape 1: 2 lots: 600 + 400 -> 1000 kg, cold)",166708,271467,172930,190066
+"retire (Shape 1: 200 kg consumed, cold)",70529,82712,99539,85327
+"freeze (lot immobilisation, cold)",49757,49712,49690,73289
+"unfreeze (lot reactivation, cold)",27785,27852,27829,31375
+"transferLot (to verified holder, cold)",67800,118400,149429,89969
+"acceptSignedClaim (EIP-712 compliance claim, cold)",107423,107504,107412,107539
+mintLot (Shape 1: warm repeat),146971,250786,173988,155353
+split (Shape 1: warm repeat),359462,642072,364571,374261
+merge (Shape 1: warm repeat),166699,271458,172921,190057
+retire (Shape 1: warm repeat),53429,65612,82439,68227
+freeze (warm repeat),49757,49712,49690,73289
+unfreeze (warm repeat),27785,27852,27829,31375
+transferLot (warm repeat),48697,54930,85720,70866
+acceptSignedClaim (warm repeat),102901,102958,102889,103004
+split (Shape 2: 1 -> 5 child lots of 1000 kg),567042,1026721,568894,581841
+merge (Shape 2: 3 lots of 1000 kg -> 3000 kg),184277,288219,188499,216198
+split (Shape 3: 1 -> 2 child lots of 5000 kg),256222,450296,262958,271021
+merge (Shape 3: 4 lots of 2500 kg -> 10000 kg),201569,304693,203789,242052

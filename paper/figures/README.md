@@ -1,0 +1,50 @@
+# Paper A: Figures Documentation
+
+This directory contains vector graphics (PDF for LaTeX inclusion) and editable source files (SVG and Excalidraw) for Paper A (*Benchmarking Ethereum Token Standards for Palm Oil Lot Traceability: A Comparative Evaluation of ERC-1155, ERC-1400, ERC-3643, and ERC-7518*).
+
+All figures are rendered in print-safe black and white and grayscale following IEEE formatting standards. Text sizes are calibrated to remain at or above the IEEE 7 pt minimum threshold when printed.
+
+---
+
+## Figure Catalog
+
+### 1. `fig-lifecycle` (Lot Lifecycle State Transitions and Mass Balance Model)
+- **Files**:
+  - Vector PDF: [`fig-lifecycle.pdf`](file:///home/zidan/Documents/Github/erc-lot-benchmark/paper/figures/fig-lifecycle.pdf)
+  - Editable SVG: [`fig-lifecycle.svg`](file:///home/zidan/Documents/Github/erc-lot-benchmark/paper/figures/fig-lifecycle.svg)
+  - Excalidraw Source: [`fig-lifecycle.excalidraw`](file:///home/zidan/Documents/Github/erc-lot-benchmark/paper/figures/fig-lifecycle.excalidraw)
+- **Target Section**: Section III (Palm Oil Lot Lifecycle Model)
+- **Width**: Single column (3.5 inches / 252 pt)
+- **Caption Text**:
+  > State machine and physical transformation flows for palm oil lot tokens. Initial lot creation occurs upon mill extraction through `mintLot`, binding an immutable parcel and delivery metadata hash. Active lots undergo custodial transfers gated by signed compliance claims, split operations into child consignments, and merge operations into certified blends under the mass balance conservation invariant. Non-compliant lots transition to a suspended state via `freezeLot`, while processed or exported lots reach a terminal burn state via `retireLot`.
+
+---
+
+### 2. `fig-standards` (Architectural Comparison of Candidate Token Standards)
+- **Files**:
+  - Vector PDF: [`fig-standards.pdf`](file:///home/zidan/Documents/Github/erc-lot-benchmark/paper/figures/fig-standards.pdf)
+  - Editable SVG: [`fig-standards.svg`](file:///home/zidan/Documents/Github/erc-lot-benchmark/paper/figures/fig-standards.svg)
+  - Excalidraw Source: [`fig-standards.excalidraw`](file:///home/zidan/Documents/Github/erc-lot-benchmark/paper/figures/fig-standards.excalidraw)
+- **Target Section**: Section II (Background on the Four Standards)
+- **Width**: Double column (7.0 inches / 504 pt)
+- **Caption Text**:
+  > Architectural comparison of four candidate Ethereum token standards evaluated for commodity lot traceability. ERC-1155 provides an efficient multi-token baseline without native transfer restrictions. ERC-1400 organizes balances into partition tranches with pre-transfer inspection hooks. ERC-3643 enforces institutional permissioning via on-chain identity registries and modular compliance engines on an ERC-20 foundation. ERC-7518 extends ERC-1155 with dynamic semi-fungible partitions, off-chain signed compliance vouchers, and administrative locking.
+
+---
+
+### 3. `fig-harness` (Unified Benchmark and Invariant Testing Harness Architecture)
+- **Files**:
+  - Vector PDF: [`fig-harness.pdf`](file:///home/zidan/Documents/Github/erc-lot-benchmark/paper/figures/fig-harness.pdf)
+  - Editable SVG: [`fig-harness.svg`](file:///home/zidan/Documents/Github/erc-lot-benchmark/paper/figures/fig-harness.svg)
+  - Excalidraw Source: [`fig-harness.excalidraw`](file:///home/zidan/Documents/Github/erc-lot-benchmark/paper/figures/fig-harness.excalidraw)
+- **Target Section**: Section IV (Benchmark Harness Design)
+- **Width**: Double column (7.0 inches / 504 pt)
+- **Caption Text**:
+  > Architecture of the unified Foundry benchmark harness. A property-based invariant fuzzing suite executes 10,000 iterations to verify mass conservation, unauthorized transfer rejection, and freeze immutability. An abstraction layer exposes an identical `ILotToken` wrapper interface and supplies standardized test vectors across four concrete backends (`ERC1155LotToken`, `ERC1400LotToken`, `ERC3643LotToken`, and `ERC7518LotToken`), outputting gas receipts, bytecode headroom measurements, and verification logs.
+
+---
+
+## Technical Specifications
+- **Color Profile**: Grayscale / black and white (0% chroma, print-safe for IEEE monochrome publications).
+- **Typography**: Helvetica, Arial, and Courier monospace. Primary headers 8 to 8.5 pt bold, body text 6.5 to 7.5 pt, ensuring full legibility above 7 pt at printed publication scale.
+- **Formats Delivered**: Direct vector PDF for LaTeX `\includegraphics` inclusion, standard SVG, and editable JSON `.excalidraw`.

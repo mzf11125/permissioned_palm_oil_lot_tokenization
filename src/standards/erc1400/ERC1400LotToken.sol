@@ -40,7 +40,7 @@ contract ERC1400LotToken is LotTokenBase, IERC1400Lot {
         address to,
         uint256 mass,
         bytes32 originHash
-    ) external override returns (uint256 lotId) {
+    ) external override onlyAgent returns (uint256 lotId) {
         // Enforce verified recipient at mint where applicable
         if (address(validator) != address(0) && !validator.canValidate(bytes32(0), address(0), to, mass, "")) {
             revert TransferNotAllowed(address(0), to, 0);
@@ -54,6 +54,9 @@ contract ERC1400LotToken is LotTokenBase, IERC1400Lot {
         uint256 lotId,
         uint256[] calldata masses
     ) external override returns (uint256[] memory newLotIds) {
+        if (address(validator) != address(0) && !validator.canValidate(bytes32(0), msg.sender, msg.sender, 0, "")) {
+            revert TransferNotAllowed(msg.sender, msg.sender, lotId);
+        }
         bytes32 parentPartition = bytes32(lotId);
         uint256 lotMass = _lots[lotId].mass;
         if (_balancesByPartition[parentPartition][msg.sender] < lotMass) {
@@ -71,6 +74,9 @@ contract ERC1400LotToken is LotTokenBase, IERC1400Lot {
     function merge(
         uint256[] calldata lotIds
     ) external override returns (uint256 newLotId) {
+        if (address(validator) != address(0) && !validator.canValidate(bytes32(0), msg.sender, msg.sender, 0, "")) {
+            revert TransferNotAllowed(msg.sender, msg.sender, 0);
+        }
         if (lotIds.length < 2) revert InvalidMass();
         for (uint256 i = 0; i < lotIds.length; i++) {
             uint256 id = lotIds[i];
@@ -89,6 +95,9 @@ contract ERC1400LotToken is LotTokenBase, IERC1400Lot {
     }
 
     function retire(uint256 lotId, uint256 amount) external override {
+        if (address(validator) != address(0) && !validator.canValidate(bytes32(0), msg.sender, msg.sender, 0, "")) {
+            revert TransferNotAllowed(msg.sender, msg.sender, lotId);
+        }
         bytes32 partition = bytes32(lotId);
         if (_balancesByPartition[partition][msg.sender] < amount) {
             revert InsufficientLotBalance(lotId, _balancesByPartition[partition][msg.sender], amount);
@@ -98,6 +107,7 @@ contract ERC1400LotToken is LotTokenBase, IERC1400Lot {
     }
 
     function transferLot(address to, uint256 lotId, uint256 amount) external override {
+        _checkClaimGate(lotId);
         bytes32 partition = bytes32(lotId);
         _executeTransferByPartition(partition, to, amount, "");
     }
@@ -157,6 +167,8 @@ contract ERC1400LotToken is LotTokenBase, IERC1400Lot {
         uint256 value,
         bytes calldata data
     ) external override returns (bytes32) {
+        uint256 lotId = uint256(partition);
+        _checkClaimGate(lotId);
         return _executeTransferByPartition(partition, to, value, data);
     }
 
@@ -173,6 +185,10 @@ contract ERC1400LotToken is LotTokenBase, IERC1400Lot {
             revert TransferNotAllowed(msg.sender, to, lotId);
         }
 
+        if (_balancesByPartition[partition][to] == 0) {
+            _partitionsOf[to].push(partition);
+        }
+
         _balancesByPartition[partition][msg.sender] -= value;
         _balancesByPartition[partition][to] += value;
 
@@ -181,12 +197,12 @@ contract ERC1400LotToken is LotTokenBase, IERC1400Lot {
     }
 
     function issueByPartition(
-        bytes32 partition,
-        address tokenHolder,
-        uint256 value,
-        bytes calldata data
-    ) external override onlyOwner {
-        _issueByPartition(partition, tokenHolder, value, data);
+        bytes32 /* partition */,
+        address /* tokenHolder */,
+        uint256 /* value */,
+        bytes calldata /* data */
+    ) external pure override {
+        revert Unauthorized(); // Native issueByPartition disabled to preserve lot mass integrity; use mintLot
     }
 
     function redeemByPartition(
@@ -194,9 +210,14 @@ contract ERC1400LotToken is LotTokenBase, IERC1400Lot {
         uint256 value,
         bytes calldata data
     ) external override {
-        if (_balancesByPartition[partition][msg.sender] < value) {
-            revert InsufficientLotBalance(uint256(partition), _balancesByPartition[partition][msg.sender], value);
+        uint256 lotId = uint256(partition);
+        if (address(validator) != address(0) && !validator.canValidate(bytes32(0), msg.sender, msg.sender, 0, "")) {
+            revert TransferNotAllowed(msg.sender, msg.sender, lotId);
         }
+        if (_balancesByPartition[partition][msg.sender] < value) {
+            revert InsufficientLotBalance(lotId, _balancesByPartition[partition][msg.sender], value);
+        }
+        _baseRetire(lotId, value);
         _redeemByPartition(partition, msg.sender, value, data);
     }
 

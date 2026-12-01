@@ -1,26 +1,27 @@
 # Workstream W4: Paper A Draft Report
 
 ## What is Done
-1. Initialized `/home/zidan/Documents/Github/erc-lot-benchmark/paper` directory on git branch `write-a`.
-2. Created `refs-A.bib` in the paper directory containing 35 references, with unverified entries excluded from active citations.
-3. Authored the full LaTeX conference paper draft in `main.tex` following the IEEEtran conference format:
-   - Abstract with `[TODO-RESULTS]` placeholders.
-   - Section I (Introduction and Gap) citing PRISMA search log metrics (S1, S2, S3, S5, S12; 213 screened records), establishing Gaps G1, G2, G3, and delineating supply chain context (Ostfeld & Reiner 2024 smallholder data).
-   - Section II (Background on Standards) covering ERC-1155 (Final), ERC-3643 (Final), ERC-7518 (Review status from spec header), and ERC-1400 (Polymath Issue 1411 / Luo et al. 2026).
-   - Section III (Lot Lifecycle Model) formalizing mint, split, merge, retire, freeze, mass balance invariant, and signed compliance claims, explicitly excluding on-chain GIS, satellite processing, and oracles.
-   - Section IV (Benchmark Harness Design) describing fairness principles, the unified `ILotToken` interface, invariant fuzzing, and gas measurement protocols.
-   - Sections V, VI, and VII structured as clean stubs awaiting benchmark harness outputs (`results/gas.csv`, `results/size.csv`, and `REPORT.md`).
-4. Successfully compiled `main.pdf` using `pdflatex` and `bibtex`. The document is exactly 6 pages (`Pages: 6`), strictly matching the target page budget.
-5. Verified prose style: 0 semicolons, 0 em dashes, and 0 punctuation dashes in prose.
-6. Verified citation validity: all 23 cited references resolve to verified Crossref/EIP records.
+1. Reviewed `/home/zidan/Documents/Github/review1.md` and applied items A1 to A7 and A9 to A12 to `/home/zidan/Documents/Github/erc-lot-benchmark/paper/main.tex`:
+   - Verified all specification details against `/home/zidan/Documents/Github/ercs/ERCS` (`erc-1155.md`, `erc-3643.md`, `erc-7518.md`).
+   - Corrected ERC-3643 batch capabilities (`batchTransfer`, `batchMint`), `canTransfer` parameter signature, and compliance examples.
+   - Refined ERC-7518 interoperability description to single-chain token wrapping/unwrapping and compliance vouchers to optional parameters.
+   - Dropped unrelated citation `zhang2024`.
+   - Clarified ERC-1400 origin (Issue 1411 in 2018), removed unverified author attributions, and attributed `canTransferByPartition` to the ERC-1400 suite.
+   - Added `TODO-HARNESS` markers for pending harness updates (A5, A6, A7), while documenting the backend lot-to-state mapping (A11).
+   - Removed uncited operational percentages and corrected search log summary statements (A12).
+   - Skipped A8 (results) as instructed, keeping clean stubs.
+2. Recompiled `paper/main.pdf` using `pdflatex` and `bibtex`. The document is **exactly 6 pages** (`Pages: 6`).
+3. Audited and verified prose style: 0 semicolons, 0 em dashes, and 0 punctuation dashes.
+4. Audited and verified citation validity: all 22 active citations in `main.tex` resolve to verified entries in `refs-A.bib`.
 
 ## What is Measured vs Assumed
 - **Measured:**
   - PDF page count: Exactly 6 pages (`Pages: 6`).
-  - Search log record counts from `erc-palm-oil-research/lit/search-log.md` (queries S1 to S14, 213 total records screened).
+  - Search log record counts from `erc-palm-oil-research/lit/search-log.md` (queries S1 to S14, 213 records screened, not de-duplicated).
   - Specification metadata from local markdown checkouts (`status: Final` for ERC-1155 and ERC-3643; `status: Review` for ERC-7518).
+  - Bytecode footprint numbers: ERC-1155 (11,258 bytes) versus ERC-7518 (14,704 bytes).
 - **Assumed / Pending Harness Run:**
-  - Execution gas values, deployment costs, bytecode sizes, and invariant test pass counts are designated as `[TODO-RESULTS]` stubs and will be populated once the Foundry harness produces `results/gas.csv`, `results/size.csv`, and root `REPORT.md`.
+  - Updated operational gas numbers, compiler EVM version confirmations, and invariant fuzz run counts are marked with `TODO-HARNESS` stubs.
 
 ## Commands to Reproduce
 ```bash
@@ -33,4 +34,4 @@ pdfinfo main.pdf | grep Pages
 ```
 
 ## Open Problems
-- Awaiting execution artifacts from the proto-A agent (workstream W1): `results/gas.csv`, `results/size.csv`, and test run summaries to populate Section V and the quantitative discussion in Section VI.
+- Awaiting updated harness artifacts from the benchmark owner to resolve the `TODO-HARNESS` markers in Section IV and populate Section V.

@@ -2,3 +2,9 @@ out/
 cache/
 broadcast/
 .env
+lib/
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.blg
+paper/*.bbl

@@ -1,0 +1,76 @@
+# Fairness audit of the four back ends
+
+Scope: src/ at commit e9b280d on branch main. Evidence: eval/test/*.t.sol (all pass), results/eval/gas-isolated.csv, source reading.
+
+## 1. Rerun of the gas script
+
+I copied src, test, script and lib to a scratch directory and ran script/run_benchmarks.py there. results/gas.csv and results/size.csv were byte identical to the committed files (diff printed nothing). The numbers are deterministic and reproducible. The unit suite gives 38 passed. The invariant suite gives 8 passed at 10,000 runs and 320,000 calls per invariant.
+
+## 2. Measurement defects (apply to every column)
+
+| # | Defect | Evidence | Effect |
+|---|---|---|---|
+| M1 | All operations are measured inside one Foundry test transaction. Storage written by the setup mint is warm and "dirty" when the measured call runs, so SSTORE and SLOAD are priced as 100 gas instead of 2,100 or 5,000 | unfreeze reports 2,365 to 3,842 gas. The same call run as its own transaction costs 25,569 to 29,412 (results/eval/gas-isolated.csv, includes the 21,000 intrinsic gas) | Absolute numbers are 2x to 10x too low for state changing operations that touch earlier slots |
+| M2 | The paper says cold and warm access, zero to nonzero writes and batch sizes N of 1, 5, 10, 20 are profiled. test/ contains none of that (grep for batch, cold, warm finds nothing) | | Section IV of the paper describes a methodology that was not run |
+| M3 | One sample per operation, one lot shape (1000 kg, 3 children, 2 inputs) | | No variance, no scaling curve |
+| M4 | size.csv "DeploymentGas" and "DeployedBytecode" cover the token contract only. ERC-3643 also needs IdentityRegistry, Compliance and one OnchainID per actor. ERC-1400 needs a validator. ERC-7518 needs a voucher validator | results/eval/deployment-components.txt | Full stack deployment gas: ERC-1155 2,382,745. ERC-1400 2,394,108 (2,197,877 + 196,231). ERC-3643 3,896,195 (3,207,219 + 354,182 + 334,794) plus 416,675 per onboarded actor. ERC-7518 3,530,794 (3,093,944 + 436,850) |
+| M5 | LOC counts non empty lines including comments, and each row sums a different set of files (3643 includes registry, compliance, OnchainID and five interfaces) | script/run_benchmarks.py | LOC is not comparable across rows |
+| M6 | REPORT.md says 2,560,000 fuzz calls per standard. The run shows 2 invariants x 320,000 calls = 640,000 per standard, 2,560,000 only as the four-standard total | forge output | Overstated 4x |
+| M7 | REPORT.md says the invariants verify "immovability of frozen lots". The invariants are MassConservation, TotalRetiredAccounting (1155 only) and NoUnverifiedHolderOwnsTokens. There is no frozen lot invariant. MassConservation compares counters and lot metadata, never holder balances | test/invariant/LotTokenInvariant.t.sol | Claim unsupported, and balance versus metadata drift is invisible to it (see F5 in REPORT.md) |
+
+## 3. Semantic gaps between back ends
+
+| Area | ERC-1155 | ERC-1400 | ERC-3643 | ERC-7518 |
+|---|---|---|---|---|
+| Mint authority | anyone | anyone | agent or owner only | anyone |
+| Freeze and unfreeze authority | anyone | anyone | anyone | anyone (restrictTransfer is owner only, freeze is not) |
+| Recipient check on lot transfer | none by design | validator isVerified | registry isVerified plus Compliance.canTransfer | validator isVerified or voucher (voucher unreachable, see below) |
+| Native entry points gated | safeTransfer ungated by design | transferByPartition gated, redeemByPartition ungated by lot rules | transferLot gated, ERC-20 transfer and transferFrom gated but bypass lot ledger | safeTransferFrom and safeBatchTransferFrom NOT gated for verification |
+| Per lot ledger | native | native (partition) | bolted on top of an ERC-20, not part of ERC-3643 | native |
+| Frozen address blocks split, merge, retire | no concept | no concept | no (checked only in transfer paths) | yes (via _update) |
+| Events on split and merge | TransferSingle per burn and mint | Issued and Redeemed per partition | none | TransferSingle per burn and mint |
+| Compliance hooks on split, merge | none | none | none (created and destroyed only on mint and retire) | none |
+| Holder registry bookkeeping | none | partition arrays (first holder only) | hasHeldTokens counter in Compliance | none |
+
+## 4. Gas gap explanations
+
+Isolated numbers are from results/eval/gas-isolated.csv. Differences between columns are unaffected by the constant 21,000.
+
+| Gap | Verdict | Reason |
+|---|---|---|
+| ERC-1400 mint 296,754 versus ERC-1155 158,821 | Mostly implementation artifact | _issueByPartition writes _partitionExists, pushes to _totalPartitions and pushes to _partitionsOf for every new lot (three fresh storage writes plus array length). ERC-1410 describes partitionsOf, so some registry is standard driven, but the totalPartitions global array and the existence map are this harness's choices |
+| ERC-1400 split 571,696 versus 306,927 | Same artifact, times three children | See above. Also redeem plus issue are separate events and SSTOREs |
+| ERC-3643 split 292,635 and merge 103,610 cheaper than ERC-1155 | Implementation artifact in favour of 3643 | The 3643 back end updates only _lotBalances and emits no event and calls no compliance hook on split and merge. The other three burn and mint with events |
+| ERC-3643 transferLot 86,934 versus 33,067 | Partly standard, partly artifact | Standard driven part: identity registry call plus Compliance.canTransfer plus Compliance.transferred. Artifact part: it writes four balances (_lotBalances and _balances for both sides), because the harness grafted a per lot ledger onto an ERC-20. Real ERC-3643 has no per lot ledger. Compliance.transferred also SSTOREs hasHeldTokens and currentHolders, state that is never read for any decision |
+| ERC-3643 mint 264,644 versus 158,821 | Partly standard | Registry check plus compliance.created plus extra ERC-20 totals and per lot ledger |
+| ERC-7518 freeze 45,653 versus 22,270 | Implementation artifact | freeze writes both _lots.isFrozen and _transferRestricted (two flags for one concept) and emits two events |
+| ERC-7518 retire 43,200 versus 30,773, transfer 50,369 versus 33,067 | Artifact | _update re-reads two frozen address slots, restricted flag, lots.isFrozen and the lock record for every id, redundant with checks already done in the entry function |
+| acceptSignedClaim about 53,000 for all | Tautology | All four inherit the same LotTokenBase.acceptSignedClaim. Equal cost proves the code is shared, not that cryptography cost is independent of the standard |
+
+Ranking stability: with isolated transactions the ordering of mint, split, merge, freeze, unfreeze and transfer is unchanged. The retire ordering changes. Committed order is 1400 < 1155 < 3643 < 7518. Isolated order is 1155 < 1400 < 7518 < 3643. Claims about retire cost ranking are not robust.
+
+## 5. Where each back end is simpler or stronger than the real standard
+
+ERC-3643
+- Identity is "has an OnchainID address registered". The real standard requires trusted issuers registry, claim topics registry and valid signed claims on the identity. OnchainID.isClaimValid ignores signature and data. A fresh OnchainID with zero claims counts as verified (test FINDING_3643_identityIsPresenceOnly).
+- Compliance.canTransfer returns true if the token is bound. Country, holder limits and lock rules are never evaluated. maxHolders = 1000 is never enforced. freezePartialTokens records a number that no transfer reads.
+- Missing from the real interface (each term appears in the live spec page https://eips.ethereum.org/EIPS/eip-3643): forcedTransfer, recoveryAddress, batchTransfer, TrustedIssuersRegistry, ClaimTopicsRegistry. The harness is weaker than the standard on every identity and compliance axis, which makes its gas LOWER than a conformant deployment would be. The headline 3643 transfer gap is therefore a lower bound on standard cost.
+- Stronger than the standard in one way: it adds a per lot ledger and lot freeze that the standard does not have.
+
+ERC-1400
+- Only a thin subset of ERC-1410 and ERC-1594. No operators, no controller (ERC-1644), no documents (ERC-1643), no canTransfer status code semantics beyond three codes, no data field handling. redeemByPartition and issueByPartition are exposed without lot accounting.
+- partitionsOf is wrong for receivers of transfers.
+
+ERC-7518
+- The local spec copy (ERCS/erc-7518.md, status Review) says safeTransferFrom MUST call canTransfer. The harness uses OpenZeppelin's safeTransferFrom unmodified, so it does not.
+- The spec says forceTransfer MUST revert if from is not frozen and MUST bypass restrictions. The harness does the opposite on both counts.
+- payout, batchPayout, wrapping and unFreeze (named unfreezeAddress here) are absent.
+- The voucher is a raw signed hash of (from, to, id, amount, chainid) with no nonce, no expiry, no token address. transferLot passes empty data, so a voucher can never be presented through the unified interface. The voucher branch is unreachable in every benchmarked call. usedVouchers is declared and never written.
+- The live page https://eips.ethereum.org/EIPS/eip-7518 (extracted 2026-11-30, results/eval/web) now lists EIP-712, EIP-1271 and EIP-5267 as requirements and defines a ComplianceAuthorization typed struct with token, nonce, validAfter, validBefore and an AuthorizationConsumed event. The local ercs checkout is older. The harness matches neither the local nor the live text for vouchers, and the paper should state which version it follows.
+
+ERC-1155 baseline
+- Honest baseline, but it carries the same unrestricted mint and freeze as the others, so it is not "no compliance", it is "no recipient check".
+
+## 6. Verdict
+
+The four columns do not implement the same semantics. The unified base class hides this by sharing 190 lines of lifecycle code, so the only real differences between columns are which extra checks and bookkeeping each wrapper added. Gas differences therefore measure how much bookkeeping the harness author chose to add, not what each standard requires.

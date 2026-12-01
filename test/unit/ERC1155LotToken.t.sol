@@ -101,6 +101,7 @@ contract ERC1155LotTokenTest is BaseLotTest {
         vm.prank(admin);
         uint256 lotId = token.mintLot(alice, 1000, ORIGIN_A);
 
+        vm.prank(admin);
         token.freeze(lotId);
         assertTrue(token.isLotFrozen(lotId));
 
@@ -118,6 +119,7 @@ contract ERC1155LotTokenTest is BaseLotTest {
         token.split(lotId, splitMasses);
 
         // Unfreeze allows transfer
+        vm.prank(admin);
         token.unfreeze(lotId);
         assertFalse(token.isLotFrozen(lotId));
 

@@ -9,8 +9,9 @@ import "./Compliance.sol";
 
 /**
  * @title ERC3643LotToken
- * @notice T-REX (ERC-3643) permissioned security token implementation for palm oil lot lifecycle.
- *         Combines ERC-20 compliance, on-chain Identity Registry checks, and modular Compliance rules.
+ * @notice T-REX (ERC-3643 style, simplified) permissioned security token implementation
+ *         for palm oil lot lifecycle. Combines on-chain Identity Registry checks,
+ *         modular Compliance rules, and discrete lot state tracking.
  *         Transfers to unverified holders strictly revert.
  */
 contract ERC3643LotToken is LotTokenBase, IERC3643Lot, IERC20 {
@@ -33,16 +34,10 @@ contract ERC3643LotToken is LotTokenBase, IERC3643Lot, IERC20 {
     mapping(address => uint256) internal _frozenTokens;
     bool internal _paused;
 
-    mapping(address => bool) public isAgent;
-
     error ContractPaused();
     error AddressIsFrozen(address userAddress);
-    error NotAgent();
-
-    modifier onlyAgent() {
-        if (!isAgent[msg.sender] && msg.sender != owner) revert NotAgent();
-        _;
-    }
+    error TokensAreFrozen(address userAddress, uint256 frozenAmount);
+    error GenericTransferDisabled();
 
     modifier whenNotPaused() {
         if (_paused) revert ContractPaused();
@@ -60,15 +55,10 @@ contract ERC3643LotToken is LotTokenBase, IERC3643Lot, IERC20 {
         symbol = _symbol;
         identityRegistry = IIdentityRegistry(_identityRegistry);
         compliance = ICompliance(_compliance);
-        isAgent[msg.sender] = true;
     }
 
     function standardName() external pure override returns (string memory) {
-        return "ERC-3643 T-REX";
-    }
-
-    function setAgent(address agent, bool status) external onlyOwner {
-        isAgent[agent] = status;
+        return "ERC-3643 (3643 style, simplified)";
     }
 
     function setIdentityRegistry(address _identityRegistry) external onlyOwner {
@@ -107,6 +97,9 @@ contract ERC3643LotToken is LotTokenBase, IERC3643Lot, IERC20 {
         uint256 lotId,
         uint256[] calldata masses
     ) external override whenNotPaused returns (uint256[] memory newLotIds) {
+        if (_frozenAddresses[msg.sender]) revert AddressIsFrozen(msg.sender);
+        if (!identityRegistry.isVerified(msg.sender)) revert TransferNotAllowed(msg.sender, msg.sender, lotId);
+
         uint256 lotMass = _lots[lotId].mass;
         if (_lotBalances[lotId][msg.sender] < lotMass) {
             revert InsufficientLotBalance(lotId, _lotBalances[lotId][msg.sender], lotMass);
@@ -114,14 +107,20 @@ contract ERC3643LotToken is LotTokenBase, IERC3643Lot, IERC20 {
         newLotIds = _baseSplit(lotId, masses);
         _lotBalances[lotId][msg.sender] -= lotMass;
 
+        emit Transfer(msg.sender, address(0), lotMass);
+
         for (uint256 i = 0; i < newLotIds.length; i++) {
             _lotBalances[newLotIds[i]][msg.sender] += masses[i];
+            emit Transfer(address(0), msg.sender, masses[i]);
         }
     }
 
     function merge(
         uint256[] calldata lotIds
     ) external override whenNotPaused returns (uint256 newLotId) {
+        if (_frozenAddresses[msg.sender]) revert AddressIsFrozen(msg.sender);
+        if (!identityRegistry.isVerified(msg.sender)) revert TransferNotAllowed(msg.sender, msg.sender, 0);
+
         if (lotIds.length < 2) revert InvalidMass();
         for (uint256 i = 0; i < lotIds.length; i++) {
             uint256 id = lotIds[i];
@@ -130,14 +129,19 @@ contract ERC3643LotToken is LotTokenBase, IERC3643Lot, IERC20 {
                 revert InsufficientLotBalance(id, _lotBalances[id][msg.sender], m);
             }
             _lotBalances[id][msg.sender] -= m;
+            emit Transfer(msg.sender, address(0), m);
         }
         uint256 totalMass;
         bytes32 blendedOrigin;
         (newLotId, totalMass, blendedOrigin) = _baseMerge(lotIds);
         _lotBalances[newLotId][msg.sender] += totalMass;
+        emit Transfer(address(0), msg.sender, totalMass);
     }
 
     function retire(uint256 lotId, uint256 amount) external override whenNotPaused {
+        if (_frozenAddresses[msg.sender]) revert AddressIsFrozen(msg.sender);
+        if (!identityRegistry.isVerified(msg.sender)) revert TransferNotAllowed(msg.sender, msg.sender, lotId);
+
         if (_lotBalances[lotId][msg.sender] < amount) {
             revert InsufficientLotBalance(lotId, _lotBalances[lotId][msg.sender], amount);
         }
@@ -160,6 +164,13 @@ contract ERC3643LotToken is LotTokenBase, IERC3643Lot, IERC20 {
         if (_lotBalances[lotId][msg.sender] < amount) {
             revert InsufficientLotBalance(lotId, _lotBalances[lotId][msg.sender], amount);
         }
+
+        // Enforce partial frozen tokens
+        uint256 freeBalance = _balances[msg.sender] > _frozenTokens[msg.sender] ? _balances[msg.sender] - _frozenTokens[msg.sender] : 0;
+        if (amount > freeBalance) {
+            revert TokensAreFrozen(msg.sender, _frozenTokens[msg.sender]);
+        }
+
         if (!identityRegistry.isVerified(to)) {
             revert TransferNotAllowed(msg.sender, to, lotId);
         }
@@ -168,6 +179,8 @@ contract ERC3643LotToken is LotTokenBase, IERC3643Lot, IERC20 {
                 revert TransferNotAllowed(msg.sender, to, lotId);
             }
         }
+
+        _checkClaimGate(lotId);
 
         _lotBalances[lotId][msg.sender] -= amount;
         _lotBalances[lotId][to] += amount;
@@ -191,6 +204,8 @@ contract ERC3643LotToken is LotTokenBase, IERC3643Lot, IERC20 {
         if (_paused) return false;
         if (_frozenAddresses[msg.sender] || _frozenAddresses[to]) return false;
         if (_balances[msg.sender] < value) return false;
+        uint256 freeBalance = _balances[msg.sender] > _frozenTokens[msg.sender] ? _balances[msg.sender] - _frozenTokens[msg.sender] : 0;
+        if (value > freeBalance) return false;
         if (!identityRegistry.isVerified(to)) return false;
         if (address(compliance) != address(0) && compliance.isTokenBound(address(this))) {
             return compliance.canTransfer(msg.sender, to, value);
@@ -236,6 +251,8 @@ contract ERC3643LotToken is LotTokenBase, IERC3643Lot, IERC20 {
     }
 
     // --- ERC-20 Standard Interface ---
+    // Note: Generic ERC-20 transfer and transferFrom are disabled to prevent lot ledger desync.
+    // Lot transfers MUST use transferLot to preserve physical mass, origin, and freeze state.
 
     function totalSupply() external view override returns (uint256) {
         return _totalSupply;
@@ -245,24 +262,8 @@ contract ERC3643LotToken is LotTokenBase, IERC3643Lot, IERC20 {
         return _balances[account];
     }
 
-    function transfer(address to, uint256 value) external override whenNotPaused returns (bool) {
-        if (_frozenAddresses[msg.sender]) revert AddressIsFrozen(msg.sender);
-        if (_frozenAddresses[to]) revert AddressIsFrozen(to);
-        if (_balances[msg.sender] < value) revert InsufficientLotBalance(0, _balances[msg.sender], value);
-        if (!identityRegistry.isVerified(to)) revert TransferNotAllowed(msg.sender, to, 0);
-        if (address(compliance) != address(0) && compliance.isTokenBound(address(this))) {
-            if (!compliance.canTransfer(msg.sender, to, value)) revert TransferNotAllowed(msg.sender, to, 0);
-        }
-
-        _balances[msg.sender] -= value;
-        _balances[to] += value;
-
-        if (address(compliance) != address(0) && compliance.isTokenBound(address(this))) {
-            compliance.transferred(msg.sender, to, value);
-        }
-
-        emit Transfer(msg.sender, to, value);
-        return true;
+    function transfer(address /* to */, uint256 /* value */) external pure override returns (bool) {
+        revert GenericTransferDisabled();
     }
 
     function allowance(address tokenOwner, address spender) external view override returns (uint256) {
@@ -275,25 +276,7 @@ contract ERC3643LotToken is LotTokenBase, IERC3643Lot, IERC20 {
         return true;
     }
 
-    function transferFrom(address from, address to, uint256 value) external override whenNotPaused returns (bool) {
-        if (_frozenAddresses[from]) revert AddressIsFrozen(from);
-        if (_frozenAddresses[to]) revert AddressIsFrozen(to);
-        if (_balances[from] < value) revert InsufficientLotBalance(0, _balances[from], value);
-        if (_allowances[from][msg.sender] < value) revert Unauthorized();
-        if (!identityRegistry.isVerified(to)) revert TransferNotAllowed(from, to, 0);
-        if (address(compliance) != address(0) && compliance.isTokenBound(address(this))) {
-            if (!compliance.canTransfer(from, to, value)) revert TransferNotAllowed(from, to, 0);
-        }
-
-        _allowances[from][msg.sender] -= value;
-        _balances[from] -= value;
-        _balances[to] += value;
-
-        if (address(compliance) != address(0) && compliance.isTokenBound(address(this))) {
-            compliance.transferred(from, to, value);
-        }
-
-        emit Transfer(from, to, value);
-        return true;
+    function transferFrom(address /* from */, address /* to */, uint256 /* value */) external pure override returns (bool) {
+        revert GenericTransferDisabled();
     }
 }

@@ -6,39 +6,42 @@ This repository provides an empirical benchmark evaluating Ethereum token standa
 
 1. ERC-1155 Baseline: Multi-token standard where each lot is represented as a distinct token ID. Transfers are permissionless and do not restrict recipients.
 2. ERC-1400 Style: Partitioned security token standard where each lot is represented as a partition. Transfers enforce verification checks through an external validator contract.
-3. ERC-3643 Style: T-REX permissioned security token standard. Binds token holders to on-chain identity contracts and validates compliance rules prior to transfer.
-4. ERC-7518 Style: DyCIST standard combining semi-fungible partitions with dynamic compliance vouchers, address freezing, and token locking.
+3. ERC-3643 (3643 style, simplified): Permissioned token architecture featuring on-chain identity contracts and compliance rules layered with discrete lot state tracking.
+4. ERC-7518 (7518 style, simplified): Standard combining semi-fungible partitions with dynamic EIP-712 compliance vouchers, token locking, and address freezing.
 
 ## Shared Lot Lifecycle Specification
 
 All four implementations adhere to the unified `ILotToken` interface:
 
-* `mintLot(address to, uint256 mass, bytes32 originHash)`: Creates a new lot with physical mass and cryptographic origin hash.
+* `mintLot(address to, uint256 mass, bytes32 originHash)`: Creates a new lot with physical mass and cryptographic origin hash. Restricted to authorized agents and contract owner.
 * `split(uint256 lotId, uint256[] masses)`: Divides a lot into multiple child lots while preserving total mass balance.
 * `merge(uint256[] lotIds)`: Combines multiple input lots into a single output lot with a blended origin hash while conserving mass.
 * `retire(uint256 lotId, uint256 amount)`: Burns a given mass upon physical export or processing.
-* `freeze(uint256 lotId)` and `unfreeze(uint256 lotId)`: Halts or restores all movements and lifecycle operations on a specific lot.
+* `freeze(uint256 lotId)` and `unfreeze(uint256 lotId)`: Halts or restores all movements and lifecycle operations on a specific lot. Restricted to authorized agents and contract owner.
 * `transferLot(address to, uint256 lotId, uint256 amount)`: Transfers mass to another actor. Reverts if the recipient is unverified under standards that enforce permissioning.
 * `acceptSignedClaim(uint256 lotId, ComplianceClaim claim, bytes signature)`: Consumes an EIP-712 external compliance claim without on-chain oracle logic.
+* `setClaimRequired(uint256 lotId, bool required)`: Toggles compliance claim gating on transfers for a specific lot.
 
-## Simplifications and Scope Boundaries
+## Scope Boundaries and Architectural Clarifications
 
-To maintain reproducibility and fair evaluation, the following simplifications were applied:
+To ensure honest evaluation, the following details should be noted:
 
-1. Identity claims: In ERC-3643, full enterprise T-REX architectures deploy distinct claim topics registries and trusted issuer registries. This harness uses lightweight OnchainID and IdentityRegistry contracts that verify identity presence and country code directly.
-2. Cross-chain messaging: The draft ERC-7518 specification proposes cross-chain transfer hooks. Cross-chain relays were omitted because this benchmark measures single-ledger lot lifecycle execution and EVM gas.
-3. External compliance evidence: External EUDR or RSPO audit evidence is ingested as a signed EIP-712 payload. No oracle networks, trusted execution environments, or GIS pipelines are incorporated into the token layer.
+1. ERC-3643 simplified model: Full enterprise T-REX deployments utilize claim topics registries and trusted issuer registries. This harness uses a simplified model checking OnchainID presence and country code directly. Generic ERC-20 `transfer` and `transferFrom` calls are reverted to prevent ledger desync with the discrete lot tracker.
+2. ERC-7518 simplified model: Implements local Review draft specification with EIP-712 structured `TransferVoucher` verification, token binding, and single-use voucher consumption. Cross-chain messaging hooks are omitted.
+3. Claims gating: Compliance claims store expiration timestamps. When claim requirement is enabled for a lot, transfers strictly require a valid unexpired claim.
+4. Isolated transaction measurement: All operation gas benchmarks are measured in isolated transactions (`forge test --isolate`) to capture realistic cold storage access and state transition overhead.
 
 ## Repository Structure
 
 * `src/interfaces/`: Interface definitions including `ILotToken`, `IERC1400Lot`, `IERC3643Lot`, and `IERC7518Lot`.
-* `src/common/`: Common lot accounting and EIP-712 logic (`LotTokenBase.sol`).
+* `src/common/`: Common lot accounting, access control, and EIP-712 logic (`LotTokenBase.sol`).
 * `src/standards/`: Concrete implementations for all four token standards.
 * `test/unit/`: Unit tests verifying operations and error paths for every back end.
-* `test/invariant/`: Property-based invariant tests running 10,000 iterations per standard.
-* `test/benchmark/`: Standardized gas benchmark harness using identical parameters.
+* `test/invariant/`: Property-based invariant tests verifying mass conservation, holder balances, and frozen lot immovability.
+* `test/benchmark/`: Standardized gas benchmark harness using isolated transactions.
+* `eval/`: Independent audit harness and security regression suites.
 * `script/run_benchmarks.py`: Automated measurement script generating gas and size data.
-* `results/`: Output data files `gas.csv` and `size.csv`.
+* `results/`: Output data files `gas.csv`, `size.csv`, and archived original numbers `gas-v1.csv`.
 
 ## Commands to Reproduce
 
@@ -52,12 +55,17 @@ Run all unit tests:
 forge test --match-path "test/unit/*"
 ```
 
-Run invariant tests (10,000 iterations per back end):
+Run security regression tests in the evaluation suite:
+```bash
+FOUNDRY_CONFIG=eval/foundry.toml forge test
+```
+
+Run invariant tests (10,000 runs per back end):
 ```bash
 FOUNDRY_INVARIANT_RUNS=10000 forge test --match-path "test/invariant/*"
 ```
 
-Run gas benchmarks and update snapshot:
+Run isolated gas benchmarks and update result tables:
 ```bash
 python3 script/run_benchmarks.py
 ```
@@ -66,22 +74,37 @@ python3 script/run_benchmarks.py
 
 ### Contract Size and Deployment (from results/size.csv)
 
-| Standard | Contract | Deployed Bytecode | EIP-170 Headroom | Deployment Gas | LOC |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| ERC-1155 Baseline | ERC1155LotToken | 11,258 B | 13,318 B | 2,382,745 | 345 |
-| ERC-1400 Partitioned | ERC1400LotToken | 10,341 B | 14,235 B | 2,197,877 | 535 |
-| ERC-3643 T-REX | ERC3643LotToken | 14,922 B | 9,654 B | 3,207,219 | 756 |
-| ERC-7518 DyCIST | ERC7518LotToken | 14,704 B | 9,872 B | 3,093,944 | 575 |
+| Standard | Contract | Deployed Bytecode | EIP-170 Headroom | Token Deployment Gas | Full Stack Deployment Gas | Participant Onboarding Gas | LOC |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| ERC-1155 Baseline | ERC1155LotToken | 12,757 B | 11,819 B | 2,705,553 | 2,705,544 | 0 | 414 |
+| ERC-1400 Partitioned | ERC1400LotToken | 12,657 B | 11,919 B | 2,684,513 | 2,880,731 | 26,663 | 623 |
+| ERC-3643 (3643 style, simplified) | ERC3643LotToken | 15,008 B | 9,568 B | 3,224,511 | 3,979,427 | 467,360 | 813 |
+| ERC-7518 (7518 style, simplified) | ERC7518LotToken | 18,176 B | 6,400 B | 3,812,175 | 4,698,928 | 26,665 | 759 |
 
-### Operation Gas Consumption (from results/gas.csv)
+### Operation Gas Costs in Isolated Transactions (from results/gas.csv)
 
 | Operation | ERC-1155 | ERC-1400 | ERC-3643 | ERC-7518 |
 | :--- | :--- | :--- | :--- | :--- |
-| mintLot (1000 kg lot creation) | 158,821 | 296,754 | 264,644 | 167,035 |
-| split (1 parent to 3 child lots) | 306,927 | 571,696 | 292,635 | 319,377 |
-| merge (2 lots into 1 blended lot) | 114,718 | 201,638 | 103,610 | 135,618 |
-| retire (200 kg consumed) | 30,773 | 29,938 | 31,866 | 43,200 |
-| freeze (lot immobilisation) | 22,337 | 22,270 | 22,270 | 45,653 |
-| unfreeze (lot reactivation) | 2,365 | 2,410 | 2,387 | 3,842 |
-| transferLot (to verified holder) | 33,067 | 34,558 | 86,934 | 50,369 |
-| acceptSignedClaim (EIP-712 claim) | 52,974 | 53,022 | 53,072 | 53,056 |
+| mintLot (Shape 1: 1000 kg, cold) | 187,677 | 325,692 | 291,286 | 196,059 |
+| split (Shape 1: 1 into 3 lots: 400, 350, 250, cold) | 359,477 | 642,087 | 364,586 | 374,276 |
+| merge (Shape 1: 2 lots: 600 + 400 into 1000 kg, cold) | 166,708 | 271,467 | 172,930 | 190,066 |
+| retire (Shape 1: 200 kg consumed, cold) | 70,529 | 82,712 | 99,539 | 85,327 |
+| freeze (lot immobilisation, cold) | 49,757 | 49,712 | 49,690 | 73,289 |
+| unfreeze (lot reactivation, cold) | 27,785 | 27,852 | 27,829 | 31,375 |
+| transferLot (to verified holder, cold) | 67,800 | 118,400 | 149,429 | 89,969 |
+| acceptSignedClaim (EIP-712 claim, cold) | 107,423 | 107,504 | 107,412 | 107,539 |
+| transferLot (warm repeat) | 48,697 | 54,930 | 85,720 | 70,866 |
+| split (Shape 2: 1 into 5 lots of 1000 kg) | 567,042 | 1,026,721 | 568,894 | 581,841 |
+| merge (Shape 2: 3 lots of 1000 kg into 3000 kg) | 184,277 | 288,219 | 188,499 | 216,198 |
+| split (Shape 3: 1 into 2 lots of 5000 kg) | 256,222 | 450,296 | 262,958 | 271,021 |
+| merge (Shape 3: 4 lots of 2500 kg into 10000 kg) | 201,569 | 304,693 | 203,789 | 242,052 |
+
+## Dependencies (lib/ is not committed)
+
+`lib/` holds third party Foundry dependencies and is git-ignored. Recreate it before `forge build`:
+
+```bash
+forge install foundry-rs/forge-std@v1.16.2 OpenZeppelin/openzeppelin-contracts@v5.1.0 --no-commit
+```
+
+These are the versions the reported results were produced with (forge-std 1.16.2, OpenZeppelin Contracts 5.1.0).

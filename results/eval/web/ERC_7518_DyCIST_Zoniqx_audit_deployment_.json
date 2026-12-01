@@ -1,0 +1,58 @@
+{
+  "query": "ERC-7518 DyCIST Zoniqx audit deployment",
+  "follow_up_questions": null,
+  "answer": null,
+  "images": [],
+  "results": [
+    {
+      "url": "https://www.fluidrwa.com/blog/erc-7518-dycist-standard-explained",
+      "title": "ERC-7518 DyCIST Standard Explained: Multi-Chain Compliance for RWA | FluidRWA",
+      "score": 0.71552336,
+      "content": "Buyers should distinguish three layers:\n\n1. The public proposal: ERC-7518 in the Ethereum EIP repository.\n2. The vendor framework: Zoniqx's DyCIST architecture and product positioning.\n3. The deployed implementation: The actual contracts, chains, services, administrators and regulated entities used for a customer project.\n\nEvidence at one layer does not automatically validate the others. Request deployed contract addresses where appropriate, audit reports, supported-chain details, production references, upgrade controls and a clear map of third-party or licensed intermediaries.\n\n## Can ERC-7518 Support Multi-Chain RWA Compliance? [...] Zoniqx describes DyCIST as its compliance-first token framework associated with ERC-7518. That relationship is useful context for evaluating Zoniqx, but it should not be read as an Ethereum Foundation endorsement or proof that a transaction is legally compliant.\n\n## Why ERC-7518 Exists\n\nSimple fungible tokens are not designed to express every condition attached to a security or real-world asset. A tokenized instrument may need separate share classes, tranches, lockups, investor eligibility, administrative recovery, distributions and different transfer rules for different balances. [...] Who can issue a voucher?\n What data is signed?\n When does it expire?\n Can it be revoked?\n How is replay prevented across transactions or chains?\n What happens if the policy service is unavailable?\n Can an auditor reconstruct why a transfer was allowed?\n\nA signature proves that a key approved data. It does not prove that the underlying legal or compliance decision was correct.\n\n## DyCIST and Zoniqx\n\nZoniqx presents DyCIST as a Dynamic Compliant Interoperable Security Token framework and links it to ERC-7518. Its public materials place the framework inside a broader tokenization stack covering issuance, identity, lifecycle management and distribution.\n\nBuyers should distinguish three layers:",
+      "raw_content": null,
+      "id": "dd0d27-00"
+    },
+    {
+      "url": "https://www.zoniqx.com/resources/tokenization-and-compliance-multi-jurisdictional-best-practices",
+      "title": "Tokenization and Compliance: Multi-Jurisdictional Best Practices",
+      "score": 0.71042746,
+      "content": "DyCIST (Dynamic Compliant Interoperable Security Token) is Zoniqx’s implementation of the “compliance-first” token concept, leveraging the ERC-7518 design patterns to create tokens that carry jurisdictional rule sets and identity assertions with them. DyCIST aims to automate enforcement of onboarding rules, permitted transfers, and cross-chain interoperability while retaining auditable trails for regulators and custodians.\n\nKey DyCIST capabilities include:\n\nDyCIST is positioned as a practical bridge between legal frameworks and smart contract primitives, enabling issuers to tokenize assets while preserving needed off-chain legal protections.\n\nCurious how DyCIST could simplify compliance for your tokenized assets? Get started by booking a discovery call.",
+      "raw_content": null,
+      "id": "9bbea5-01"
+    },
+    {
+      "url": "https://docs.google.com/document/u/0/d/1NgahCZcvEksGoSJy5qWyC8hNZSWZXc9DvGMIZyLcRJ4/edit",
+      "title": "How DyCIST Ensures Compliance in Asset Tokenization",
+      "score": 0.7078088,
+      "content": "How DyCIST Ensures Compliance in Asset Tokenization\n\nCompliant tokenization is now table stakes for institutions issuing or trading digital assets. Regulators worldwide are creating clear rules for identity, disclosure and market integrity, and token design must follow. DyCIST embeds compliance into the token itself via the DyCIST ERC-7518 standard so tokenized products behave like regulated financial instruments.\n\n# What is DyCIST?\n\nDyCIST is Zoniqx’s compliance-first framework for asset tokenization. It integrates identity, policy and audit controls directly with token lifecycle events to provide reliable blockchain compliance for issuers and custodians. This lets legal teams and auditors treat tokens as regulator-ready instruments while preserving on-chain innovation. [...] ## Why Choose Zoniqx for Blockchain Compliance?\n\nZoniqx goes beyond basic tokenization—we deliver a holistic compliance toolkit upon DyCIST and TALM. Our platform streamlines due diligence, automates ongoing regulatory checks, and facilitates on-chain auditability. From real estate to carbon credits and financial instruments, institutions turn to Zoniqx for trusted blockchain compliance solutions.\n\nDiscover how DyCIST ERC-7518 and Zoniqx’s tokenization ecosystem can future-proof your digital asset strategy. Explore our compliance-first solutions now and access a sandbox-ready TPaaS to accelerate your journey!\n\nInterested in compliant tokenization?  \nContact Zoniqx or Book a Demo for a tailored consultation.\n\nDisclaimer [...] ## Example: DyCIST in Action—Tokenized Fund Rollout\n\nAurum Equity Partners recently launched a $1B tokenized equity and debt fund across the US, UAE, KSA, India, and Europe—powered by Zoniqx’s TALM and DyCIST protocol on the XRP Ledger. By leveraging DyCIST ERC-7518, Aurum seamlessly adhered to region-specific demands, from onboarding accredited investors (MiCA/ESG compliance) to automating reporting and transferability standards (VARA/DLT Law compliance). The result: scalable, liquid, and compliant investments across multiple jurisdictions.\n\n## Why Choose Zoniqx for Blockchain Compliance?",
+      "raw_content": null,
+      "id": "ab3c21-02"
+    },
+    {
+      "url": "https://www.zoniqx.com/resources/how-dycist-ensures-compliance-in-asset-tokenization",
+      "title": "How DyCIST Ensures Compliance in Asset Tokenization",
+      "content": "# What is DyCIST?\n\nDyCIST is Zoniqx’s compliance-first framework for asset tokenization. It integrates identity, policy and audit controls directly with token lifecycle events to provide reliable blockchain compliance for issuers and custodians. This lets legal teams and auditors treat tokens as regulator-ready instruments while preserving on-chain innovation.\n\n# DyCIST’s ERC-7518 standard [...] Zoniqx Zoniqx \n\nList Your Asset   Tokenize Asset\n\nAugust 11, 2025\n\n# How DyCIST Ensures Compliance in Asset Tokenization\n\n‍Compliant tokenization is now table stakes for institutions issuing or trading digital assets. Regulators worldwide are creating clear rules for identity, disclosure and market integrity, and token design must follow. DyCIST embeds compliance into the token itself via the DyCIST ERC-7518 standard so tokenized products behave like regulated financial instruments.\n\n# What is DyCIST? [...] # DyCIST’s ERC-7518 standard\n\nThe DyCIST ERC-7518 standard extends common token patterns by adding structured compliance metadata and policy enforcement hooks. Key capabilities include on-chain KYC/KYB flags, role-based permissions (issuers, custodians, auditors), and standardized audit hooks that trigger immutable logs and regulator notifications when required. By encoding governance and transfer rules in a single, portable token standard, ERC-7518 reduces the operational gap between code and legal obligations.\n\n# SEC Alignment (U.S.)\n\nFor U.S.-based issuers and platforms, DyCIST incorporates features to align with applicable Securities and Exchange Commission (SEC) regulations and guidance.",
+      "score": 0.68658024,
+      "raw_content": null,
+      "id": "5e1e1a-03"
+    },
+    {
+      "url": "https://www.zoniqx.com/resources/why-dycist-erc-7518-is-the-ultimate-interoperability-solution-for-issuing-rwa-tokens",
+      "title": "Why DyCIST (ERC-7518) Is the Ultimate Interoperability Solution for Issuing RWA Tokens",
+      "score": 0.65951484,
+      "content": "With AI-powered automation, Zoniqx facilitates global liquidity and seamless DeFi² integration, enhancing accessibility and efficiency. Their interoperable architecture ensures smooth integration across multiple blockchains, while their robust suite of SDKs and APIs empowers developers with powerful tools for innovation. Zoniqx pioneers on-chain, fully automated RWA deployment on public, private, and hybrid chains.\n\nTo explore how Zoniqx can assist your organization in unlocking the potential of tokenized assets or to discuss potential partnerships and collaborations, please visit our contact page.",
+      "raw_content": null,
+      "id": "7b52ba-04"
+    },
+    {
+      "url": "https://www.zoniqx.com/resources/implementing-the-dycist-protocol-erc-7518-for-cross-chain-token-interoperability",
+      "title": "Implementing the DyCIST Protocol (ERC-7518) for Cross-Chain Token Interoperability",
+      "content": "DyCIST’s ERC-7518 contracts are designed with:\n\n Code Audits & Formal Verification – All contracts undergo rigorous security audits before deployment.\n Role-Based Access Control (RBAC) – Only authorized parties can modify compliance rules.\n Upgrade Mechanisms – Contracts include controlled upgrade paths to prevent permanent vulnerabilities.\n\n### 2. On-Chain Security Mechanisms\n\nTo prevent fraud and unauthorized transfers, DyCIST incorporates:\n\n Token Freezing & Address Blacklisting – Suspicious addresses can be frozen to mitigate risks.\n Forced Transfers & Recovery Features – Enables asset recovery in case of lost private keys or fraud.\n Multi-Signature Approvals – High-value transfers require multiple approvals, reducing risk. [...] With AI-powered automation, Zoniqx facilitates global liquidity and seamless DeFi² integration, enhancing accessibility and efficiency. Their interoperable architecture ensures smooth integration across multiple blockchains, while their robust suite of SDKs and APIs empowers developers with powerful tools for innovation. Zoniqx pioneers on-chain, fully automated RWA deployment on public, private, and hybrid chains.\n\nTo explore how Zoniqx can assist your organization in unlocking the potential of tokenized assets or to discuss potential partnerships and collaborations, please visit our contact page.\n\nSimilar Posts\n\nZoniqx RWA Tokenization Platform   Zoniqx Asset Tokenization Platform   Zoniqx Asset Tokenization Solutions [...] To address these challenges, Zoniqx introduced the DyCIST Protocol (ERC-7518)—a Dynamic Compliant Interoperable Security Token standard. Unlike other Ethereum-based token standards, DyCIST is built to support the compliant and seamless transfer of tokens between blockchains. Through the use of dynamic compliance, partitioned tokens and built-in cross-chain operability, ERC-7518 empowers institutions and enterprises to tokenize real world assets (RWAs) without the fear of regulatory backlash.\n\n## 1.1 Why Cross-Chain Interoperability Matters",
+      "score": 0.6444489,
+      "raw_content": null,
+      "id": "83f565-05"
+    }
+  ],
+  "response_time": 2.18,
+  "request_id": "7e22167e-121d-4466-af8c-1ba9effaf3a8"
+}

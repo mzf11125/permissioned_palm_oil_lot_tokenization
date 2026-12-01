@@ -50,8 +50,10 @@ abstract contract BaseLotTest is Test {
             eip712Name = "ERC1155LotToken";
         } else if (nameHash == keccak256(bytes("ERC-1400 Partitioned"))) {
             eip712Name = "ERC1400LotToken";
-        } else if (nameHash == keccak256(bytes("ERC-3643 T-REX"))) {
+        } else if (nameHash == keccak256(bytes("ERC-3643 (3643 style, simplified)")) || nameHash == keccak256(bytes("ERC-3643 T-REX"))) {
             eip712Name = "ERC3643LotToken";
+        } else if (nameHash == keccak256(bytes("ERC-7518 (7518 style, simplified)")) || nameHash == keccak256(bytes("ERC-7518 Dynamic Compliant"))) {
+            eip712Name = "ERC7518LotToken";
         }
 
         bytes32 domainSeparator = keccak256(

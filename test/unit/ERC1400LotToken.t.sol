@@ -96,6 +96,7 @@ contract ERC1400LotTokenTest is BaseLotTest {
         vm.prank(admin);
         uint256 lotId = token.mintLot(alice, 1000, ORIGIN_A);
 
+        vm.prank(admin);
         token.freeze(lotId);
         assertTrue(token.isLotFrozen(lotId));
 
@@ -103,6 +104,7 @@ contract ERC1400LotTokenTest is BaseLotTest {
         vm.expectRevert(abi.encodeWithSelector(ILotToken.LotIsFrozen.selector, lotId));
         token.transferLot(bob, lotId, 200);
 
+        vm.prank(admin);
         token.unfreeze(lotId);
         assertFalse(token.isLotFrozen(lotId));
 

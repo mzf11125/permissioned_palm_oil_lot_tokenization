@@ -1,0 +1,751 @@
+{
+  "success": true,
+  "error": null,
+  "results": {
+    "detectors": [
+      {
+        "elements": [
+          {
+            "type": "variable",
+            "name": "_signer",
+            "source_mapping": {
+              "start": 1116,
+              "length": 15,
+              "filename_relative": "src/standards/erc7518/ComplianceVoucherValidator.sol",
+              "filename_absolute": "/home/zidan/Documents/Github/erc-lot-benchmark/src/standards/erc7518/ComplianceVoucherValidator.sol",
+              "filename_short": "src/standards/erc7518/ComplianceVoucherValidator.sol",
+              "is_dependency": false,
+              "lines": [
+                37
+              ],
+              "starting_column": 34,
+              "ending_column": 49
+            },
+            "type_specific_fields": {
+              "parent": {
+                "type": "function",
+                "name": "setComplianceSigner",
+                "source_mapping": {
+                  "start": 1087,
+                  "length": 155,
+                  "filename_relative": "src/standards/erc7518/ComplianceVoucherValidator.sol",
+                  "filename_absolute": "/home/zidan/Documents/Github/erc-lot-benchmark/src/standards/erc7518/ComplianceVoucherValidator.sol",
+                  "filename_short": "src/standards/erc7518/ComplianceVoucherValidator.sol",
+                  "is_dependency": false,
+                  "lines": [
+                    37,
+                    38,
+                    39,
+                    40
+                  ],
+                  "starting_column": 5,
+                  "ending_column": 6
+                },
+                "type_specific_fields": {
+                  "parent": {
+                    "type": "contract",
+                    "name": "ComplianceVoucherValidator",
+                    "source_mapping": {
+                      "start": 329,
+                      "length": 1866,
+                      "filename_relative": "src/standards/erc7518/ComplianceVoucherValidator.sol",
+                      "filename_absolute": "/home/zidan/Documents/Github/erc-lot-benchmark/src/standards/erc7518/ComplianceVoucherValidator.sol",
+                      "filename_short": "src/standards/erc7518/ComplianceVoucherValidator.sol",
+                      "is_dependency": false,
+                      "lines": [
+                        11,
+                        12,
+                        13,
+                        14,
+                        15,
+                        16,
+                        17,
+                        18,
+                        19,
+                        20,
+                        21,
+                        22,
+                        23,
+                        24,
+                        25,
+                        26,
+                        27,
+                        28,
+                        29,
+                        30,
+                        31,
+                        32,
+                        33,
+                        34,
+                        35,
+                        36,
+                        37,
+                        38,
+                        39,
+                        40,
+                        41,
+                        42,
+                        43,
+                        44,
+                        45,
+                        46,
+                        47,
+                        48,
+                        49,
+                        50,
+                        51,
+                        52,
+                        53,
+                        54,
+                        55,
+                        56,
+                        57,
+                        58,
+                        59,
+                        60,
+                        61,
+                        62,
+                        63,
+                        64,
+                        65,
+                        66,
+                        67,
+                        68,
+                        69,
+                        70,
+                        71
+                      ],
+                      "starting_column": 1,
+                      "ending_column": 2
+                    }
+                  },
+                  "signature": "setComplianceSigner(address)"
+                }
+              }
+            }
+          },
+          {
+            "type": "node",
+            "name": "complianceSigner = _signer",
+            "source_mapping": {
+              "start": 1162,
+              "length": 26,
+              "filename_relative": "src/standards/erc7518/ComplianceVoucherValidator.sol",
+              "filename_absolute": "/home/zidan/Documents/Github/erc-lot-benchmark/src/standards/erc7518/ComplianceVoucherValidator.sol",
+              "filename_short": "src/standards/erc7518/ComplianceVoucherValidator.sol",
+              "is_dependency": false,
+              "lines": [
+                38
+              ],
+              "starting_column": 9,
+              "ending_column": 35
+            },
+            "type_specific_fields": {
+              "parent": {
+                "type": "function",
+                "name": "setComplianceSigner",
+                "source_mapping": {
+                  "start": 1087,
+                  "length": 155,
+                  "filename_relative": "src/standards/erc7518/ComplianceVoucherValidator.sol",
+                  "filename_absolute": "/home/zidan/Documents/Github/erc-lot-benchmark/src/standards/erc7518/ComplianceVoucherValidator.sol",
+                  "filename_short": "src/standards/erc7518/ComplianceVoucherValidator.sol",
+                  "is_dependency": false,
+                  "lines": [
+                    37,
+                    38,
+                    39,
+                    40
+                  ],
+                  "starting_column": 5,
+                  "ending_column": 6
+                },
+                "type_specific_fields": {
+                  "parent": {
+                    "type": "contract",
+                    "name": "ComplianceVoucherValidator",
+                    "source_mapping": {
+                      "start": 329,
+                      "length": 1866,
+                      "filename_relative": "src/standards/erc7518/ComplianceVoucherValidator.sol",
+                      "filename_absolute": "/home/zidan/Documents/Github/erc-lot-benchmark/src/standards/erc7518/ComplianceVoucherValidator.sol",
+                      "filename_short": "src/standards/erc7518/ComplianceVoucherValidator.sol",
+                      "is_dependency": false,
+                      "lines": [
+                        11,
+                        12,
+                        13,
+                        14,
+                        15,
+                        16,
+                        17,
+                        18,
+                        19,
+                        20,
+                        21,
+                        22,
+                        23,
+                        24,
+                        25,
+                        26,
+                        27,
+                        28,
+                        29,
+                        30,
+                        31,
+                        32,
+                        33,
+                        34,
+                        35,
+                        36,
+                        37,
+                        38,
+                        39,
+                        40,
+                        41,
+                        42,
+                        43,
+                        44,
+                        45,
+                        46,
+                        47,
+                        48,
+                        49,
+                        50,
+                        51,
+                        52,
+                        53,
+                        54,
+                        55,
+                        56,
+                        57,
+                        58,
+                        59,
+                        60,
+                        61,
+                        62,
+                        63,
+                        64,
+                        65,
+                        66,
+                        67,
+                        68,
+                        69,
+                        70,
+                        71
+                      ],
+                      "starting_column": 1,
+                      "ending_column": 2
+                    }
+                  },
+                  "signature": "setComplianceSigner(address)"
+                }
+              }
+            }
+          }
+        ],
+        "description": "ComplianceVoucherValidator.setComplianceSigner(address)._signer (src/standards/erc7518/ComplianceVoucherValidator.sol#37) lacks a zero-check on :\n\t\t- complianceSigner = _signer (src/standards/erc7518/ComplianceVoucherValidator.sol#38)\n",
+        "markdown": "[ComplianceVoucherValidator.setComplianceSigner(address)._signer](src/standards/erc7518/ComplianceVoucherValidator.sol#L37) lacks a zero-check on :\n\t\t- [complianceSigner = _signer](src/standards/erc7518/ComplianceVoucherValidator.sol#L38)\n",
+        "first_markdown_element": "src/standards/erc7518/ComplianceVoucherValidator.sol#L37",
+        "id": "a7d7f4f5b562843ea205f7e94147ec59fdbb6a1bc5f4054acdd516e8f48d3ce9",
+        "check": "missing-zero-check",
+        "impact": "Low",
+        "confidence": "Medium",
+        "reference": "https://github.com/crytic/slither/wiki/Detector-Documentation#missing-zero-address-validation"
+      },
+      {
+        "elements": [
+          {
+            "type": "variable",
+            "name": "_complianceSigner",
+            "source_mapping": {
+              "start": 801,
+              "length": 25,
+              "filename_relative": "src/standards/erc7518/ComplianceVoucherValidator.sol",
+              "filename_absolute": "/home/zidan/Documents/Github/erc-lot-benchmark/src/standards/erc7518/ComplianceVoucherValidator.sol",
+              "filename_short": "src/standards/erc7518/ComplianceVoucherValidator.sol",
+              "is_dependency": false,
+              "lines": [
+                27
+              ],
+              "starting_column": 17,
+              "ending_column": 42
+            },
+            "type_specific_fields": {
+              "parent": {
+                "type": "function",
+                "name": "constructor",
+                "source_mapping": {
+                  "start": 789,
+                  "length": 120,
+                  "filename_relative": "src/standards/erc7518/ComplianceVoucherValidator.sol",
+                  "filename_absolute": "/home/zidan/Documents/Github/erc-lot-benchmark/src/standards/erc7518/ComplianceVoucherValidator.sol",
+                  "filename_short": "src/standards/erc7518/ComplianceVoucherValidator.sol",
+                  "is_dependency": false,
+                  "lines": [
+                    27,
+                    28,
+                    29,
+                    30
+                  ],
+                  "starting_column": 5,
+                  "ending_column": 6
+                },
+                "type_specific_fields": {
+                  "parent": {
+                    "type": "contract",
+                    "name": "ComplianceVoucherValidator",
+                    "source_mapping": {
+                      "start": 329,
+                      "length": 1866,
+                      "filename_relative": "src/standards/erc7518/ComplianceVoucherValidator.sol",
+                      "filename_absolute": "/home/zidan/Documents/Github/erc-lot-benchmark/src/standards/erc7518/ComplianceVoucherValidator.sol",
+                      "filename_short": "src/standards/erc7518/ComplianceVoucherValidator.sol",
+                      "is_dependency": false,
+                      "lines": [
+                        11,
+                        12,
+                        13,
+                        14,
+                        15,
+                        16,
+                        17,
+                        18,
+                        19,
+                        20,
+                        21,
+                        22,
+                        23,
+                        24,
+                        25,
+                        26,
+                        27,
+                        28,
+                        29,
+                        30,
+                        31,
+                        32,
+                        33,
+                        34,
+                        35,
+                        36,
+                        37,
+                        38,
+                        39,
+                        40,
+                        41,
+                        42,
+                        43,
+                        44,
+                        45,
+                        46,
+                        47,
+                        48,
+                        49,
+                        50,
+                        51,
+                        52,
+                        53,
+                        54,
+                        55,
+                        56,
+                        57,
+                        58,
+                        59,
+                        60,
+                        61,
+                        62,
+                        63,
+                        64,
+                        65,
+                        66,
+                        67,
+                        68,
+                        69,
+                        70,
+                        71
+                      ],
+                      "starting_column": 1,
+                      "ending_column": 2
+                    }
+                  },
+                  "signature": "constructor(address)"
+                }
+              }
+            }
+          },
+          {
+            "type": "node",
+            "name": "complianceSigner = _complianceSigner",
+            "source_mapping": {
+              "start": 866,
+              "length": 36,
+              "filename_relative": "src/standards/erc7518/ComplianceVoucherValidator.sol",
+              "filename_absolute": "/home/zidan/Documents/Github/erc-lot-benchmark/src/standards/erc7518/ComplianceVoucherValidator.sol",
+              "filename_short": "src/standards/erc7518/ComplianceVoucherValidator.sol",
+              "is_dependency": false,
+              "lines": [
+                29
+              ],
+              "starting_column": 9,
+              "ending_column": 45
+            },
+            "type_specific_fields": {
+              "parent": {
+                "type": "function",
+                "name": "constructor",
+                "source_mapping": {
+                  "start": 789,
+                  "length": 120,
+                  "filename_relative": "src/standards/erc7518/ComplianceVoucherValidator.sol",
+                  "filename_absolute": "/home/zidan/Documents/Github/erc-lot-benchmark/src/standards/erc7518/ComplianceVoucherValidator.sol",
+                  "filename_short": "src/standards/erc7518/ComplianceVoucherValidator.sol",
+                  "is_dependency": false,
+                  "lines": [
+                    27,
+                    28,
+                    29,
+                    30
+                  ],
+                  "starting_column": 5,
+                  "ending_column": 6
+                },
+                "type_specific_fields": {
+                  "parent": {
+                    "type": "contract",
+                    "name": "ComplianceVoucherValidator",
+                    "source_mapping": {
+                      "start": 329,
+                      "length": 1866,
+                      "filename_relative": "src/standards/erc7518/ComplianceVoucherValidator.sol",
+                      "filename_absolute": "/home/zidan/Documents/Github/erc-lot-benchmark/src/standards/erc7518/ComplianceVoucherValidator.sol",
+                      "filename_short": "src/standards/erc7518/ComplianceVoucherValidator.sol",
+                      "is_dependency": false,
+                      "lines": [
+                        11,
+                        12,
+                        13,
+                        14,
+                        15,
+                        16,
+                        17,
+                        18,
+                        19,
+                        20,
+                        21,
+                        22,
+                        23,
+                        24,
+                        25,
+                        26,
+                        27,
+                        28,
+                        29,
+                        30,
+                        31,
+                        32,
+                        33,
+                        34,
+                        35,
+                        36,
+                        37,
+                        38,
+                        39,
+                        40,
+                        41,
+                        42,
+                        43,
+                        44,
+                        45,
+                        46,
+                        47,
+                        48,
+                        49,
+                        50,
+                        51,
+                        52,
+                        53,
+                        54,
+                        55,
+                        56,
+                        57,
+                        58,
+                        59,
+                        60,
+                        61,
+                        62,
+                        63,
+                        64,
+                        65,
+                        66,
+                        67,
+                        68,
+                        69,
+                        70,
+                        71
+                      ],
+                      "starting_column": 1,
+                      "ending_column": 2
+                    }
+                  },
+                  "signature": "constructor(address)"
+                }
+              }
+            }
+          }
+        ],
+        "description": "ComplianceVoucherValidator.constructor(address)._complianceSigner (src/standards/erc7518/ComplianceVoucherValidator.sol#27) lacks a zero-check on :\n\t\t- complianceSigner = _complianceSigner (src/standards/erc7518/ComplianceVoucherValidator.sol#29)\n",
+        "markdown": "[ComplianceVoucherValidator.constructor(address)._complianceSigner](src/standards/erc7518/ComplianceVoucherValidator.sol#L27) lacks a zero-check on :\n\t\t- [complianceSigner = _complianceSigner](src/standards/erc7518/ComplianceVoucherValidator.sol#L29)\n",
+        "first_markdown_element": "src/standards/erc7518/ComplianceVoucherValidator.sol#L27",
+        "id": "f1fb52c73067b4b45d8362ed16a1f4814fe224f4d291ef3f8aef56a5e4053639",
+        "check": "missing-zero-check",
+        "impact": "Low",
+        "confidence": "Medium",
+        "reference": "https://github.com/crytic/slither/wiki/Detector-Documentation#missing-zero-address-validation"
+      },
+      {
+        "elements": [
+          {
+            "type": "variable",
+            "name": "_signer",
+            "source_mapping": {
+              "start": 1116,
+              "length": 15,
+              "filename_relative": "src/standards/erc7518/ComplianceVoucherValidator.sol",
+              "filename_absolute": "/home/zidan/Documents/Github/erc-lot-benchmark/src/standards/erc7518/ComplianceVoucherValidator.sol",
+              "filename_short": "src/standards/erc7518/ComplianceVoucherValidator.sol",
+              "is_dependency": false,
+              "lines": [
+                37
+              ],
+              "starting_column": 34,
+              "ending_column": 49
+            },
+            "type_specific_fields": {
+              "parent": {
+                "type": "function",
+                "name": "setComplianceSigner",
+                "source_mapping": {
+                  "start": 1087,
+                  "length": 155,
+                  "filename_relative": "src/standards/erc7518/ComplianceVoucherValidator.sol",
+                  "filename_absolute": "/home/zidan/Documents/Github/erc-lot-benchmark/src/standards/erc7518/ComplianceVoucherValidator.sol",
+                  "filename_short": "src/standards/erc7518/ComplianceVoucherValidator.sol",
+                  "is_dependency": false,
+                  "lines": [
+                    37,
+                    38,
+                    39,
+                    40
+                  ],
+                  "starting_column": 5,
+                  "ending_column": 6
+                },
+                "type_specific_fields": {
+                  "parent": {
+                    "type": "contract",
+                    "name": "ComplianceVoucherValidator",
+                    "source_mapping": {
+                      "start": 329,
+                      "length": 1866,
+                      "filename_relative": "src/standards/erc7518/ComplianceVoucherValidator.sol",
+                      "filename_absolute": "/home/zidan/Documents/Github/erc-lot-benchmark/src/standards/erc7518/ComplianceVoucherValidator.sol",
+                      "filename_short": "src/standards/erc7518/ComplianceVoucherValidator.sol",
+                      "is_dependency": false,
+                      "lines": [
+                        11,
+                        12,
+                        13,
+                        14,
+                        15,
+                        16,
+                        17,
+                        18,
+                        19,
+                        20,
+                        21,
+                        22,
+                        23,
+                        24,
+                        25,
+                        26,
+                        27,
+                        28,
+                        29,
+                        30,
+                        31,
+                        32,
+                        33,
+                        34,
+                        35,
+                        36,
+                        37,
+                        38,
+                        39,
+                        40,
+                        41,
+                        42,
+                        43,
+                        44,
+                        45,
+                        46,
+                        47,
+                        48,
+                        49,
+                        50,
+                        51,
+                        52,
+                        53,
+                        54,
+                        55,
+                        56,
+                        57,
+                        58,
+                        59,
+                        60,
+                        61,
+                        62,
+                        63,
+                        64,
+                        65,
+                        66,
+                        67,
+                        68,
+                        69,
+                        70,
+                        71
+                      ],
+                      "starting_column": 1,
+                      "ending_column": 2
+                    }
+                  },
+                  "signature": "setComplianceSigner(address)"
+                }
+              }
+            },
+            "additional_fields": {
+              "target": "parameter",
+              "convention": "mixedCase"
+            }
+          }
+        ],
+        "description": "Parameter ComplianceVoucherValidator.setComplianceSigner(address)._signer (src/standards/erc7518/ComplianceVoucherValidator.sol#37) is not in mixedCase\n",
+        "markdown": "Parameter [ComplianceVoucherValidator.setComplianceSigner(address)._signer](src/standards/erc7518/ComplianceVoucherValidator.sol#L37) is not in mixedCase\n",
+        "first_markdown_element": "src/standards/erc7518/ComplianceVoucherValidator.sol#L37",
+        "id": "21987390821ff2cf0e2606d25500eb80f65111e44cd750a5b26b946b38f98e4c",
+        "check": "naming-convention",
+        "impact": "Informational",
+        "confidence": "High",
+        "reference": "https://github.com/crytic/slither/wiki/Detector-Documentation#conformance-to-solidity-naming-conventions"
+      },
+      {
+        "elements": [
+          {
+            "type": "variable",
+            "name": "owner",
+            "source_mapping": {
+              "start": 371,
+              "length": 20,
+              "filename_relative": "src/standards/erc7518/ComplianceVoucherValidator.sol",
+              "filename_absolute": "/home/zidan/Documents/Github/erc-lot-benchmark/src/standards/erc7518/ComplianceVoucherValidator.sol",
+              "filename_short": "src/standards/erc7518/ComplianceVoucherValidator.sol",
+              "is_dependency": false,
+              "lines": [
+                12
+              ],
+              "starting_column": 5,
+              "ending_column": 25
+            },
+            "type_specific_fields": {
+              "parent": {
+                "type": "contract",
+                "name": "ComplianceVoucherValidator",
+                "source_mapping": {
+                  "start": 329,
+                  "length": 1866,
+                  "filename_relative": "src/standards/erc7518/ComplianceVoucherValidator.sol",
+                  "filename_absolute": "/home/zidan/Documents/Github/erc-lot-benchmark/src/standards/erc7518/ComplianceVoucherValidator.sol",
+                  "filename_short": "src/standards/erc7518/ComplianceVoucherValidator.sol",
+                  "is_dependency": false,
+                  "lines": [
+                    11,
+                    12,
+                    13,
+                    14,
+                    15,
+                    16,
+                    17,
+                    18,
+                    19,
+                    20,
+                    21,
+                    22,
+                    23,
+                    24,
+                    25,
+                    26,
+                    27,
+                    28,
+                    29,
+                    30,
+                    31,
+                    32,
+                    33,
+                    34,
+                    35,
+                    36,
+                    37,
+                    38,
+                    39,
+                    40,
+                    41,
+                    42,
+                    43,
+                    44,
+                    45,
+                    46,
+                    47,
+                    48,
+                    49,
+                    50,
+                    51,
+                    52,
+                    53,
+                    54,
+                    55,
+                    56,
+                    57,
+                    58,
+                    59,
+                    60,
+                    61,
+                    62,
+                    63,
+                    64,
+                    65,
+                    66,
+                    67,
+                    68,
+                    69,
+                    70,
+                    71
+                  ],
+                  "starting_column": 1,
+                  "ending_column": 2
+                }
+              }
+            }
+          }
+        ],
+        "description": "ComplianceVoucherValidator.owner (src/standards/erc7518/ComplianceVoucherValidator.sol#12) should be immutable \n",
+        "markdown": "[ComplianceVoucherValidator.owner](src/standards/erc7518/ComplianceVoucherValidator.sol#L12) should be immutable \n",
+        "first_markdown_element": "src/standards/erc7518/ComplianceVoucherValidator.sol#L12",
+        "id": "56c620870cdbb88ddbcc3d45768c0bc4bce9597e89342438b0e2a86fd15d4acb",
+        "check": "immutable-states",
+        "impact": "Optimization",
+        "confidence": "High",
+        "reference": "https://github.com/crytic/slither/wiki/Detector-Documentation#state-variables-that-could-be-declared-immutable"
+      }
+    ]
+  }
+}

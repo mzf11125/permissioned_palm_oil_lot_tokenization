@@ -35,14 +35,20 @@ contract ERC7518LotTokenTest is BaseLotTest {
         uint256 id,
         uint256 amount
     ) internal view returns (bytes memory) {
-        bytes32 digest = keccak256(
-            abi.encodePacked(
-                "\x19Ethereum Signed Message:\n32",
-                keccak256(abi.encode(from, to, id, amount, block.chainid))
-            )
+        uint256 validUntil = block.timestamp + 1 hours;
+        uint256 nonce = 1;
+        bytes32 digest = voucherValidator.computeVoucherHash(
+            address(token),
+            from,
+            to,
+            id,
+            amount,
+            validUntil,
+            nonce
         );
         (uint8 v, bytes32 r, bytes32 s) = vm.sign(voucherSignerKey, digest);
-        return abi.encodePacked(r, s, v);
+        bytes memory sig = abi.encodePacked(r, s, v);
+        return abi.encode(validUntil, nonce, sig);
     }
 
     function test_MintLot() public {
@@ -122,6 +128,7 @@ contract ERC7518LotTokenTest is BaseLotTest {
         vm.prank(admin);
         uint256 lotId = token.mintLot(alice, 1000, ORIGIN_A);
 
+        vm.prank(admin);
         token.freeze(lotId);
         assertTrue(token.isLotFrozen(lotId));
         assertTrue(token.isTransferRestricted(lotId));
@@ -130,6 +137,7 @@ contract ERC7518LotTokenTest is BaseLotTest {
         vm.expectRevert(abi.encodeWithSelector(ILotToken.LotIsFrozen.selector, lotId));
         token.transferLot(bob, lotId, 200);
 
+        vm.prank(admin);
         token.unfreeze(lotId);
         assertFalse(token.isLotFrozen(lotId));
 
@@ -147,7 +155,7 @@ contract ERC7518LotTokenTest is BaseLotTest {
 
         vm.prank(alice);
         vm.expectRevert(
-            abi.encodeWithSelector(ILotToken.TransferNotAllowed.selector, alice, bob, lotId)
+            abi.encodeWithSelector(ERC7518LotToken.AddressIsFrozen.selector, alice)
         );
         token.transferLot(bob, lotId, 200);
     }
