@@ -98,3 +98,13 @@ python3 script/run_benchmarks.py
 | merge (Shape 2: 3 lots of 1000 kg into 3000 kg) | 184,277 | 288,219 | 188,499 | 216,198 |
 | split (Shape 3: 1 into 2 lots of 5000 kg) | 256,222 | 450,296 | 262,958 | 271,021 |
 | merge (Shape 3: 4 lots of 2500 kg into 10000 kg) | 201,569 | 304,693 | 203,789 | 242,052 |
+
+## Dependencies (lib/ is not committed)
+
+`lib/` holds third party Foundry dependencies and is git-ignored. Recreate it before `forge build`:
+
+```bash
+forge install foundry-rs/forge-std@v1.16.2 OpenZeppelin/openzeppelin-contracts@v5.1.0 --no-commit
+```
+
+These are the versions the reported results were produced with (forge-std 1.16.2, OpenZeppelin Contracts 5.1.0).
