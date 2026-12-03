@@ -83,7 +83,7 @@
 
   <text x="381" y="78" font-family="Helvetica, Arial, sans-serif" font-size="6.5" font-weight="bold" fill="#000000">Lot Representation</text>
   <text x="381" y="86" font-family="Helvetica, Arial, sans-serif" font-size="6.5" fill="#212529">&#8226; Native lot partitions</text>
-  <text x="381" y="93" font-family="Helvetica, Arial, sans-serif" font-size="6.5" fill="#212529">&#8226; Cross-chain hooks</text>
+  <text x="381" y="93" font-family="Helvetica, Arial, sans-serif" font-size="6.5" fill="#212529">&#8226; Token wrapping interop</text>
 
   <text x="381" y="104" font-family="Helvetica, Arial, sans-serif" font-size="6.5" font-weight="bold" fill="#000000">Compliance &amp; Identity</text>
   <text x="381" y="112" font-family="Helvetica, Arial, sans-serif" font-size="6.5" fill="#212529">&#8226; Dynamic signed vouchers</text>
