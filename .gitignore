@@ -8,3 +8,8 @@ paper/*.log
 paper/*.out
 paper/*.blg
 paper/*.bbl
+results/eval/out-iso/
+results/eval/cache-iso/
+paper/main.bbl
+paper/main.log
+paper/main.blg

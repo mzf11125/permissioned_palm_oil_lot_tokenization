@@ -104,7 +104,11 @@ python3 script/run_benchmarks.py
 `lib/` holds third party Foundry dependencies and is git-ignored. Recreate it before `forge build`:
 
 ```bash
-forge install foundry-rs/forge-std@v1.16.2 OpenZeppelin/openzeppelin-contracts@v5.1.0 --no-commit
+forge install foundry-rs/forge-std@v1.16.2 OpenZeppelin/openzeppelin-contracts@v5.1.0
 ```
+
+Run it inside a git repository. On forge 1.x the `--no-commit` flag no longer exists (it fails with `unexpected argument`), and `forge install` only stages the submodules (tested on forge 1.5.1 in a fresh `git init` directory, 3 Dec 2026).
+
+Building `paper/main.pdf` needs only stock TeX Live (`IEEEtran`, `cite`, `booktabs`, `enumitem`, `expl3`), no `hyphenat`: run `pdflatex`, `bibtex`, `pdflatex`, `pdflatex` in `paper/` and check each exit status.
 
 These are the versions the reported results were produced with (forge-std 1.16.2, OpenZeppelin Contracts 5.1.0).

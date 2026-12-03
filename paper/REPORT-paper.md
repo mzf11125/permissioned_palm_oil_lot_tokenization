@@ -28,7 +28,7 @@ The following audit findings from `/home/zidan/Documents/Github/audit-A.md` were
 - **A10 (Literature search claim softening):** Softened negative literature claim in Section I, referencing the systematic search log executed across OpenAlex and Crossref on 2026-11-30.
 - **A11 (Upstream reference audit status):** Stated in Section VI-D and Threats to Validity that the independent audit status of upstream reference implementations remains unverified.
 - **A12 (ERC-1400 bib entry and citation):** Restored and cited `@misc{erc1400}` in `paper/refs-A.bib` as `\cite{erc1400}` in Section II-D and Section VI-D, resolving uncommitted references.
-- **A13 (Smallholder land area verification):** Verified Indonesian smallholder land share (41%) attributed to `\cite{ostfeld2024}` in Section I and Section VI-B.
+- **A13 (Smallholder share):** SUPERSEDED by re-audit M1 below. The 41% and 27% figures are production shares, not area.
 
 ---
 
@@ -38,8 +38,8 @@ Every numeric value appearing in [`paper/main.tex`](file:///home/zidan/Documents
 
 | Metric / Parameter | Value in `main.tex` | Location in Paper | Authoritative Source File | Source Context / Verification |
 | :--- | :--- | :--- | :--- | :--- |
-| Indonesian Smallholder Area Share | 41% | Sec. I, Sec. VI-B | `ostfeld2024` / `eval/feasibility.md` | Primary literature citation on Indonesian smallholder estate share |
-| Malaysian Smallholder Area Share | 27% | Sec. I | `ostfeld2024` / `eval/feasibility.md` | Primary literature citation on Malaysian smallholder estate share |
+| Indonesian Smallholder Production Share | 41% | Sec. I, Sec. VI-B | `ostfeld2024` (Frontiers Sust. Food Syst. 8:1398877), quoting Solidaridad 2023 | Source text: "in Indonesia smallholders produce 41% of palm oil" (quoted in the re-audit from the fetched article). Production share, not area. |
+| Malaysian Smallholder Production Share | 27% | Sec. I | `ostfeld2024`, quoting Solidaridad 2023 | Source text: "stallholders produce 27% of palm oil" in Malaysia. Production share, not area. |
 | EUDR Cutoff Date | 31 December 2020 | Sec. I | EUDR Regulation / `kothke2023` | Regulatory deforestation-free baseline cutoff date |
 | Search Log Screened Records | 213 records | Sec. I | `search-log.md` | Total records screened across 14 targeted queries (not de-duplicated) |
 | Search Log Total Queries | 14 queries | Sec. I | `search-log.md` | Systematic queries S1 through S14 executed on 2026-11-30 |
@@ -52,7 +52,7 @@ Every numeric value appearing in [`paper/main.tex`](file:///home/zidan/Documents
 | ERC-1155 Interface ID | 0xd9b67a26 | Sec. II-A | `ercs/ERCS/erc-1155.md` | ERC-165 interface identifier for ERC-1155 |
 | ERC-3643 Specification Creation Year | 2021 | Sec. II-B | `ercs/ERCS/erc-3643.md` | EIP header `created: 2021-07-09`, status: Final |
 | ERC-7518 Creation Month & Year | September 2023 | Sec. II-C | `ercs/ERCS/erc-7518.md` | EIP header `created: 2023-09-15`, status: Review |
-| ERC-1400 GitHub Issue Number & Year | Issue 1411 (2018) | Sec. II-D, VI-D | `search-log.md` / `luo2026` / `erc1400` | Original GitHub issue in ethereum/EIPs repository |
+| ERC-1400 GitHub Issue Number & Year | Issue 1411 (opened 2018-09-13, closed 2022-06-11) | Sec. II-D, VI-D | `search-log.md` / `luo2026` / `erc1400` | `gh api repos/ethereum/EIPs/issues/1411`, 3 Dec 2026: created_at 2018-09-13T21:22:51Z, closed_at 2022-06-11T07:09:24Z, state_reason completed |
 | EIP-170 Bytecode Limit | 24,576 bytes | Abstract, Sec. V-A | EIP-170 Specification | Maximum deployed contract bytecode limit on EVM |
 | Compiler Optimization Runs | 200 runs | Sec. IV-A | `foundry.toml` / `FIXES.md` | Standard Solidity compiler optimization run setting |
 | Compiler Solc Version | 0.8.24 | Sec. IV-A | `foundry.toml` / `FIXES.md` | Solc compiler release for Cancun EVM |
@@ -122,3 +122,28 @@ Every numeric value appearing in [`paper/main.tex`](file:///home/zidan/Documents
 - Overfull hboxes: added `hyphenat` with the `htt` option so `\texttt` names break, `\sloppy` plus `\emergencystretch=3em` in the preamble, table tabcolsep 1.5pt and 7pt font. `main.log` now has 0 Overfull hboxes over 5pt. Still 6 pages, 0 undefined refs.
 - LOC sentence: replaced the unsourced 91/235/293/423 with 414/623/759/813 from the LOC column of `results/size.csv`.
 - Hacken figure: removed. A fetch of the Hacken page returned no text I could check, so the paper now says the audit status of the upstream reference code was only partly established.
+
+
+---
+
+## Re-audit fixes (3 Dec 2026, branch paper-a-fixes, from reaudit-paperA-final.md)
+
+| Finding | Change | Source |
+| :--- | :--- | :--- |
+| H1 | Dropped `hyphenat` (not in stock TeX Live). `\texttt` is redefined in the preamble with expl3 regex to allow breaks at camelCase, `.`, `/`, `=>` and to set `\hyphenchar` (which is all `hyphenat[htt]` does, per its dtx). Removed `\fussy` so `\sloppy` holds. Clean build: pdflatex, bibtex, pdflatex, pdflatex all exit 0, 6 pages, 0 undefined, one 2.6 pt Overfull in the table, figures still `figure*` full width and full column width. Prose shortened (abstract, search log, contributions, scope paragraph) to fit. | `paper/main.log` |
+| M1 | 41% and 27% are shares of production reported by Solidaridad (2023), relayed by Ostfeld and Reiner. | see table above |
+| M2 | Claim struct now `<lotId, claimType, value, validUntil, nonce>` plus signature, per-lot single-use nonce, no recipient binding, no data digest. Figure uses `transferLot()`, `retire`, `split()`, `merge()`, `freeze()`. Freeze is lot-level only (the account-level wording was removed). | `src/common/LotTokenBase.sol` (`CLAIM_TYPEHASH`, `acceptSignedClaim`, `_checkClaimGate`), `src/interfaces/ILotToken.sol` |
+| M3, M5 | Causes reworded as unprofiled hypotheses ("may reflect", "possibly", "not profiled"). The claim-ingestion sentence now says equal gas holds by construction (shared inherited function). Voucher comparison replaced by "remains untested". Per-lot deployment overhead stated as unmeasured. 18,176 bytes is attributed to our simplified backend. | no new measurement |
+| M4 | Threats list now states: shared base class and bookkeeping choices, ERC-1400 facts from issue 1411 and secondary sources, deployment/full-stack/onboarding rows are in-test `gasleft()` deltas and not isolated. Abstract reworded so only operation rows are called isolated transactions. | `script/run_benchmarks.py`, `test/benchmark/DeploymentGas.t.sol` |
+| M6 | "opened in 2018, closed in 2022 without a merged EIP"; bib note fixed. | GitHub API, see above |
+| L1 | Figure text raised to 6.5 SVG units minimum (effective about 6.6 pt as printed, was about 5 pt), `retire` label no longer crossed by the arrow. SVG edited directly and re-exported with `cairosvg x.svg -o x.pdf` (as `generate_figures.py` does). `generate_figures.py` is stale relative to the committed SVGs and was not run. The `.excalidraw` files are stubs and were not changed. | `paper/figures/*.svg` |
+| L2 | fig-standards: removed unmeasured batch claims and "3.2M" label. Now only measured items: lowest full-stack deploy gas (ERC-1155), highest split gas (ERC-1400), highest onboarding gas (ERC-3643), "Optional signed vouchers" for ERC-7518. | `results/size.csv`, `results/gas.csv` |
+| L3 | Stale-file note appended to `results/eval/deployment-components.txt`. | `results/size.csv` |
+| L4 | ERC-1155 full stack (2,705,544) is 9 gas below token-only (2,705,553) because both are non-isolated in-test deltas. Not changed, noted here. | `results/size.csv` |
+| L5 | Warm rows for freeze and unfreeze equal the cold rows, so the cold and warm distinction carries information only for mint, retire, transfer and claim. Noted, no change to the paper. | `results/gas.csv` |
+| L6 | 1 to 3 gas difference between `results/eval/gas-isolated.csv` and `results/gas.csv` is a different run. Text says approximately 107,500. No change. | both files |
+| L7 | LOC sentence says non-blank lines with shared base and interfaces. | `script/run_benchmarks.py` |
+| L8 | README install command without `--no-commit` (tested on forge 1.5.1 in a scratch `git init`, installs forge-std v1.16.2 and OpenZeppelin v5.1.0). | forge run |
+| L9 | 71 tracked files under `results/eval/out-iso/` and `results/eval/cache-iso/` untracked, both added to `.gitignore` with `paper/main.bbl|log|blg`. Source kept. | `git ls-files` |
+| L10 | Not changed: the paper claims no conformance, and the live ERC-7518 page now lists more required EIPs than the local copy. Status Review is correct on both. | audit |
+| Not fixed | No EIP-712 or EIP-170 citation was added (no verified reference at hand). `luo2026`, `loporchio2026` and `dossantos2021` content claims remain NOT CHECKED. | audit |

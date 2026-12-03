@@ -7,3 +7,6 @@ emit DeploymentGas(contractType: "ERC3643LotToken", gasUsed: 3207219
 emit DeploymentGas(contractType: "ERC7518LotToken", gasUsed: 3093944
 emit DeploymentGas(contractType: "IdentityRegistry", gasUsed: 354182
 emit DeploymentGas(contractType: "OnchainID", gasUsed: 416675
+
+NOTE (3 Dec 2026): STALE. This file was produced from an earlier code revision (for example ERC-1155 2382745, ERC-3643 token 3207219, ERC-7518 3093944).
+The numbers used in the paper are in results/size.csv (re-run reproduces it byte for byte): token deployment 2,705,553 / 2,684,513 / 3,224,511 / 3,812,175 and full stack 2,705,544 / 2,880,731 / 3,979,427 / 4,698,928.
