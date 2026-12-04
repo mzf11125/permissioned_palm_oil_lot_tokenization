@@ -148,3 +148,12 @@ Every numeric value appearing in [`paper/main.tex`](file:///home/zidan/Documents
 | L10 | Not changed: the paper claims no conformance, and the live ERC-7518 page now lists more required EIPs than the local copy. Status Review is correct on both. | audit |
 | Not fixed | No EIP-712 or EIP-170 citation was added (no verified reference at hand). `luo2026`, `loporchio2026` and `dossantos2021` content claims remain NOT CHECKED. | audit |
 | L13 | Production readiness sentence in the conclusion hedged (the benchmark does not assess production readiness, Layer-2 cost not measured). fig-standards ERC-7518 bullet 'Cross-chain hooks' changed to 'Token wrapping interop', which is what erc-7518.md describes (token wrapping interoperability, front matter says cross-chain interoperability). | `ercs/ERCS/erc-7518.md` |
+
+## Polish pass (3 Dec 2026, branch paper-a-polish)
+
+- **fig-lifecycle (audit L11):** the retire arrow moved from x=52 to x=84 and its label to its left, so "split() 1 to N lots" now sits under the split loop only and crosses no arrow. Checked at 150 dpi, text still 6.5 SVG units, content unchanged, re-exported with `cairosvg`. Figure stays `width=\columnwidth`, fig-standards stays `width=\textwidth`.
+- **Identifier breaks (audit L12):** the expl3 `\texttt` rule now breaks at a case change only when at least 3 characters stand on each side. `tokenId` no longer splits. `TotalRetired` / `Accounting` still breaks at a word boundary with no hyphen character. Extracted text of `HolderBalancesSumToLotMass` and `tokenId` is contiguous.
+- **Citations:** `eip712` and `eip170` added to refs-A.bib and cited at the EIP-712 claim struct sentence and the 24,576-byte limit sentence. Both pages were fetched on 2026-12-03 and title, authors, status (Final) and created date (2017-09-12, 2016-11-04) match the entries, so status VERIFIED. EIP-170 page also states the 24,576 byte limit.
+- **Author block:** the anonymous block in main.tex was replaced by the author block the owner supplied, nothing else added.
+- **Layout:** the title block and two references pushed the paper to 7 pages. Fixed by removing the `\clearpage` before the Conclusion and the `\IEEEtriggeratref{9}` column break (both only forced page breaks, no text deleted, no limitation changed). Result: 6 pages.
+- Build: `rm main.pdf main.log`, then pdflatex, bibtex, pdflatex, pdflatex with `-halt-on-error`, all exit 0, 6 pages, 0 undefined, one Overfull of 2.57 pt. No change under src, test, eval, script, foundry.toml or results.

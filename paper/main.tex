@@ -18,7 +18,7 @@
 \tl_new:N \l__ttbrk_tl
 \DeclareRobustCommand\texttt[1]{{\ttfamily
   \tl_set:Nn \l__ttbrk_tl {#1}
-  \regex_replace_all:nnN { ([a-z0-9])([A-Z]) } { \1 \c{allowbreak} \2 } \l__ttbrk_tl
+  \regex_replace_all:nnN { ([a-z0-9]{3})([A-Z][A-Za-z0-9]{2}) } { \1 \c{allowbreak} \2 } \l__ttbrk_tl
   \regex_replace_all:nnN { (=>|\.|/) } { \1 \c{allowbreak} } \l__ttbrk_tl
   \hyphenchar\font=`\-\relax
   \tl_use:N \l__ttbrk_tl}}
@@ -27,7 +27,7 @@
 
 \title{Benchmarking Ethereum Token Standards for Palm Oil Lot Traceability: A Comparative Evaluation of ERC-1155, ERC-1400, ERC-3643, and ERC-7518}
 
-\author{\IEEEauthorblockN{Anonymous Author(s)}}
+\author{\IEEEauthorblockN{Muhammad Zidan Fatonie}\IEEEauthorblockA{\textit{School of Computer Science, Computer Science}\\\textit{BINUS University}\\Jakarta, Indonesia\\muhammad.fatonie@binus.ac.id}}
 
 \maketitle
 
@@ -105,7 +105,7 @@ where $\lambda \in [0, 1)$ denotes the certified operational processing loss. In
 
 \subsection{Signed External Compliance Claims}
 
-Under EUDR and RSPO frameworks, consignments cannot transfer freely without documented proof of legality and sustainability. In our architectural model, the token contract acts as a deterministic policy enforcement engine. A signed claim is the EIP-712 typed struct $\mathcal{C} = \langle \text{lotId}, \text{claimType}, \text{value}, \text{validUntil}, \text{nonce} \rangle$ with an ECDSA signature $\sigma$ from the trusted issuer key. Here \texttt{lotId} identifies the consignment, \texttt{claimType} (a \texttt{bytes32}) names the regulatory scope, \texttt{value} is an opaque \texttt{uint256} payload, \texttt{validUntil} is an expiry timestamp, and \texttt{nonce} is a per-lot counter that must equal the stored counter and then increments, so each claim is single use. The EIP-712 domain binds the token address and chain ID. A claim attaches to a lot, not to a transferee: the signed struct holds no recipient address and no digest of off-chain audit dossiers. On acceptance, the contract stores the typed-data digest and expiry on the lot, and a lot flagged as requiring a claim cannot be transferred without an unexpired accepted claim (children inherit the flag). The contract does not interpret \texttt{claimType} or \texttt{value}. Spatial due diligence, polygon verification, and satellite sensing remain off-chain.
+Under EUDR and RSPO frameworks, consignments cannot transfer freely without documented proof of legality and sustainability. In our architectural model, the token contract acts as a deterministic policy enforcement engine. A signed claim is the EIP-712 \cite{eip712} typed struct $\mathcal{C} = \langle \text{lotId}, \text{claimType}, \text{value}, \text{validUntil}, \text{nonce} \rangle$ with an ECDSA signature $\sigma$ from the trusted issuer key. Here \texttt{lotId} identifies the consignment, \texttt{claimType} (a \texttt{bytes32}) names the regulatory scope, \texttt{value} is an opaque \texttt{uint256} payload, \texttt{validUntil} is an expiry timestamp, and \texttt{nonce} is a per-lot counter that must equal the stored counter and then increments, so each claim is single use. The EIP-712 domain binds the token address and chain ID. A claim attaches to a lot, not to a transferee: the signed struct holds no recipient address and no digest of off-chain audit dossiers. On acceptance, the contract stores the typed-data digest and expiry on the lot, and a lot flagged as requiring a claim cannot be transferred without an unexpired accepted claim (children inherit the flag). The contract does not interpret \texttt{claimType} or \texttt{value}. Spatial due diligence, polygon verification, and satellite sensing remain off-chain.
 
 \section{Benchmark Harness Design}
 
@@ -166,7 +166,7 @@ Participant Onboarding Gas & 0 & 26,663 & 467,360 & 26,665 \\
 
 \subsection{Contract Footprint and Deployment Overhead}
 
-All four backends satisfy the 24,576-byte EIP-170 limit. Standalone ERC-1400 and ERC-1155 exhibit the smallest bytecode footprints, leaving over 11.8 KB of headroom, while ERC-7518 style (simplified) leaves 6,400 bytes headroom (18,176 bytes deployed). Deployment costs diverge: single-token deployments range from 2,684,513 gas for ERC-1400 to 3,812,175 gas for ERC-7518 style (simplified). Full-stack deployment expands ERC-3643 style (simplified) to 3,979,427 gas and ERC-7518 style (simplified) to 4,698,928 gas when auxiliary registries and validators are included. Participant onboarding introduces the sharpest disparity: in-harness measurements record zero gas for ERC-1155, 26,663 gas for ERC-1400, 26,665 gas for ERC-7518 style (simplified) for a verification mapping update, and 467,360 gas for ERC-3643 style (simplified) to deploy an OnchainID contract and register identity without claims. In separate isolated transactions with intrinsic gas, onboarding requires 52,555 gas for ERC-1400, 52,553 gas for ERC-7518 style (simplified), and 573,656 gas for ERC-3643 style (simplified), with each identity claim adding 119,950 gas.
+All four backends satisfy the 24,576-byte EIP-170 limit \cite{eip170}. Standalone ERC-1400 and ERC-1155 exhibit the smallest bytecode footprints, leaving over 11.8 KB of headroom, while ERC-7518 style (simplified) leaves 6,400 bytes headroom (18,176 bytes deployed). Deployment costs diverge: single-token deployments range from 2,684,513 gas for ERC-1400 to 3,812,175 gas for ERC-7518 style (simplified). Full-stack deployment expands ERC-3643 style (simplified) to 3,979,427 gas and ERC-7518 style (simplified) to 4,698,928 gas when auxiliary registries and validators are included. Participant onboarding introduces the sharpest disparity: in-harness measurements record zero gas for ERC-1155, 26,663 gas for ERC-1400, 26,665 gas for ERC-7518 style (simplified) for a verification mapping update, and 467,360 gas for ERC-3643 style (simplified) to deploy an OnchainID contract and register identity without claims. In separate isolated transactions with intrinsic gas, onboarding requires 52,555 gas for ERC-1400, 52,553 gas for ERC-7518 style (simplified), and 573,656 gas for ERC-3643 style (simplified), with each identity claim adding 119,950 gas.
 
 \subsection{Operation Gas Consumption Analysis}
 
@@ -209,7 +209,6 @@ Our empirical findings are subject to the following bounds:
 \item Harness contracts have no third-party audit, and upstream reference audit statuses remain unverified.
 \end{itemize}
 
-\clearpage
 
 \section{Conclusion}
 
@@ -217,7 +216,6 @@ This paper presented an empirical evaluation of four Ethereum token standards ap
 
 Our measurements indicate trade-offs in this harness: ERC-1155 minimizes full-stack deployment cost (2,705,544 gas) and onboarding overhead (zero gas), but delegates identity verification and transfer restrictions to external application wrappers. ERC-1400 provides native partition-level custody with modest onboarding overhead (26,663 gas in-harness), but incurs high operational costs during lot splitting (642,087 to 1,026,721 gas), possibly from partition array management (not profiled). ERC-3643 style (simplified) checks on-chain identity presence and compliance validation, but requires high onboarding expenditure (467,360 gas in-harness per participant) and architectural adaptation for multi-lot tracking. ERC-7518 style (simplified) combines multi-token partitioning with compliance gating and low onboarding overhead (26,665 gas in-harness), but demands the largest contract bytecode (18,176 bytes) and highest full-stack deployment gas (4,698,928 gas). These findings suggest that token selection depends fundamentally on supply chain tier requirements, smallholder onboarding scale, and regulatory verification constraints rather than a single universal standard.
 
-\IEEEtriggeratref{9}
 \bibliographystyle{IEEEtran}
 \bibliography{refs-A}
 
