@@ -1,0 +1,222 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{enumitem}
+
+\setlist[itemize]{noitemsep,topsep=1pt,leftmargin=1.1em}
+\setlist[enumerate]{noitemsep,topsep=1pt,leftmargin=1.1em}
+
+\sloppy\emergencystretch=3em
+% allow hyphenation inside monospace identifiers (stock LaTeX, no extra package)
+\ExplSyntaxOn
+\tl_new:N \l__ttbrk_tl
+\DeclareRobustCommand\texttt[1]{{\ttfamily
+  \tl_set:Nn \l__ttbrk_tl {#1}
+  \regex_replace_all:nnN { ([a-z0-9]{3})([A-Z][A-Za-z0-9]{2}) } { \1 \c{allowbreak} \2 } \l__ttbrk_tl
+  \regex_replace_all:nnN { (=>|\.|/) } { \1 \c{allowbreak} } \l__ttbrk_tl
+  \hyphenchar\font=`\-\relax
+  \tl_use:N \l__ttbrk_tl}}
+\ExplSyntaxOff
+\begin{document}
+
+\title{Benchmarking Ethereum Token Standards for Palm Oil Lot Traceability: A Comparative Evaluation of ERC-1155, ERC-1400, ERC-3643, and ERC-7518}
+
+\author{\IEEEauthorblockN{Anonymous Author(s)}}
+
+\maketitle
+
+\begin{abstract}
+Global palm oil supply chains face escalating regulatory demands under the European Union Deforestation Regulation and voluntary frameworks such as the Roundtable on Sustainable Palm Oil. Enforcing verifiable chain of custody requires mapping physical commodity flows to smart contracts that track lot operations and certify legal compliance. Selecting an Ethereum token standard for physical commodity lots remains an open problem. This paper presents a systematic comparative evaluation of four Ethereum token standards for palm oil lot traceability: the multi-token standard ERC-1155, the partitioned security token standard ERC-1400, ERC-3643 style (simplified), and ERC-7518 style (simplified). We formalize a palm oil lot lifecycle model encompassing minting, splitting, merging, retirement, and administrative freezing, governed by an explicit mass balance conservation invariant and external cryptographic compliance claims. We implement a unified benchmark harness in Foundry that evaluates all four backends under identical inputs and interface constraints across 103 tests (38 unit, 16 invariant, 49 benchmark). We report measured gas. In-test deployment deltas, which are not isolated transactions, show token deployment consuming 2,684,513 to 3,812,175 gas, full-stack deployment 2,705,544 to 4,698,928 gas, and in-harness participant onboarding ranging from zero gas for ERC-1155 to 467,360 gas for ERC-3643 style (simplified) OnchainID registration. Operations run as isolated transactions: cold transfers require 67,800 gas for ERC-1155, 89,969 gas for ERC-7518 style (simplified), 118,400 gas for ERC-1400, and 149,429 gas for ERC-3643 style (simplified), while 5-way lot splitting reaches 1,026,721 gas in ERC-1400. Invariant fuzzing (10,000 runs of depth 32 per invariant function, 16 functions across 5 properties) verifies mass balance conservation and freeze immutability. All backends stay within the 24,576-byte EIP-170 limit. Gas gaps partly reflect our harness design, so the results are a starting point for token selection and not a ranking of the standards.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Blockchain, smart contracts, ERC-1155, ERC-1400, ERC-3643, ERC-7518, palm oil, supply chain traceability, mass balance, EUDR.
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Palm oil represents the most widely consumed vegetable oil globally, featuring an operational dichotomy between industrial plantations and smallholders producing 41\% of Indonesian and 27\% of Malaysian palm oil (shares reported by Solidaridad in 2023 and relayed by \cite{ostfeld2024}). Because harvested Fresh Fruit Bunches suffer rapid acidification, fruit bunches are aggregated through collection ramps into crude palm oil mills for extraction into liquid crude oil. This aggregation across ramps and bulking tanks obscures plantation provenance, intersecting with stringent trade regulations. The European Union Deforestation Regulation (EUDR) mandates traceable plot coordinates, legal land use, and deforestation-free production after 31 December 2020 \cite{pratamevia2025, palevi2026, kothke2023}. In parallel, the Roundtable on Sustainable Palm Oil (RSPO) enforces chain of custody models ranging from Identity Preserved and Segregated lots to Mass Balance volume mixing under certified balance reconciliation.
+
+Blockchain technology has been widely proposed to enhance documentation integrity and provenance assurance in agri-food supply chains \cite{kamilaris2019, dossantos2021, salah2019, caro2018, yao2022, marchese2022}. In the palm oil domain specifically, academic literature has introduced conceptual architectures \cite{adisetya2024}, permissioned Hyperledger Fabric prototypes for RSPO certified smallholders \cite{falgenti2022}, security-hardened multi-channel networks \cite{afrianto2022, afrianto2025}, green bond financing frameworks \cite{tee2025}, greenhouse gas tracking models \cite{elhathat2023}, and stochastic optimization frameworks \cite{peterjohn2026}. 
+
+Despite these contributions, the literature exhibits three critical gaps regarding smart contract token standards:
+\textit{Absence of Security Token Evaluations for Commodities (Gap G1):} While utility tokens (ERC-20) and non-fungible tokens (ERC-721) are common in digital asset deployments, institutional tokenization has introduced standards with identity verification and transfer restrictions \cite{luo2026}, such as ERC-1400, ERC-3643 (T-REX) \cite{erc3643}, and ERC-7518 (DyCIST) \cite{erc7518}. However, we found no peer-reviewed comparative benchmarks evaluating whether these compliance standards suit physical commodity lots (systematic search across OpenAlex and Crossref, 30 November 2026).
+\textit{Lack of Formal Lot Transformation and Invariant Models (Gap G2):} Commodity logistics require continuous splitting into smaller shipments and blending into certified lots. Existing traceability models record these as arbitrary application events without formalizing state conservation laws or mass balance invariants within the token contract.
+\textit{Deficit of Empirical Gas and Footprint Benchmarks (Gap G3):} Gas consumption dictates economic feasibility. Although ERC-1155 is recognized for gas efficiency in batch transfers \cite{loporchio2026}, no empirical study has measured the execution gas, deployment overhead, or storage footprint of ERC-1155 against permissioned or partitioned alternatives under identical commodity lot workloads.
+
+A systematic search of OpenAlex and Crossref on 2026-11-30 screened 213 records across fourteen queries. ERC-3643 (S1) gave 30 hits and 16 candidates with zero verified peer-reviewed papers. ERC-1400 (S2) gave 24 hits and 16 candidates with one systematization paper \cite{luo2026}. ERC-7518 (S3) gave zero hits. Palm oil tokenization (S5) gave 385 hits and 16 candidates with zero comparative studies. ERC-1155 gas (S12) gave 117 hits with only \cite{loporchio2026}, which is not a comparative benchmark. We found no empirical standard-level comparison for palm oil lots.
+
+This paper makes three contributions. First, a comparative architectural analysis of ERC-1155, ERC-1400, ERC-3643, and ERC-7518. Second, a palm oil lot lifecycle model that maps physical operations onto smart contracts with an explicit mass balance invariant and external signed compliance claims. Third, a Foundry benchmark harness that evaluates all four backends through an identical interface under standardized inputs and property-based invariants.
+
+This paper investigates only the token execution layer. External regulatory compliance is modelled strictly as a signed claim consumed by the token contract. We exclude on-chain geographic information systems, polygon processing, satellite sensing, oracles, and trusted execution environments, which belong to external verification layers.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig-standards.pdf}
+\caption{Architectural comparison of four candidate Ethereum token standards evaluated for commodity lot traceability. Each panel highlights state architecture, lot representation, transfer compliance mechanisms, and administrative governance capabilities.}
+\label{fig:standards}
+\end{figure*}
+
+\section{Background on the Four Standards}
+
+We evaluate four candidate token standards from the Ethereum ecosystem whose architectures differ fundamentally, as illustrated in Fig. \ref{fig:standards}.
+
+\textbf{ERC-1155 (Multi-Token Standard):} Created in 2018 by Radomski et al. and holding Final status \cite{erc1155}, ERC-1155 manages an arbitrary collection of token types within a single deployed contract instance indexed by \texttt{uint256 id}, using nested mapping \texttt{id => (holder => balance)}. Core methods comprise \texttt{safeTransferFrom} and batch variant \texttt{safeBatchTransferFrom} (interface \texttt{0xd9b67a26}). For palm oil, distinct token identifiers represent physical consignments in kilograms \cite{dossantos2021}, with batch scaling reducing overhead across intermediate handlers \cite{loporchio2026}. However, baseline ERC-1155 provides no native mechanisms for identity verification, transfer restrictions, administrative freezing, or external compliance validation.
+
+\textbf{ERC-3643 (T-REX Security Token):} Created in 2021 by Lebrun et al. and holding Final status \cite{erc3643}, ERC-3643 defines a permissioned token framework maintaining ERC-20 compatibility with modular transfer gating. The architecture links a core Token Contract, an ONCHAINID Identity Registry, an Identity Registry Storage contract, and a Compliance Contract evaluating \texttt{canTransfer} against holding limits and country rules. The standard natively supports administrative freezing, pausing, batch operations (\texttt{batchTransfer}, \texttt{batchMint}), and forced recovery. Because ERC-3643 represents a single fungible ERC-20 asset per contract, managing multiple discrete lots requires either separate contracts per lot or an external lot tracking ledger.
+
+\textbf{ERC-7518 (Dynamic Compliant Token):} Created in September 2023 by Abhinav et al. and holding Review status \cite{erc7518}, ERC-7518 extends ERC-1155 to support semi-fungible partitions with dynamic compliance. Each \texttt{tokenId} represents a discrete partition with independent rules, enabling seasonal segregation, address freezing, token locking, and wrapping interoperability. Transfers evaluate compliance via \texttt{canTransfer}, which implementations may extend with optional off-chain signed vouchers carried in \texttt{data}. Our simplified ERC-7518 style backend has a larger bytecode footprint than ERC-1155 (18,176 versus 12,757 bytes).
+
+\textbf{ERC-1400 (Partitioned Security Token Suite):} Originated by community contributors under Issue 1411 (opened in 2018, closed in 2022 without a merged EIP) \cite{luo2026, erc1400}, ERC-1400 organizes balances into 32-byte partitions (\texttt{bytes32 partition}). The suite unifies ERC-1410 partially fungible balances, ERC-1400 partition validation (\texttt{canTransferByPartition}), ERC-1643 document attachments, and ERC-1644 controller operations. While enabling multi-lot representations within a single contract, the absence of a merged EIP specification leads to divergent implementations across deployments \cite{luo2026}.
+
+\section{Palm Oil Lot Lifecycle Model}
+
+To compare the four standards objectively, we formalize a lot lifecycle model reflecting physical palm oil operations.
+
+\subsection{Physical Supply Chain Mapping}
+
+Physical palm oil movements proceed sequentially across five operational stages: plantation harvest of Fresh Fruit Bunches on documented parcels, mill extraction yielding Crude Palm Oil and Palm Kernel Oil, storage and bulking in road tankers and barges, refining and blending under RSPO Mass Balance volume accounting, and international terminal export.
+
+\subsection{Lot State Transitions}
+
+We formalize these physical operations into five discrete smart contract state transitions, illustrated in Fig. \ref{fig:lifecycle}. \textit{Mint} creates a new lot token instance $L_k$ with physical quantity $Q_k \in \mathbb{N}$ (representing integer mass in kilograms) assigned to the custody of mill or producer address $A$, binding an immutable cryptographic hash $H_{\text{origin}}$ containing the collection ticket, mill identifier, parcel coordinates, and production date range. \textit{Split} takes an active parent lot $L_{\text{parent}}$ with quantity $Q_{\text{parent}}$ and divides it into $N$ daughter lots $\{L_{\text{child}, 1}, \dots, L_{\text{child}, N}\}$ with corresponding quantities $\{q_1, \dots, q_N\}$. The parent lot balance is decreased by $\sum q_j$, and parent custody is preserved or delegated to new tanker operators. \textit{Merge} aggregates $M$ input lots $\{L_{\text{in}, 1}, \dots, L_{\text{in}, M}\}$ with quantities $\{q_1, \dots, q_M\}$ into a single consolidated blend lot $L_{\text{blend}}$ with quantity $Q_{\text{blend}}$, executing when bulking terminals consolidate storage or when refineries produce certified mass balance batches. \textit{Retire} permanently removes quantity $Q_{\text{retire}}$ of lot $L$ from circulating supply upon consumption in refining, packaging, or export outside the tracked jurisdiction, preventing double allocation. \textit{Freeze} temporarily restricts transfers and state transitions for a designated lot $L$ if regulatory authorities or certifiers discover environmental infractions or invalid documentation.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig-lifecycle.pdf}
+\caption{Palm oil lot lifecycle state machine and physical transformation flows, illustrating minting, splitting, merging, custodial transfers, administrative freezing, and terminal retirement governed by the mass balance conservation invariant.}
+\label{fig:lifecycle}
+\end{figure}
+
+\subsection{Mass Balance Conservation Invariant}
+
+The integrity of commodity tokenization depends fundamentally on preventing volume inflation. We formalize this requirement as an explicit conservation model. For any transformation involving a set of input lot quantities $\mathcal{Q}_{\text{in}} = \{q_{\text{in}, 1}, \dots, q_{\text{in}, M}\}$ and output lot quantities $\mathcal{Q}_{\text{out}} = \{q_{\text{out}, 1}, \dots, q_{\text{out}, N}\}$, the conservation model defines:
+\begin{equation}
+\sum_{j=1}^{N} q_{\text{out}, j} \le \sum_{i=1}^{M} q_{\text{in}, i} \times (1-\lambda)
+\label{eq:mass_balance}
+\end{equation}
+where $\lambda \in [0, 1)$ denotes the certified operational processing loss. In purely logistical transfers, splits, and storage consolidations where no physical refining occurs, $\lambda = 0$, establishing exact mass conservation $\sum_{j=1}^{N} q_{\text{out}, j} = \sum_{i=1}^{M} q_{\text{in}, i}$. The benchmark harness implements and strictly enforces the $\lambda = 0$ case (exact mass conservation), reverting any transaction attempting to produce output volume exceeding input volume. Equation \eqref{eq:mass_balance} with $\lambda > 0$ represents the theoretical processing loss model and is not implemented in the smart contract harness.
+
+\subsection{Signed External Compliance Claims}
+
+Under EUDR and RSPO frameworks, consignments cannot transfer freely without documented proof of legality and sustainability. In our architectural model, the token contract acts as a deterministic policy enforcement engine. A signed claim is the EIP-712 \cite{eip712} typed struct $\mathcal{C} = \langle \text{lotId}, \text{claimType}, \text{value}, \text{validUntil}, \text{nonce} \rangle$ with an ECDSA signature $\sigma$ from the trusted issuer key. Here \texttt{lotId} identifies the consignment, \texttt{claimType} (a \texttt{bytes32}) names the regulatory scope, \texttt{value} is an opaque \texttt{uint256} payload, \texttt{validUntil} is an expiry timestamp, and \texttt{nonce} is a per-lot counter that must equal the stored counter and then increments, so each claim is single use. The EIP-712 domain binds the token address and chain ID. A claim attaches to a lot, not to a transferee: the signed struct holds no recipient address and no digest of off-chain audit dossiers. On acceptance, the contract stores the typed-data digest and expiry on the lot, and a lot flagged as requiring a claim cannot be transferred without an unexpired accepted claim (children inherit the flag). The contract does not interpret \texttt{claimType} or \texttt{value}. Spatial due diligence, polygon verification, and satellite sensing remain off-chain.
+
+\section{Benchmark Harness Design}
+
+To ensure fair, objective, and reproducible comparisons across the four disparate standards, we developed an evaluation harness within the Foundry framework.
+
+\subsection{Fairness and Unified Abstraction}
+
+Evaluating token standards with fundamentally different native interfaces presents severe methodological challenges. Standard ERC-1155 expects \texttt{safeTransferFrom}, ERC-3643 implements ERC-20 \texttt{transfer} coupled with an identity registry, ERC-1400 uses \texttt{transferByPartition}, and ERC-7518 accepts dynamic vouchers.
+
+To ensure experimental fairness, we engineered a unified wrapper interface, \texttt{ILotToken}, implemented across all four backends. The interface standardizes core lifecycle operations: lot minting (\texttt{mintLot}), splitting (\texttt{split}), blending (\texttt{merge}), burning (\texttt{retire}), administrative restriction (\texttt{freeze} and \texttt{unfreeze}), custodial transfer (\texttt{transferLot}), and external claim ingestion (\texttt{acceptSignedClaim}).
+
+The harness deploys minimal implementations capturing each standard's distinctive compliance and state gating semantics rather than complete enterprise frameworks. Each backend maps physical lots to smart contract state natively: ERC-1155 represents lots as discrete multi-token identifiers (\texttt{uint256 lotId}), ERC-1400 uses 32-byte partitions (\texttt{bytes32 partition}), ERC-3643 implements an internal lot ledger atop the single ERC-20 balance with bound identity and compliance contracts, and ERC-7518 assigns lots to partition identifiers (\texttt{uint256 partitionId}) with configurable compliance rules. This uniform mapping isolates regulatory validation overhead under identical workloads. All backends execute identical business logic with identical test vectors, compiled with Solidity 0.8.24 (200 optimization runs, EVM Cancun).
+
+\subsection{Invariant Testing Framework}
+
+We implemented property-based invariant testing in Foundry configured for 10,000 runs of depth 32 per invariant function (320,000 calls per function per standard), testing 16 functions across five distinct invariant properties. Three invariants run across all four backends: mass conservation (\texttt{MassConservation}), balance integrity (\texttt{HolderBalancesSumToLotMass}), and freeze immutability (\texttt{FrozenLotImmovable}). The fourth invariant enforces standard-specific rules: non-verified holder exclusion (\texttt{NoUnverifiedHolderOwnsTokens}) on ERC-1400, ERC-3643 style (simplified), and ERC-7518 style (simplified), and retired volume accounting (\texttt{TotalRetiredAccounting}) on ERC-1155. Unauthorized transfer rejection is validated in separate unit and regression suites.
+
+\subsection{Gas Measurement Methodology}
+
+Operation gas benchmarks run under transaction isolation (\texttt{forge test --isolate}), giving fresh transactions with cold account access. Cold first calls and warm repeat calls are measured across three lot shapes: Shape 1 (1,000 kg lot, 3-way split, 2-way merge), Shape 2 (5,000 kg lot, 5-way split, 3-way merge), and Shape 3 (10,000 kg lot, 2-way split, 4-way merge). Single-token deployment, full-stack deployment, and in-harness onboarding are \texttt{gasleft()} deltas inside one test and are not isolated transactions.
+
+\section{Benchmark Results}
+
+Table \ref{tab:benchmark} compiles contract bytecode sizes, EIP-170 headroom, deployment costs, and operational gas expenditures across 103 Foundry tests (38 unit, 16 invariant, 49 benchmark) in \texttt{results/size.csv} and \texttt{results/gas.csv}.
+
+\begin{table}[htbp]
+\caption{Benchmark Results: Size, Deployment, and Operational Gas (ERC-3643 and ERC-7518 columns represent simplified style backends)}
+\label{tab:benchmark}
+\centering
+\fontsize{7}{8}\selectfont
+\setlength{\tabcolsep}{1pt}
+\begin{tabular}{lrrrr}
+\toprule
+Metric / Lifecycle Operation & ERC-1155 & ERC-1400 & ERC-3643* & ERC-7518* \\
+\midrule
+Deployed Bytecode (bytes) & 12,757 & 12,657 & 15,008 & 18,176 \\
+EIP-170 Headroom (bytes) & 11,819 & 11,919 & 9,568 & 6,400 \\
+Token Deployment Gas & 2,705,553 & 2,684,513 & 3,224,511 & 3,812,175 \\
+Full-Stack Deployment Gas & 2,705,544 & 2,880,731 & 3,979,427 & 4,698,928 \\
+Participant Onboarding Gas & 0 & 26,663 & 467,360 & 26,665 \\
+\midrule
+\texttt{mintLot} (Shape 1: 1,000 kg, cold) & 187,677 & 325,692 & 291,286 & 196,059 \\
+\texttt{mintLot} (Shape 1: warm repeat) & 146,971 & 250,786 & 173,988 & 155,353 \\
+\texttt{split} (Shape 1: 1 to 3 lots, cold) & 359,477 & 642,087 & 364,586 & 374,276 \\
+\texttt{split} (Shape 2: 1 to 5 lots) & 567,042 & 1,026,721 & 568,894 & 581,841 \\
+\texttt{merge} (Shape 1: 2 to 1 lot, cold) & 166,708 & 271,467 & 172,930 & 190,066 \\
+\texttt{merge} (Shape 2: 3 to 1 lot) & 184,277 & 288,219 & 188,499 & 216,198 \\
+\texttt{retire} (200 kg consumed, cold) & 70,529 & 82,712 & 99,539 & 85,327 \\
+\texttt{freeze} (lot lock, cold) & 49,757 & 49,712 & 49,690 & 73,289 \\
+\texttt{unfreeze} (lot unlock, cold) & 27,785 & 27,852 & 27,829 & 31,375 \\
+\texttt{transferLot} (verified recipient, cold) & 67,800 & 118,400 & 149,429 & 89,969 \\
+\texttt{transferLot} (warm repeat) & 48,697 & 54,930 & 85,720 & 70,866 \\
+\texttt{acceptSignedClaim} (EIP-712 cold) & 107,423 & 107,504 & 107,412 & 107,539 \\
+\bottomrule
+\multicolumn{5}{l}{\scriptsize *Columns represent simplified style backends.}
+\end{tabular}
+\end{table}
+
+\subsection{Contract Footprint and Deployment Overhead}
+
+All four backends satisfy the 24,576-byte EIP-170 limit \cite{eip170}. Standalone ERC-1400 and ERC-1155 exhibit the smallest bytecode footprints, leaving over 11.8 KB of headroom, while ERC-7518 style (simplified) leaves 6,400 bytes headroom (18,176 bytes deployed). Deployment costs diverge: single-token deployments range from 2,684,513 gas for ERC-1400 to 3,812,175 gas for ERC-7518 style (simplified). Full-stack deployment expands ERC-3643 style (simplified) to 3,979,427 gas and ERC-7518 style (simplified) to 4,698,928 gas when auxiliary registries and validators are included. Participant onboarding introduces the sharpest disparity: in-harness measurements record zero gas for ERC-1155, 26,663 gas for ERC-1400, 26,665 gas for ERC-7518 style (simplified) for a verification mapping update, and 467,360 gas for ERC-3643 style (simplified) to deploy an OnchainID contract and register identity without claims. In separate isolated transactions with intrinsic gas, onboarding requires 52,555 gas for ERC-1400, 52,553 gas for ERC-7518 style (simplified), and 573,656 gas for ERC-3643 style (simplified), with each identity claim adding 119,950 gas.
+
+\subsection{Operation Gas Consumption Analysis}
+
+Operational transitions in Table \ref{tab:benchmark} reflect isolated transaction measurements. For minting, ERC-1155 and ERC-7518 style (simplified) consume under 200,000 gas cold (187,677 and 196,059 gas), whereas ERC-3643 style (simplified) and ERC-1400 incur higher expenditures (291,286 and 325,692 gas), possibly from compliance recording and partition indexing (not profiled). Custodial transfers to verified recipients require 67,800 gas cold for ERC-1155 and 89,969 gas for ERC-7518 style (simplified), rising to 118,400 gas for ERC-1400 and 149,429 gas for ERC-3643 style (simplified). We did not profile these gaps, which may come from extra ledger writes and rule checks in each backend. Claim ingestion costs approximately 107,500 gas on all four backends, which holds by construction because every backend inherits the same \texttt{acceptSignedClaim} from the shared base contract, so it says nothing about the standards.
+
+Lot splitting exhibits acute sensitivity to partition data structures: while ERC-1155, ERC-3643 style (simplified), and ERC-7518 style (simplified) scale moderately from approximately 360,000 gas for 3-way splits to 570,000 gas for 5-way splits, ERC-1400 split gas escalates from 642,087 to 1,026,721 gas, which may reflect iterative partition array storage updates (not profiled). Blending transitions remain compact across all backends, ranging from 166,708 gas for ERC-1155 to 271,467 gas for ERC-1400 in Shape 1.
+
+\subsection{Invariant Verification Outcomes}
+
+Property-based invariant testing across 10,000 runs of depth 32 per invariant function (320,000 calls per invariant function per standard) verified all 16 invariant test functions without failure, confirming mass balance conservation, holder balance consistency, and frozen lot immovability across all four backends. Additionally, 40 separate evaluation tests in \texttt{eval/test} verified that the audit findings were addressed. While reentrancy through ERC-1155 receiver hooks remains possible, mass conservation invariants held across all tested execution modes.
+
+\section{Discussion and Feasibility}
+
+\subsection{Multi-Lot Scalability and Architectural Fit}
+
+Physical palm oil logistics involve thousands of discrete consignments across estates, extraction mills, bulking terminals, and refineries. Standards providing multi-token or partitioned architectures (ERC-1155, ERC-1400, and ERC-7518 style (simplified)) naturally accommodate discrete lot identifiers within a single deployed contract. In contrast, ERC-3643 is architected as a single fungible ERC-20 token per contract deployment. While our benchmark evaluates a discrete lot tracking ledger layered onto ERC-20 balances in ERC-3643 style (simplified), reference ERC-3643 architecture would require a new token contract per lot or an external wrapping contract, whose deployment overhead we did not measure. Integration complexity also differs: the LOC column of \texttt{results/size.csv} records non-blank lines (shared base and interfaces included): 414 for ERC-1155, 623 for ERC-1400, 759 for ERC-7518 style (simplified), and 813 for ERC-3643 style (simplified).
+
+\subsection{Onboarding Economics for Smallholders}
+
+Smallholders produce 41\% of Indonesian palm oil (Solidaridad 2023, via \cite{ostfeld2024}), making participant onboarding costs a critical economic threshold. In ERC-3643 style (simplified), onboarding deploys an independent OnchainID contract per participant (467,360 gas in-harness, 573,656 gas isolated) alongside identity registry updates, a large one-time cost per participant. In contrast, ERC-1400 and ERC-7518 style (simplified) utilize centralized validator mappings requiring 26,663 and 26,665 gas in-harness (52,555 and 52,553 gas isolated) per participant, while ERC-1155 requires zero onboarding gas. In high-volume smallholder environments with tens of thousands of independent farmers, per-participant identity contracts would likely call for Layer-2 rollups or batch onboarding factories, which we did not evaluate.
+
+\subsection{Dynamic Vouchers versus On-Chain Rule Engines}
+
+Validation architectures exhibit divergent trade-offs between on-chain execution and off-chain coordination. In our simplified backends, custodial \texttt{transferLot} costs 89,969 gas in ERC-7518 style (simplified) versus 149,429 gas in ERC-3643 style (simplified). The voucher path was not separately measured, so no gas saving from vouchers is claimed. Dynamic vouchers require off-chain coordination, expiry tracking, and nonces against replay. ERC-3643 style (simplified) checks identity presence and a compliance hook, giving synchronous enforcement at higher transaction gas. Whether pre-verified mappings beat per-transfer vouchers for frequent intermediate transfers remains untested.
+
+\subsection{Ecosystem Maturity and Implementation Bounds}
+
+Evaluating candidate standards requires examining specification status and library maturity. ERC-1155 holds Final status with production-hardened libraries such as OpenZeppelin. ERC-3643 holds Final status with commercial deployments supported by the ERC-3643 Association, while the audit status of its upstream reference code was only partly established. Conversely, ERC-1400 originated as an unmerged proposal under closed GitHub issue 1411 \cite{erc1400}, resulting in fragmented reference implementations. ERC-7518 remains in Review status with unverified independent audit status. This benchmark does not assess production readiness: any deployment of these standards for physical commodity lots would still need adaptation and audit verification, and Layer-2 cost was not measured.
+
+\subsection{Threats to Validity}
+
+Our empirical findings are subject to the following bounds:
+\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\item ERC-3643 style (simplified) and ERC-7518 style (simplified) are minimal backends capturing gating semantics, and omit modules such as dividend distribution and multi-contract claim topic issuers.
+\item All backends share one base class written by us, so gas gaps partly reflect our bookkeeping choices and are not properties of the standards alone.
+\item ERC-1400 facts rest on the issue 1411 text and secondary sources, because we hold no ERC-1400 specification locally.
+\item Deployment, full-stack and onboarding rows are in-test \texttt{gasleft()} deltas, not isolated transactions. Only operation rows are isolated.
+\item Workloads cover three lot shapes (1,000, 5,000, 10,000 kg with 2 to 5 child lots), not exhaustive blending topologies.
+\item Profiling used a local Cancun EVM, without network congestion or Layer-2 blob pricing, and Sepolia execution was omitted for lack of funded accounts.
+\item Harness contracts have no third-party audit, and upstream reference audit statuses remain unverified.
+\end{itemize}
+
+
+\section{Conclusion}
+
+This paper presented an empirical evaluation of four Ethereum token standards applied to physical palm oil lot traceability. By formalizing a complete lot lifecycle model, an explicit mass balance conservation invariant, and a standardized Foundry harness, we evaluated ERC-1155, ERC-1400, ERC-3643 style (simplified), and ERC-7518 style (simplified) under identical workloads.
+
+Our measurements indicate trade-offs in this harness: ERC-1155 minimizes full-stack deployment cost (2,705,544 gas) and onboarding overhead (zero gas), but delegates identity verification and transfer restrictions to external application wrappers. ERC-1400 provides native partition-level custody with modest onboarding overhead (26,663 gas in-harness), but incurs high operational costs during lot splitting (642,087 to 1,026,721 gas), possibly from partition array management (not profiled). ERC-3643 style (simplified) checks on-chain identity presence and compliance validation, but requires high onboarding expenditure (467,360 gas in-harness per participant) and architectural adaptation for multi-lot tracking. ERC-7518 style (simplified) combines multi-token partitioning with compliance gating and low onboarding overhead (26,665 gas in-harness), but demands the largest contract bytecode (18,176 bytes) and highest full-stack deployment gas (4,698,928 gas). These findings suggest that token selection depends fundamentally on supply chain tier requirements, smallholder onboarding scale, and regulatory verification constraints rather than a single universal standard.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs-A}
+
+\end{document}
