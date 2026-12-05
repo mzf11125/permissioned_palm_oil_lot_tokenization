@@ -1,4 +1,4 @@
-# Palm Oil Lot Lifecycle Benchmark (ERC-1155, ERC-1400, ERC-3643, ERC-7518)
+# Permissioned Palm Oil Lot Tokenization Research
 
 This is the research repository for the paper Permissioned Tokenization of Palm Oil Supply Chain Assets Using ERC 3643 with Geospatial Traceability for EUDR Compliance. It holds the token layer benchmark, the geospatial claim binding module, the evaluation harness, the verification reports, and the paper source. The geospatial verification layer itself belongs to the separate thesis repository and is cited here as prior work.
 
@@ -85,32 +85,57 @@ These uses are research directions. They are not audit results, not legal advice
 * `script/run_benchmarks.py`: Automated measurement script generating gas and size data.
 * `results/`: Output data files `gas.csv`, `size.csv`, and archived original numbers `gas-v1.csv`.
 
-## Commands to Reproduce
+## Step by Step Reproduction
 
-Compile contracts:
+Follow these steps in order. Run each command from the repository root unless a step says otherwise.
+
+1. Install prerequisites. Install Foundry 1.5.1 or newer and TeX Live. Have Python 3 available.
+
+2. Install contract dependencies. Run:
+```bash
+forge install foundry-rs/forge-std@v1.16.2 OpenZeppelin/openzeppelin-contracts@v5.1.0
+```
+The lib directory is not committed. Create it with this command before building.
+
+3. Compile contracts. Run:
 ```bash
 forge build
 ```
 
-Run all unit tests:
+4. Run unit tests. Run:
 ```bash
 forge test --match-path "test/unit/*"
 ```
 
-Run security regression tests in the evaluation suite:
+5. Run the evaluation suite. Run:
 ```bash
 FOUNDRY_CONFIG=eval/foundry.toml forge test
 ```
 
-Run invariant tests (10,000 runs per back end):
+6. Run invariant fuzzing. Run:
 ```bash
 FOUNDRY_INVARIANT_RUNS=10000 forge test --match-path "test/invariant/*"
 ```
 
-Run isolated gas benchmarks and update result tables:
+7. Run isolated gas benchmarks. Run:
 ```bash
 python3 script/run_benchmarks.py
 ```
+
+8. Run isolated onboarding gas. Run:
+```bash
+python3 eval/onboarding_gas.py
+```
+This writes results/eval/onboarding-gas.txt.
+
+9. Run geospatial claim tests. Run:
+```bash
+FOUNDRY_CONFIG=eval/foundry.toml forge test --match-contract GeospatialClaimTest -vv
+```
+
+10. Rebuild the paper. From the paper folder run pdflatex, bibtex, pdflatex, pdflatex. Check each exit status. Then run make-anon.sh to regenerate the anonymized paper.
+
+11. Verify the paper. Both PDFs must be six pages. There must be no undefined references. The anonymized PDF must contain no identifying strings.
 
 ## Summary of Measured Results
 
@@ -154,3 +179,9 @@ Run it inside a git repository. On forge 1.x the `--no-commit` flag no longer ex
 Building `paper/main.pdf` needs only stock TeX Live (`IEEEtran`, `cite`, `booktabs`, `enumitem`, `expl3`), no `hyphenat`: run `pdflatex`, `bibtex`, `pdflatex`, `pdflatex` in `paper/` and check each exit status.
 
 These are the versions the reported results were produced with (forge-std 1.16.2, OpenZeppelin Contracts 5.1.0).
+
+## License
+
+This project is licensed under the Apache License, Version 2.0. See LICENSE for the full text and NOTICE for the copyright notice.
+
+The research paper is a separate written work. Its copyright terms are stated in the paper PDF.
