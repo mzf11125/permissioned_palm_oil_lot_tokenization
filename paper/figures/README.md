@@ -59,3 +59,11 @@ PATH=/home/linuxbrew/.linuxbrew/bin:$PATH /tmp/opencode/diagram-venv/bin/python 
 ```
 
 The first command uses erdantic and pygraphviz from the diagram venv and Graphviz at `/home/linuxbrew/.linuxbrew/bin/dot`. CairoSVG is provided by `/usr/bin/python3` and converts both SVGs to PDF. Both figures use black and gray only and are placed at column width. The claim flow uses 8 pt body text and 9 pt title text. The entity diagram uses erdantic terminal entities to keep its 8 pt labels above 7 pt after scaling to column width.
+
+The process flow figure replaces the older lifecycle figure. It is generated the same way as the claim flow:
+
+```
+/usr/bin/python3 paper/figures/process_flow.py
+```
+
+It is placed at paper width with source font sizes from 7 pt to 9 pt, so no scaling reduces legibility. Light boxes are outside token tracking, gray boxes are on chain, and the dashed arrow marks the prior signed EUDR verdict consumed at the claim gate.

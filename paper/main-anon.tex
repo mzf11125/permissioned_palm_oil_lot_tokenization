@@ -85,18 +85,18 @@ To compare the four standards objectively, we formalize a lot lifecycle model re
 
 \subsection{Physical Supply Chain Mapping}
 
-Physical movements proceed from documented harvest parcels to mills, bulking terminals, refiners, and export. We map them to five transitions shown in Fig. \ref{fig:lifecycle}.
+Fig. \ref{fig:lifecycle} traces the physical process from harvest through export and marks the stages tracked by this token layer. The prior geospatial layer supplies a signed verdict at the custody gate.
 
 \subsection{Lot State Transitions}
 
 \textit{Mint} creates lot $L_k$ with mass $Q_k \in \mathbb{N}$ in kilograms, held by address $A$ and bound to origin hash $H_{\text{origin}}$. \textit{Split} divides parent mass $Q_{\text{parent}}$ among $N$ children with masses $\{q_1, \dots, q_N\}$ whose sum equals the parent. \textit{Merge} aggregates $M$ input masses into one blend lot. \textit{Retire} removes mass from circulation on consumption or export. \textit{Freeze} blocks transfer and lifecycle calls on a lot under investigation. Transitions preserve exact mass, except retire, which reduces active mass by the retired amount.
 
-\begin{figure}[htbp]
+\begin{figure*}[t]
 \centering
-\includegraphics[width=\columnwidth]{figures/fig-lifecycle.pdf}
-\caption{Palm oil lot lifecycle state machine and physical transformation flows, illustrating minting, splitting, merging, custodial transfers, administrative freezing, and terminal retirement governed by the mass balance conservation invariant.}
+\includegraphics[width=\textwidth]{figures/fig-process-flow.pdf}
+\caption{Numbered palm oil process flow from harvest to export. Light boxes are outside token tracking, gray boxes are tracked on chain, and the dashed arrow is the signed EUDR verdict from the prior geospatial layer consumed at the claim gate.}
 \label{fig:lifecycle}
-\end{figure}
+\end{figure*}
 
 \subsection{Mass Balance Conservation Invariant}
 
