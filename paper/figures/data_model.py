@@ -28,7 +28,7 @@ W, H = 276.0, 190.0
 
 BLACK = "black"
 WHITE = "white"
-ON_CHAIN = "#e6e6e6"
+ON_CHAIN = "white"
 ROW_H = 10.0
 TITLE_H = 14.0
 
@@ -142,7 +142,7 @@ def main() -> None:
                           (center_x + center_w, top + 52)]))
 
     s.append(label(W / 2, H - 16,
-                   "Gray fields are on chain; claim fields are signed off chain",
+                   "Lot fields are on chain; claim fields are signed off chain",
                    anchor="middle"))
     s.append("</svg>")
 
