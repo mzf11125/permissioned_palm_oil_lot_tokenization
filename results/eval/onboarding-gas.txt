@@ -1,6 +1,47 @@
-emit Onboard(standard: "ERC1400", step: "validator.setVerification", gas: 52555 [5.255e4])
-emit Onboard(standard: "ERC7518", step: "validator.setVerification", gas: 52553 [5.255e4])
-emit Onboard(standard: "ERC3643", step: "deploy OnchainID", gas: 496471 [4.964e5])
-emit Onboard(standard: "ERC3643", step: "registry.registerIdentity", gas: 77185 [7.718e4])
-emit Onboard(standard: "ERC3643", step: "identity.addClaim (1 claim)
-emit Onboard(standard: "ERC3643", step: "identity.addClaim (1 claim)", gas: 119950
+Command: FOUNDRY_CONFIG=eval/foundry.toml forge test --isolate --match-path eval/test/Onboarding.t.sol -vvvv
+Date: 2026-12-05
+
+Onboard events (full forge output):
+No files changed, compilation skipped
+
+Ran 1 test for eval/test/Onboarding.t.sol:OnboardingTest
+[PASS] test_onboard() (gas: 818392)
+Traces:
+  [818392] OnboardingTest::test_onboard()
+    ├─ [0] VM::startPrank(0x00000000000000000000000000000000000000Ad)
+    │   └─ ← [Return]
+    ├─ [47525] ERC1400TokensValidator::setVerification(0x0000000000000000000000000000000000000777, true)
+    │   ├─ emit VerificationSet(account: 0x0000000000000000000000000000000000000777, status: true)
+    │   └─ ← [Stop]
+    ├─ emit Onboard(standard: "ERC1400", step: "validator.setVerification", gas: 52555 [5.255e4])
+    ├─ [47527] ComplianceVoucherValidator::setVerification(0x0000000000000000000000000000000000000777, true)
+    │   ├─ emit VerificationSet(account: 0x0000000000000000000000000000000000000777, status: true)
+    │   └─ ← [Stop]
+    ├─ emit Onboard(standard: "ERC7518", step: "validator.setVerification", gas: 52554 [5.255e4])
+    ├─ [463911] → new OnchainID@0x99146F21E08A68596a4AF2Fe2E66980d91e41748
+    │   └─ ← [Return] 1587 bytes of code
+    ├─ emit Onboard(standard: "ERC3643", step: "deploy OnchainID", gas: 496471 [4.964e5])
+    ├─ [72065] IdentityRegistry::registerIdentity(0x0000000000000000000000000000000000000777, OnchainID: [0x99146F21E08A68596a4AF2Fe2E66980d91e41748], 360)
+    │   ├─ emit IdentityRegistered(investorAddress: 0x0000000000000000000000000000000000000777, identity: OnchainID: [0x99146F21E08A68596a4AF2Fe2E66980d91e41748])
+    │   ├─ emit CountryUpdated(investorAddress: 0x0000000000000000000000000000000000000777, country: 360)
+    │   └─ ← [Stop]
+    ├─ emit Onboard(standard: "ERC3643", step: "registry.registerIdentity", gas: 77185 [7.718e4])
+    ├─ [117311] OnchainID::addClaim(1, 0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7, 0x01, 0x02)
+    │   ├─ emit ClaimAdded(claimId: 0xc6d76f22f03a54637baacdb57dc0ab4afd8a921d9d699ba34f97669c9769548c, topic: 1, issuer: 0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7)
+    │   └─ ← [Return] 0xc6d76f22f03a54637baacdb57dc0ab4afd8a921d9d699ba34f97669c9769548c
+    ├─ emit Onboard(standard: "ERC3643", step: "identity.addClaim (1 claim)", gas: 119950 [1.199e5])
+    ├─ [0] VM::stopPrank()
+    │   └─ ← [Return]
+    └─ ← [Stop]
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 1.64ms (168.77µs CPU time)
+
+Ran 1 test suite in 7.46ms (1.64ms CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
+
+Parsed Onboard events:
+ERC1400 | validator.setVerification | 52555
+ERC7518 | validator.setVerification | 52554
+ERC3643 | deploy OnchainID | 496471
+ERC3643 | registry.registerIdentity | 77185
+ERC3643 | identity.addClaim (1 claim) | 119950
+ERC1155 | no onboarding step in eval/test/Onboarding.t.sol | 0

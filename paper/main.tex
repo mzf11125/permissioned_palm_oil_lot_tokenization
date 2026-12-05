@@ -179,7 +179,7 @@ Participant Onboarding Gas & 0 & 26,663 & 467,360 & 26,665 \\
 
 \subsection{Contract Footprint and Deployment Overhead}
 
-All backends stay below the 24,576 byte EIP-170 limit \cite{eip170}. Standalone footprints range from 12,657 bytes for ERC-1400 to 18,176 bytes for ERC-7518 style. Single token deployment ranges from 2,684,513 to 3,812,175 gas and full stack deployment from 2,705,544 to 4,698,928 gas. In test onboarding uses 0, 26,663, 467,360, and 26,665 gas for the four backends. Isolated onboarding uses 52,555, 573,656, and 52,553 gas for the latter three, with 119,950 gas per identity claim.
+All backends stay below the 24,576 byte EIP-170 limit \cite{eip170}. Standalone footprints range from 12,657 bytes for ERC-1400 to 18,176 bytes for ERC-7518 style. Single token deployment ranges from 2,684,513 to 3,812,175 gas and full stack deployment from 2,705,544 to 4,698,928 gas. In test onboarding uses 0, 26,663, 467,360, and 26,665 gas for the four backends. Isolated onboarding uses 52,555, 573,656, and 52,554 gas for the latter three, with 119,950 gas per identity claim.
 
 \subsection{Operation Gas Consumption Analysis}
 
@@ -221,7 +221,7 @@ ERC-1155, ERC-1400, and ERC-7518 style map discrete lots to one contract. ERC-36
 
 \subsection{Onboarding Economics for Smallholders}
 
-Smallholders produce 41\% of Indonesian palm oil \cite{ostfeld2024}. Table \ref{tab:onboard} reports onboarding cost. Rollups or batch factories would likely be needed at scale, which we did not evaluate.
+Smallholders produce 41\% of Indonesian palm oil \cite{ostfeld2024}. Table \ref{tab:onboard} reports onboarding cost. Isolated onboarding was measured with \texttt{FOUNDRY\_CONFIG=eval/foundry.toml forge test --isolate --match-path eval/test/Onboarding.t.sol -vvvv}, and the raw events are in \texttt{results/eval/onboarding-gas.txt}. Rollups or batch factories would likely be needed at scale, which we did not evaluate.
 
 \begin{table}[htbp]
 \caption{Participant onboarding gas}
@@ -232,12 +232,12 @@ Smallholders produce 41\% of Indonesian palm oil \cite{ostfeld2024}. Table \ref{
 \toprule
 Backend & In test & Isolated \\
 \midrule
-ERC-1155 & 0 & not measured \\
+ERC-1155 & 0 & 0 \\
 ERC-1400 & 26,663 & 52,555 \\
 ERC-3643 style & 467,360 & 573,656 \\
-ERC-7518 style & 26,665 & 52,553 \\
+ERC-7518 style & 26,665 & 52,554 \\
 \midrule
-Identity claim & 119,950 & not measured \\
+Identity claim & 119,950 & 119,950 \\
 \bottomrule
 \end{tabular}
 \end{table}
