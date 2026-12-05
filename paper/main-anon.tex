@@ -45,21 +45,6 @@ Palm oil moves from plantation parcels through mills, bulking terminals, and ref
 
 Blockchain traceability has been proposed for agri-food \cite{kamilaris2019, dossantos2021, salah2019} and palm oil, including conceptual architectures \cite{adisetya2024}, permissioned prototypes \cite{falgenti2022}, and hardened networks \cite{afrianto2022}. A survey of permissioned token standards is \cite{luo2026}. A later palm oil performance assessment is \cite{afrianto2025}.
 
-We identify three gaps. Compliance oriented token standards have not been compared for physical commodity lots \cite{luo2026, erc3643, erc7518}. Traceability models rarely formalize conservation laws for split and merge operations inside the token contract. Execution gas, deployment cost, and footprint have not been measured for these standards under one commodity workload. A systematic search of OpenAlex and Crossref on 30 November 2026 screened 213 records across fourteen queries and found no empirical standard level comparison for palm oil lots.
-
-This paper makes three contributions. First, a four standard comparison under one lifecycle and an exact mass invariant. Second, a permissioned ERC-3643 style binding module that consumes signed external geospatial verdicts. Third, measured gas, bytecode, and correctness results for that binding.
-
-The geospatial verification layer and its evaluation are external to this paper. We use six real plot coordinate sets only as input for commitments. We do not reproduce its figures, tables, abstract wording, or geospatial measurements, and we claim no geospatial result. No on chain geometry, polygon processing, satellite sensing, or oracle is implemented here.
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/fig-standards.pdf}
-\caption{Architectural comparison of four candidate Ethereum token standards evaluated for commodity lot traceability. Each panel highlights state architecture, lot representation, transfer compliance mechanisms, and administrative governance capabilities.}
-\label{fig:standards}
-\end{figure*}
-
-\section{Background on the Four Standards}
-
 Table \ref{tab:standards} summarizes the four state models. Our simplified backends isolate these gating semantics. ERC-3643 style provides identity gating and transfer restrictions without a separate contract per lot, which motivates its use as the binding base, at the cost of higher onboarding gas.
 
 \begin{table}[htbp]
@@ -78,6 +63,19 @@ ERC-7518 & partition id & dynamic rules and vouchers \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+We identify three gaps. Compliance oriented token standards have not been compared for physical commodity lots \cite{luo2026, erc3643, erc7518}. Traceability models rarely formalize conservation laws for split and merge operations inside the token contract. Execution gas, deployment cost, and footprint have not been measured for these standards under one commodity workload. A systematic search of OpenAlex and Crossref on 30 November 2026 screened 213 records across fourteen queries and found no empirical standard level comparison for palm oil lots.
+
+This paper makes three contributions. First, a four standard comparison under one lifecycle and an exact mass invariant. Second, a permissioned ERC-3643 style binding module that consumes signed external geospatial verdicts. Third, measured gas, bytecode, and correctness results for that binding.
+
+The geospatial verification layer and its evaluation are external to this paper. We use six real plot coordinate sets only as input for commitments. We do not reproduce its figures, tables, abstract wording, or geospatial measurements, and we claim no geospatial result. No on chain geometry, polygon processing, satellite sensing, or oracle is implemented here.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig-standards.pdf}
+\caption{Architectural comparison of four candidate Ethereum token standards evaluated for commodity lot traceability. Each panel highlights state architecture, lot representation, transfer compliance mechanisms, and administrative governance capabilities.}
+\label{fig:standards}
+\end{figure*}
 
 \section{Palm Oil Lot Lifecycle Model}
 
@@ -142,23 +140,38 @@ Operation gas benchmarks run under transaction isolation (\texttt{forge test --i
 
 \section{Benchmark Results}
 
-Table \ref{tab:benchmark} compiles contract bytecode sizes, EIP-170 headroom, deployment costs, and operational gas expenditures across 103 Foundry tests (38 unit, 16 invariant, 49 benchmark) in \texttt{results/size.csv} and \texttt{results/gas.csv}. All backends stay within the 24,576 byte limit. Token deployment ranges from 2,684,513 to 3,812,175 gas, full stack from 2,705,544 to 4,698,928 gas, and onboarding from zero for ERC-1155 to 467,360 gas for ERC-3643 style. Cold transfer ranges from 67,800 gas for ERC-1155 to 149,429 gas for ERC-3643 style, and a 5 way split reaches 1,026,721 gas for ERC-1400. Gas gaps partly reflect harness bookkeeping, so these figures characterise this implementation rather than rank the standards.
+Tables \ref{tab:deploy} and \ref{tab:ops} compile contract bytecode sizes, EIP-170 headroom, deployment costs, and operational gas expenditures across 103 Foundry tests (38 unit, 16 invariant, 49 benchmark) in \texttt{results/size.csv} and \texttt{results/gas.csv}. All backends stay within the 24,576 byte limit. Token deployment ranges from 2,684,513 to 3,812,175 gas, full stack from 2,705,544 to 4,698,928 gas, and onboarding from zero for ERC-1155 to 467,360 gas for ERC-3643 style. Cold transfer ranges from 67,800 gas for ERC-1155 to 149,429 gas for ERC-3643 style, and a 5 way split reaches 1,026,721 gas for ERC-1400. Gas gaps partly reflect harness bookkeeping, so these figures characterise this implementation rather than rank the standards.
 
 \begin{table}[htbp]
-\caption{Benchmark Results: Size, Deployment, and Operational Gas (ERC-3643 and ERC-7518 columns represent simplified style backends)}
-\label{tab:benchmark}
+\caption{Deployment footprint and setup cost (ERC-3643 and ERC-7518 columns represent simplified style backends)}
+\label{tab:deploy}
 \centering
 \fontsize{7}{8}\selectfont
 \setlength{\tabcolsep}{1pt}
 \begin{tabular}{lrrrr}
 \toprule
-Metric / Lifecycle Operation & ERC-1155 & ERC-1400 & ERC-3643* & ERC-7518* \\
+Metric & ERC-1155 & ERC-1400 & ERC-3643* & ERC-7518* \\
 \midrule
 Deployed Bytecode (bytes) & 12,757 & 12,657 & 15,008 & 18,176 \\
 EIP-170 Headroom (bytes) & 11,819 & 11,919 & 9,568 & 6,400 \\
 Token Deployment Gas & 2,705,553 & 2,684,513 & 3,224,511 & 3,812,175 \\
 Full-Stack Deployment Gas & 2,705,544 & 2,880,731 & 3,979,427 & 4,698,928 \\
 Participant Onboarding Gas & 0 & 26,663 & 467,360 & 26,665 \\
+\bottomrule
+\multicolumn{5}{l}{\scriptsize Footprint rows are bytes. Cost rows are gas.}\\
+\multicolumn{5}{l}{\scriptsize *Columns represent simplified style backends.}
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\caption{Isolated operation gas (ERC-3643 and ERC-7518 columns represent simplified style backends)}
+\label{tab:ops}
+\centering
+\fontsize{7}{8}\selectfont
+\setlength{\tabcolsep}{1pt}
+\begin{tabular}{lrrrr}
+\toprule
+Lifecycle Operation & ERC-1155 & ERC-1400 & ERC-3643* & ERC-7518* \\
 \midrule
 \texttt{mintLot} (Shape 1: 1,000 kg, cold) & 187,677 & 325,692 & 291,286 & 196,059 \\
 \texttt{mintLot} (Shape 1: warm repeat) & 146,971 & 250,786 & 173,988 & 155,353 \\
@@ -173,6 +186,7 @@ Participant Onboarding Gas & 0 & 26,663 & 467,360 & 26,665 \\
 \texttt{transferLot} (warm repeat) & 48,697 & 54,930 & 85,720 & 70,866 \\
 \texttt{acceptSignedClaim} (EIP-712 cold) & 107,423 & 107,504 & 107,412 & 107,539 \\
 \bottomrule
+\multicolumn{5}{l}{\scriptsize All values are gas measured in isolated transactions.}\\
 \multicolumn{5}{l}{\scriptsize *Columns represent simplified style backends.}
 \end{tabular}
 \end{table}
