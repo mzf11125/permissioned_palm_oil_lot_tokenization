@@ -1,0 +1,101 @@
+{
+  "scale": 1000000,
+  "plots": [
+    {
+      "plot_id": "compliant-000",
+      "category": "compliant",
+      "vertices": 4,
+      "scaled_coordinates": [
+        101985252,
+        528227,
+        101986749,
+        528227,
+        101986749,
+        529724,
+        101985252,
+        529724
+      ],
+      "plot_commitment": "0xb7832b358af64c7a44e29a789581e8fa7fcab0705727058ebe83386070fec7d2"
+    },
+    {
+      "plot_id": "non_compliant-012",
+      "category": "non_compliant",
+      "vertices": 4,
+      "scaled_coordinates": [
+        101451353,
+        -1026120,
+        101452696,
+        -1026120,
+        101452696,
+        -1024777,
+        101451353,
+        -1024777
+      ],
+      "plot_commitment": "0x3dd2e567c21082852ec7eecc34af27d62c5db62cf9f121cd38086798fc9ffaf1"
+    },
+    {
+      "plot_id": "boundary_overlap-024",
+      "category": "boundary_overlap",
+      "vertices": 4,
+      "scaled_coordinates": [
+        101076544,
+        206401,
+        101078456,
+        206401,
+        101078456,
+        208313,
+        101076544,
+        208313
+      ],
+      "plot_commitment": "0xfeb032ec3cad4b34ebc9bec51708354ddbe942879c56893c9e986cf0f6c8a934"
+    },
+    {
+      "plot_id": "adjacent_to_loss-040",
+      "category": "adjacent_to_loss",
+      "vertices": 4,
+      "scaled_coordinates": [
+        103612327,
+        1455008,
+        103613561,
+        1455008,
+        103613561,
+        1456242,
+        103612327,
+        1456242
+      ],
+      "plot_commitment": "0x747add9765927f75773636ced471256e0ef59aca7d202f092e82f86be2de0279"
+    },
+    {
+      "plot_id": "invalid_geometry-052",
+      "category": "invalid_geometry",
+      "vertices": 4,
+      "scaled_coordinates": [
+        101985252,
+        528227,
+        101986749,
+        529724,
+        101986749,
+        528227,
+        101985252,
+        529724
+      ],
+      "plot_commitment": "0x6ccbb20a8a9defae3504c7c1d630913bfd2fe95b4a08b44c450c532dca03a5d0"
+    },
+    {
+      "plot_id": "protected_or_baseline-061",
+      "category": "protected_or_baseline",
+      "vertices": 4,
+      "scaled_coordinates": [
+        103466399,
+        1731316,
+        103467452,
+        1731316,
+        103467452,
+        1732369,
+        103466399,
+        1732369
+      ],
+      "plot_commitment": "0x5c260dcac81ea6eb3f70677476eec199bd2c7aa282a99b3b81679e8eb26a8eb9"
+    }
+  ]
+}

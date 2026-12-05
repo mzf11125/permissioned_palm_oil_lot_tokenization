@@ -99,6 +99,7 @@ contract ERC3643LotToken is LotTokenBase, IERC3643Lot, IERC20 {
     ) external override whenNotPaused returns (uint256[] memory newLotIds) {
         if (_frozenAddresses[msg.sender]) revert AddressIsFrozen(msg.sender);
         if (!identityRegistry.isVerified(msg.sender)) revert TransferNotAllowed(msg.sender, msg.sender, lotId);
+        _checkClaimGate(lotId);
 
         uint256 lotMass = _lots[lotId].mass;
         if (_lotBalances[lotId][msg.sender] < lotMass) {
@@ -122,6 +123,7 @@ contract ERC3643LotToken is LotTokenBase, IERC3643Lot, IERC20 {
         if (!identityRegistry.isVerified(msg.sender)) revert TransferNotAllowed(msg.sender, msg.sender, 0);
 
         if (lotIds.length < 2) revert InvalidMass();
+        for (uint256 i = 0; i < lotIds.length; i++) _checkClaimGate(lotIds[i]);
         for (uint256 i = 0; i < lotIds.length; i++) {
             uint256 id = lotIds[i];
             uint256 m = _lots[id].mass;
