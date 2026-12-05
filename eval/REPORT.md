@@ -109,7 +109,7 @@ This is test coverage, not an audit. Details per threat are in threat-model.md (
 | Eval suite (`FOUNDRY_CONFIG=eval/foundry.toml forge test`) | 40 | 96 |
 | Total | 143 | 199 |
 
-New eval test files: Edge (23 tests), Interfaces (5), Events (12), Dos (14), Differential (2), plus Halmos.t.sol with three symbolic `check_` properties that forge does not count.
+New eval test files: Edge (23 tests), Interfaces (5), Events (12), Dos (14), Differential (2), plus Halmos.t.sol with symbolic `check_` properties that forge does not count.
 
 ### Fuzz strength
 - Eval fuzz tests at 10,000 runs (`--fuzz-runs 10000` on the command line): testFuzz_sequence, testFuzz_split3_exact and the new testFuzz_differential_sequence all pass.
@@ -121,7 +121,7 @@ New eval test files: Edge (23 tests), Interfaces (5), Events (12), Dos (14), Dif
 
 ### Static and symbolic tools
 - Slither rerun on the current sources: results/eval/slither-rerun-2026-12-04. No High findings. Four extra detector results compared with the first run, all triaged low in threat-model.md.
-- Halmos 0.3.3: mass conservation of split into two children and merge of two lots, ERC-1155 back end, masses below 2^64: three properties pass (results/eval/halmos.txt).
+- Halmos 0.3.3, bounded verification (not an audit): split mass, merge mass and "a frozen lot never moves" on all four back ends (ERC-1155, ERC-1400, ERC-3643, ERC-7518). Bounds: 2- and 3-way split, 2- and 3-way merge (`--loop 4`), masses below 2^64, one holder, single transaction. Frozen-lot paths are the back end's own entry points (ERC-3643 has only `transferLot`). All 20 checks pass; 13 deliberate source mutants each produce a counterexample, and a redundancy probe on ERC-7518 shows its freeze is enforced by multiple layers. Not covered: arrays of 4 or more, address-level freezes, pause, forceTransfer, vouchers, operator transfers, multi-step sequences (results/eval/halmos.txt).
   - Also checked: a frozen lot never moves on the holder's safeTransferFrom. Each property was shown non-vacuous by three deliberate breaks (split keeps parent mass, merge adds 1, isFrozen guard removed); each gave a counterexample and the breaks were reverted.
   - Not covered: splits and merges of 3 or more, safeBatchTransferFrom, operator transfers, unfreeze-then-move, multi-transaction sequences, reentrancy, ERC-1400/3643/7518 back ends. This is bounded verification, not an audit.
   - Re-run: forge build --ast with FOUNDRY_CONFIG=eval/foundry.toml, then halmos with --forge-build-out results/eval/out.

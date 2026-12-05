@@ -89,3 +89,136 @@ contract HalmosFrozenTest is EvalFixture {
         assertEq(toks[0].totalActiveMass(), activeBefore);
     }
 }
+
+/// Back-end generic checks. Subclasses fix the token index (0=1155 1=1400 2=3643 3=7518) and add the
+/// back end's own movement entry points via _extraMoves. Bounds: 2- and 3-way split, 2- and 3-way merge
+/// (loop bound 3), masses < 2^64, single holder (alice).
+abstract contract HalmosBackendBase is EvalFixture {
+    uint256 internal idx;
+    function setUp() public { _deploy(); }
+
+    function _extraMoves(uint256 id, uint256 amt) internal virtual {}
+
+    function check_split2_mass(uint64 total, uint64 a) public {
+        vm.assume(total >= 2 && a >= 1 && a < total);
+        uint256 id = _mint(idx, alice, total);
+        uint256[] memory m = new uint256[](2);
+        m[0] = a; m[1] = uint256(total) - a;
+        uint256 before_ = toks[idx].totalActiveMass();
+        vm.prank(alice);
+        uint256[] memory k = toks[idx].split(id, m);
+        assertEq(toks[idx].getLot(k[0]).mass + toks[idx].getLot(k[1]).mass, total);
+        assertEq(toks[idx].getLot(id).mass, 0);
+        assertEq(toks[idx].totalActiveMass(), before_);
+        assertEq(toks[idx].lotBalanceOf(alice, k[0]) + toks[idx].lotBalanceOf(alice, k[1]), total);
+        assertEq(toks[idx].lotBalanceOf(alice, id), 0);
+    }
+
+    function check_split3_mass(uint64 total, uint64 a, uint64 b) public {
+        vm.assume(a >= 1 && b >= 1 && uint256(a) + b < total);
+        uint256 id = _mint(idx, alice, total);
+        uint256[] memory m = new uint256[](3);
+        m[0] = a; m[1] = b; m[2] = uint256(total) - a - b;
+        uint256 before_ = toks[idx].totalActiveMass();
+        vm.prank(alice);
+        uint256[] memory k = toks[idx].split(id, m);
+        assertEq(toks[idx].getLot(k[0]).mass + toks[idx].getLot(k[1]).mass + toks[idx].getLot(k[2]).mass, total);
+        assertEq(toks[idx].getLot(id).mass, 0);
+        assertEq(toks[idx].totalActiveMass(), before_);
+        assertEq(toks[idx].lotBalanceOf(alice, k[0]) + toks[idx].lotBalanceOf(alice, k[1]) + toks[idx].lotBalanceOf(alice, k[2]), total);
+        assertEq(toks[idx].lotBalanceOf(alice, id), 0);
+    }
+
+    function check_merge2_mass(uint64 x, uint64 y) public {
+        vm.assume(x >= 1 && y >= 1);
+        uint256 a = _mint(idx, alice, x);
+        uint256 b = _mint(idx, alice, y);
+        uint256 before_ = toks[idx].totalActiveMass();
+        uint256[] memory ids = new uint256[](2);
+        ids[0] = a; ids[1] = b;
+        vm.prank(alice);
+        uint256 n = toks[idx].merge(ids);
+        assertEq(toks[idx].getLot(n).mass, uint256(x) + y);
+        assertEq(toks[idx].getLot(a).mass + toks[idx].getLot(b).mass, 0);
+        assertEq(toks[idx].totalActiveMass(), before_);
+        assertEq(toks[idx].lotBalanceOf(alice, n), uint256(x) + y);
+        assertEq(toks[idx].lotBalanceOf(alice, a) + toks[idx].lotBalanceOf(alice, b), 0);
+    }
+
+    function check_merge3_mass(uint64 x, uint64 y, uint64 z) public {
+        vm.assume(x >= 1 && y >= 1 && z >= 1);
+        uint256 a = _mint(idx, alice, x);
+        uint256 b = _mint(idx, alice, y);
+        uint256 c = _mint(idx, alice, z);
+        uint256 before_ = toks[idx].totalActiveMass();
+        uint256[] memory ids = new uint256[](3);
+        ids[0] = a; ids[1] = b; ids[2] = c;
+        vm.prank(alice);
+        uint256 n = toks[idx].merge(ids);
+        assertEq(toks[idx].getLot(n).mass, uint256(x) + y + z);
+        assertEq(toks[idx].getLot(a).mass + toks[idx].getLot(b).mass + toks[idx].getLot(c).mass, 0);
+        assertEq(toks[idx].totalActiveMass(), before_);
+        assertEq(toks[idx].lotBalanceOf(alice, n), uint256(x) + y + z);
+        assertEq(toks[idx].lotBalanceOf(alice, a) + toks[idx].lotBalanceOf(alice, b) + toks[idx].lotBalanceOf(alice, c), 0);
+    }
+
+    function check_frozenLotNeverMoves(uint64 total, uint64 amt, uint64 other) public {
+        vm.assume(total >= 3 && amt >= 1 && other >= 1);
+        uint256 id = _mint(idx, alice, total);
+        uint256 id2 = _mint(idx, alice, other);
+        vm.prank(admin);
+        toks[idx].freeze(id);
+        require(toks[idx].isLotFrozen(id));
+        uint256 before_ = toks[idx].totalActiveMass();
+        vm.startPrank(alice);
+        try toks[idx].transferLot(bob, id, amt) { assert(false); } catch {}
+        _extraMoves(id, amt);
+        uint256[] memory m = new uint256[](3);
+        m[0] = 1; m[1] = 1; m[2] = uint256(total) - 2;
+        try toks[idx].split(id, m) { assert(false); } catch {}
+        uint256[] memory ids = new uint256[](2);
+        ids[0] = id; ids[1] = id2;
+        try toks[idx].merge(ids) { assert(false); } catch {}
+        uint256[] memory ids3 = new uint256[](3);
+        ids3[0] = id2; ids3[1] = id; ids3[2] = id2;
+        try toks[idx].merge(ids3) { assert(false); } catch {}
+        try toks[idx].retire(id, amt) { assert(false); } catch {}
+        vm.stopPrank();
+        assertEq(toks[idx].getLot(id).mass, total);
+        assertEq(toks[idx].lotBalanceOf(alice, id), total);
+        assertEq(toks[idx].lotBalanceOf(bob, id), 0);
+        assertEq(toks[idx].totalActiveMass(), before_);
+    }
+}
+
+contract Halmos1155Wide is HalmosBackendBase {
+    constructor() { idx = 0; }
+    function _extraMoves(uint256 id, uint256 amt) internal override {
+        try ERC1155LotToken(address(toks[0])).safeTransferFrom(alice, bob, id, amt, "") { assert(false); } catch {}
+        uint256[] memory ids = new uint256[](1); ids[0] = id;
+        uint256[] memory vs = new uint256[](1); vs[0] = amt;
+        try ERC1155LotToken(address(toks[0])).safeBatchTransferFrom(alice, bob, ids, vs, "") { assert(false); } catch {}
+    }
+}
+
+contract Halmos1400 is HalmosBackendBase {
+    constructor() { idx = 1; }
+    function _extraMoves(uint256 id, uint256 amt) internal override {
+        try ERC1400LotToken(address(toks[1])).transferByPartition(bytes32(id), bob, amt, "") { assert(false); } catch {}
+    }
+}
+
+// ERC-3643 exposes only transferLot as a movement path (fungible transfer/transferFrom are pure reverts).
+contract Halmos3643 is HalmosBackendBase {
+    constructor() { idx = 2; }
+}
+
+contract Halmos7518 is HalmosBackendBase {
+    constructor() { idx = 3; }
+    function _extraMoves(uint256 id, uint256 amt) internal override {
+        try ERC7518LotToken(address(toks[3])).safeTransferFrom(alice, bob, id, amt, "") { assert(false); } catch {}
+        uint256[] memory ids = new uint256[](1); ids[0] = id;
+        uint256[] memory vs = new uint256[](1); vs[0] = amt;
+        try ERC7518LotToken(address(toks[3])).safeBatchTransferFrom(alice, bob, ids, vs, "") { assert(false); } catch {}
+    }
+}

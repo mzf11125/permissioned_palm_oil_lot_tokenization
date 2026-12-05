@@ -31,3 +31,69 @@ Symbolic test result: 0 passed; 1 failed; time: 0.47s
 - Only the ERC-1155 back end is instantiated; one holder, fixed actors, no reentrancy, no multi-transaction sequences.
 - Solver timeout disabled; all paths completed, none timed out. Mutants are hand-picked, not a mutation-testing campaign.
 - This is bounded verification of three properties, not an audit.
+
+=====================================================================
+## Extension to ERC-1400, ERC-3643, ERC-7518 (branch halmos-backends)
+=====================================================================
+Bounded verification (Halmos 0.3.3), NOT an audit. Contracts: Halmos1155Wide, Halmos1400, Halmos3643,
+Halmos7518 in eval/test/Halmos.t.sol (shared abstract HalmosBackendBase, one concrete token each).
+Run: FOUNDRY_CONFIG=eval/foundry.toml forge build --ast
+     FOUNDRY_CONFIG=eval/foundry.toml halmos --root . --forge-build-out results/eval/out \
+        --contract <C> --loop 4 --solver-timeout-assertion 0
+(--loop 4 is required for 3-element arrays; with Halmos' default bound 2 the 3-way checks end in ERROR.)
+
+Properties per back end (5 checks each):
+  split2 / split3 mass : children masses sum to parent, parent mass 0, totalActiveMass unchanged,
+                         AND holder lotBalanceOf (token-level accounting) matches (children sum = parent, parent = 0)
+  merge2 / merge3 mass : merged mass = sum of inputs, inputs 0, totalActiveMass unchanged, holder balances match
+  frozenLotNeverMoves  : one frozen lot (symbolic mass/amount); every movement entry point reverts and
+                         lot mass, holder/recipient balances, totalActiveMass are unchanged.
+Entry points tried on a frozen lot, by back end:
+  ERC-1155: transferLot, safeTransferFrom, safeBatchTransferFrom, split(3-way), merge(2- and 3-way), retire
+  ERC-1400: transferLot, transferByPartition, split(3), merge(2,3), retire
+  ERC-3643: transferLot, split(3), merge(2,3), retire.  (Fungible transfer/transferFrom are pure reverts and
+            there is no per-lot ERC-1155 path, so transferLot is the only movement entry point: the
+            "all paths" claim is limited to that interface.)
+  ERC-7518: transferLot, safeTransferFrom, safeBatchTransferFrom, split(3), merge(2,3), retire
+Not applicable: none of the three properties is inapplicable; ERC-3643 simply has fewer movement paths.
+
+### Unmutated source: all pass
+Halmos1155Wide: 5 passed; 0 failed
+Halmos1400    : 5 passed; 0 failed
+Halmos3643    : 5 passed; 0 failed
+Halmos7518    : 5 passed; 0 failed
+
+### Non-vacuity: each mutant applied, rebuilt, checked, reverted (git diff -- src empty afterwards)
+Shared LotTokenBase mutants, run against ALL four back ends (each: 3 passed; 2 failed = counterexample found):
+  B1 _baseSplit: parent mass not zeroed                      -> 1155, 1400, 3643, 7518 all FAIL (split2, split3)
+  B2 _baseMerge: merged lot mass = total+1                   -> all four FAIL (merge2, merge3)
+  B3 _baseSplit: last child mass +1                          -> all four FAIL (split2, split3)
+Back-end-specific mutants (counterexample found in every case):
+  1155 _update isFrozen guard removed                        -> 4 passed; 1 failed (frozen)
+  1400 split: child partitions not issued                    -> 3 passed; 2 failed (split2, split3)
+  1400 merge: merged partition issued total+1                -> 3 passed; 2 failed (merge2, merge3)
+  1400 _canTransferByPartition frozen check removed          -> 4 passed; 1 failed (frozen)
+  3643 split: child lot balance not credited                 -> 3 passed; 2 failed
+  3643 merge: merged balance total+1                         -> 3 passed; 2 failed
+  3643 transferLot isLotFrozen check removed                 -> 4 passed; 1 failed (frozen)
+  7518 split: children not minted                            -> 3 passed; 2 failed
+  7518 merge: merged lot minted total+1                      -> 3 passed; 2 failed
+  7518 frozen: _canTransfer AND _update guards removed       -> 4 passed; 1 failed (frozen)
+Redundancy probe (informational): 7518 with ONLY the _update guard removed -> 5 passed; 0 failed. The frozen
+rule in ERC-7518 is enforced by several independent layers (safeTransferFrom/_canTransfer and _update), so a
+single-layer removal is not observable; this is defense in depth, not a vacuous check (removing two layers
+produces a counterexample).
+
+### Bounds and what is NOT proven
+- Loop bound: split into 2 and 3 children, merge of 2 and 3 lots (Halmos --loop 4). Arrays of length >= 4 not
+  covered. Wider bound not attempted.
+- Masses are uint64 (< 2^64); above that, overflow behaviour is not covered.
+- One holder (alice), one recipient (bob), fixed verified actors, owner/agent freezes the lot. Single
+  transaction sequences only: no multi-step histories, no reentrancy, no unfreeze-then-move, no address-level
+  freezes or partial token freezes (ERC-3643/7518), no pause, no forceTransfer (ERC-7518), no voucher paths
+  (transferLotWithVoucher), no operator/approved transfers, no claim-gate (_checkClaimGate) interactions.
+- ERC-1400 transferByPartition is checked only with partition = bytes32(lotId); issueByPartition/redeemByPartition
+  and other partitions are not covered. Validators/registries/compliance are the concrete fixture contracts.
+- Mutants are hand-picked (13 distinct), not a mutation-testing campaign; survival of other mutants is unknown.
+- Solver timeout disabled; no path timed out. Halmos 0.3.3 is bounded symbolic execution: results hold only
+  within the stated bounds.
