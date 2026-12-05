@@ -122,6 +122,9 @@ New eval test files: Edge (23 tests), Interfaces (5), Events (12), Dos (14), Dif
 ### Static and symbolic tools
 - Slither rerun on the current sources: results/eval/slither-rerun-2026-12-04. No High findings. Four extra detector results compared with the first run, all triaged low in threat-model.md.
 - Halmos 0.3.3: mass conservation of split into two children and merge of two lots, ERC-1155 back end, masses below 2^64: three properties pass (results/eval/halmos.txt).
+  - Also checked: a frozen lot never moves on the holder's safeTransferFrom. Each property was shown non-vacuous by three deliberate breaks (split keeps parent mass, merge adds 1, isFrozen guard removed); each gave a counterexample and the breaks were reverted.
+  - Not covered: splits and merges of 3 or more, safeBatchTransferFrom, operator transfers, unfreeze-then-move, multi-transaction sequences, reentrancy, ERC-1400/3643/7518 back ends. This is bounded verification, not an audit.
+  - Re-run: forge build --ast with FOUNDRY_CONFIG=eval/foundry.toml, then halmos with --forge-build-out results/eval/out.
 - Echidna, Medusa and Mythril were not installed and nothing was installed.
 
 ### Finding
