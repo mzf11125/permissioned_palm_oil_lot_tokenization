@@ -4,16 +4,16 @@
       <path d="M 0 1 L 10 5 L 0 9 z" fill="#000000"/>
     </marker>
     <marker id="arr-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#495057"/>
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4f4f4f"/>
     </marker>
   </defs>
 
   <rect width="252" height="225" fill="#ffffff"/>
 
   <!-- Physical Origin Header -->
-  <rect x="8" y="5" width="236" height="20" rx="2" fill="#e9ecef" stroke="#000000" stroke-width="1"/>
+  <rect x="8" y="5" width="236" height="20" rx="2" fill="#ebebeb" stroke="#000000" stroke-width="1"/>
   <text x="126" y="15" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="bold" text-anchor="middle" fill="#000000">Physical Origin: Plantation Harvest &amp; Mill Extraction</text>
-  <text x="126" y="22" font-family="Helvetica, Arial, sans-serif" font-size="6.5" font-style="italic" text-anchor="middle" fill="#495057">Fresh Fruit Bunches (FFB) to Crude Palm Oil (CPO)</text>
+  <text x="126" y="22" font-family="Helvetica, Arial, sans-serif" font-size="6.5" font-style="italic" text-anchor="middle" fill="#4f4f4f">Fresh Fruit Bunches (FFB) to Crude Palm Oil (CPO)</text>
 
   <!-- Arrow: Mint -->
   <line x1="126" y1="25" x2="126" y2="37" stroke="#000000" stroke-width="1" marker-end="url(#arr)"/>
@@ -21,58 +21,58 @@
 
   <!-- Central State: ACTIVE LOT -->
   <rect x="26" y="38" width="200" height="54" rx="3" fill="#fafafa" stroke="#000000" stroke-width="1.1"/>
-  <rect x="26" y="38" width="200" height="14" rx="3" fill="#dee2e6" stroke="#000000" stroke-width="1.1"/>
+  <rect x="26" y="38" width="200" height="14" rx="3" fill="#e1e1e1" stroke="#000000" stroke-width="1.1"/>
   <text x="126" y="48" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="bold" text-anchor="middle" fill="#000000">STATE: ACTIVE LOT</text>
-  <text x="32" y="61" font-family="Helvetica, Arial, sans-serif" font-size="6.5" fill="#212529">&#8226; <tspan font-family="Courier, monospace" font-weight="bold">lotId</tspan>: Unique lot / partition identifier</text>
-  <text x="32" y="70" font-family="Helvetica, Arial, sans-serif" font-size="6.5" fill="#212529">&#8226; <tspan font-family="Courier, monospace" font-weight="bold">quantity</tspan>: Divisible physical mass (kg / tonnes)</text>
-  <text x="32" y="79" font-family="Helvetica, Arial, sans-serif" font-size="6.5" fill="#212529">&#8226; <tspan font-family="Courier, monospace" font-weight="bold">custodian</tspan>: Current verified holder address</text>
-  <text x="32" y="88" font-family="Helvetica, Arial, sans-serif" font-size="6.5" fill="#212529">&#8226; <tspan font-family="Courier, monospace" font-weight="bold">metaHash</tspan>: Immutable parcel &amp; delivery ticket digest</text>
+  <text x="32" y="61" font-family="Helvetica, Arial, sans-serif" font-size="6.5" fill="#242424">&#8226; <tspan font-family="Courier, monospace" font-weight="bold">lotId</tspan>: Unique lot / partition identifier</text>
+  <text x="32" y="70" font-family="Helvetica, Arial, sans-serif" font-size="6.5" fill="#242424">&#8226; <tspan font-family="Courier, monospace" font-weight="bold">quantity</tspan>: Divisible physical mass (kg / tonnes)</text>
+  <text x="32" y="79" font-family="Helvetica, Arial, sans-serif" font-size="6.5" fill="#242424">&#8226; <tspan font-family="Courier, monospace" font-weight="bold">custodian</tspan>: Current verified holder address</text>
+  <text x="32" y="88" font-family="Helvetica, Arial, sans-serif" font-size="6.5" fill="#242424">&#8226; <tspan font-family="Courier, monospace" font-weight="bold">metaHash</tspan>: Immutable parcel &amp; delivery ticket digest</text>
 
   <!-- Split loop (Left) -->
   <path d="M 32 92 L 32 108 L 48 108 L 48 98" fill="none" stroke="#000000" stroke-width="0.8" marker-end="url(#arr)"/>
   <text x="12" y="115" font-family="Courier, monospace" font-size="6.5" font-weight="bold" fill="#000000">split()</text>
-  <text x="12" y="122" font-family="Helvetica, Arial, sans-serif" font-size="6.5" fill="#495057">1 to N lots</text>
+  <text x="12" y="122" font-family="Helvetica, Arial, sans-serif" font-size="6.5" fill="#4f4f4f">1 to N lots</text>
 
   <!-- Merge loop (Right) -->
   <path d="M 220 92 L 220 108 L 204 108 L 204 98" fill="none" stroke="#000000" stroke-width="0.8" marker-end="url(#arr)"/>
   <text x="240" y="115" font-family="Courier, monospace" font-size="6.5" font-weight="bold" text-anchor="end" fill="#000000">merge()</text>
-  <text x="240" y="122" font-family="Helvetica, Arial, sans-serif" font-size="6.5" text-anchor="end" fill="#495057">M to 1 blend</text>
+  <text x="240" y="122" font-family="Helvetica, Arial, sans-serif" font-size="6.5" text-anchor="end" fill="#4f4f4f">M to 1 blend</text>
 
   <!-- Transfer downward -->
   <line x1="126" y1="92" x2="126" y2="122" stroke="#000000" stroke-width="1" marker-end="url(#arr)"/>
   <text x="130" y="105" font-family="Courier, monospace" font-size="6.5" font-weight="bold" fill="#000000">transferLot()</text>
-  <text x="130" y="113" font-family="Helvetica, Arial, sans-serif" font-size="6.5" fill="#495057">claim gate if required</text>
+  <text x="130" y="113" font-family="Helvetica, Arial, sans-serif" font-size="6.5" fill="#4f4f4f">claim gate if required</text>
 
   <!-- Suspended Lot (Right) -->
-  <rect x="146" y="126" width="98" height="32" rx="2" fill="#f8f9fa" stroke="#495057" stroke-dasharray="3,2" stroke-width="0.8"/>
+  <rect x="146" y="126" width="98" height="32" rx="2" fill="#f9f9f9" stroke="#4f4f4f" stroke-dasharray="3,2" stroke-width="0.8"/>
   <text x="195" y="136" font-family="Helvetica, Arial, sans-serif" font-size="6.5" font-weight="bold" text-anchor="middle" fill="#000000">SUSPENDED LOT</text>
-  <text x="195" y="145" font-family="Helvetica, Arial, sans-serif" font-size="6.5" text-anchor="middle" fill="#495057">Administrative freeze</text>
-  <text x="195" y="153" font-family="Helvetica, Arial, sans-serif" font-size="6.5" text-anchor="middle" fill="#c92a2a">Transfers blocked</text>
+  <text x="195" y="145" font-family="Helvetica, Arial, sans-serif" font-size="6.5" text-anchor="middle" fill="#4f4f4f">Administrative freeze</text>
+  <text x="195" y="153" font-family="Helvetica, Arial, sans-serif" font-size="6.5" text-anchor="middle" fill="#000000">Transfers blocked</text>
 
   <!-- Freeze & Unfreeze lines -->
   <line x1="100" y1="135" x2="142" y2="135" stroke="#000000" stroke-width="0.8" marker-end="url(#arr)"/>
   <text x="121" y="132" font-family="Courier, monospace" font-size="6.5" text-anchor="middle" fill="#000000">freeze()</text>
-  <line x1="142" y1="147" x2="100" y2="147" stroke="#495057" stroke-dasharray="2,2" stroke-width="0.7" marker-end="url(#arr-gray)"/>
-  <text x="121" y="154" font-family="Courier, monospace" font-size="6.5" text-anchor="middle" fill="#495057">unfreeze()</text>
+  <line x1="142" y1="147" x2="100" y2="147" stroke="#4f4f4f" stroke-dasharray="2,2" stroke-width="0.7" marker-end="url(#arr-gray)"/>
+  <text x="121" y="154" font-family="Courier, monospace" font-size="6.5" text-anchor="middle" fill="#4f4f4f">unfreeze()</text>
 
   <!-- Retired Lot (Left) -->
-  <rect x="8" y="126" width="88" height="32" rx="2" fill="#e9ecef" stroke="#000000" stroke-width="0.9"/>
+  <rect x="8" y="126" width="88" height="32" rx="2" fill="#ebebeb" stroke="#000000" stroke-width="0.9"/>
   <text x="52" y="136" font-family="Helvetica, Arial, sans-serif" font-size="6.5" font-weight="bold" text-anchor="middle" fill="#000000">RETIRED LOT</text>
-  <text x="52" y="145" font-family="Helvetica, Arial, sans-serif" font-size="6.5" text-anchor="middle" fill="#495057">Terminal Burn</text>
-  <text x="52" y="153" font-family="Helvetica, Arial, sans-serif" font-size="6.5" text-anchor="middle" fill="#212529">Refined / Exported</text>
+  <text x="52" y="145" font-family="Helvetica, Arial, sans-serif" font-size="6.5" text-anchor="middle" fill="#4f4f4f">Terminal Burn</text>
+  <text x="52" y="153" font-family="Helvetica, Arial, sans-serif" font-size="6.5" text-anchor="middle" fill="#242424">Refined / Exported</text>
 
   <line x1="84" y1="92" x2="84" y2="122" stroke="#000000" stroke-width="0.9" marker-end="url(#arr)"/>
   <text x="80" y="106" font-family="Courier, monospace" font-size="6.5" text-anchor="end" fill="#000000">retire</text>
 
   <!-- Mass Balance Invariant Rule Box -->
   <rect x="8" y="164" width="236" height="32" rx="2" fill="#ffffff" stroke="#000000" stroke-width="1"/>
-  <rect x="8" y="164" width="236" height="11" rx="2" fill="#343a40" stroke="#000000" stroke-width="1"/>
+  <rect x="8" y="164" width="236" height="11" rx="2" fill="#393939" stroke="#000000" stroke-width="1"/>
   <text x="126" y="172" font-family="Helvetica, Arial, sans-serif" font-size="6.5" font-weight="bold" text-anchor="middle" fill="#ffffff">MASS BALANCE CONSERVATION INVARIANT</text>
   <text x="126" y="184" font-family="Helvetica, Arial, sans-serif" font-size="6.5" font-weight="bold" text-anchor="middle" fill="#000000">&#8721; Q_out &#8804; &#8721; Q_in &#215; (1 - &#955;)   |   Exact: &#8721; Q_out = &#8721; Q_in (&#955; = 0)</text>
-  <text x="126" y="192" font-family="Helvetica, Arial, sans-serif" font-size="6.5" text-anchor="middle" fill="#495057">Reverts on volume inflation (split, merge)</text>
+  <text x="126" y="192" font-family="Helvetica, Arial, sans-serif" font-size="6.5" text-anchor="middle" fill="#4f4f4f">Reverts on volume inflation (split, merge)</text>
 
   <!-- Compliance Attestation Box -->
-  <rect x="8" y="200" width="236" height="21" rx="2" fill="#f8f9fa" stroke="#6c757d" stroke-width="0.7"/>
+  <rect x="8" y="200" width="236" height="21" rx="2" fill="#f9f9f9" stroke="#737373" stroke-width="0.7"/>
   <text x="12" y="209" font-family="Helvetica, Arial, sans-serif" font-size="6.5" font-weight="bold" fill="#000000">Signed Claim (EIP-712): <tspan font-family="Courier, monospace" font-size="6.5">&lt;lotId, claimType, value,</tspan></text>
-  <text x="12" y="217" font-family="Helvetica, Arial, sans-serif" font-size="6.5" fill="#495057">validUntil, nonce&gt; + ECDSA signature. No GIS logic.</text>
+  <text x="12" y="217" font-family="Helvetica, Arial, sans-serif" font-size="6.5" fill="#4f4f4f">validUntil, nonce&gt; + ECDSA signature. No GIS logic.</text>
 </svg>
