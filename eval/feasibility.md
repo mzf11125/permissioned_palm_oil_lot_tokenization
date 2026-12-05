@@ -12,7 +12,7 @@ Rules: every measured number comes from a file named in the row. Web facts cite 
 | EIP-170 headroom of token (size.csv) | 13,318 B | 14,235 B | 9,654 B | 9,872 B |
 | Separate contracts needed | 1 | 2 | 3 plus one OnchainID per participant | 2 |
 | Full stack deployment gas, local (components.txt) | 2,382,745 | 2,394,108 | 3,896,195 | 3,530,794 |
-| Onboard one participant, gas (onboarding-gas.txt, isolated tx incl. 21,000 intrinsic) | 0 (no step) | 52,555 | 496,471 deploy OnchainID + 77,185 register = 573,656, plus 119,950 per claim | 52,553 |
+| Onboard one participant, gas (onboarding-gas.txt, isolated tx incl. 21,000 intrinsic) | 0 (no step) | 52,555 | 496,471 deploy OnchainID + 77,185 register = 573,656, plus 119,950 per claim | 52,554 |
 | Onboarding steps | none | 1 tx (validator.setVerification) | 3 or more: deploy OnchainID, register in registry, add each required claim, plus trusted issuer and claim topic setup that this harness omits | 1 tx |
 | Per lot cost shape | one id | one partition (bytes32) | ERC-3643 is one fungible token per contract. This harness fakes lots with an internal ledger. A conformant design would need one token contract per lot or a wrapper | one id |
 
