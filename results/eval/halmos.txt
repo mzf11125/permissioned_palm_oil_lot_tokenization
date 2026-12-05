@@ -1,5 +1,33 @@
-Running 3 tests for eval/test/Halmos.t.sol:HalmosMassTest
-[PASS] check_merge2_conservesMass(uint64,uint64) (paths: 6, time: 0.33s, bounds: [])
-[PASS] check_split2_conservesMass(uint64,uint64) (paths: 7, time: 0.39s, bounds: [])
-[PASS] check_split2_wrongSumAlwaysReverts(uint64,uint64,uint64) (paths: 6, time: 0.13s, bounds: [])
-Symbolic test result: 3 passed; 0 failed; time: 1.03s
+Bounded Halmos verification (halmos 0.3.3, ERC-1155 back end, shared LotTokenBase accounting)
+Run: FOUNDRY_CONFIG=eval/foundry.toml halmos --root . --forge-build-out results/eval/out --contract <C> --solver-timeout-assertion 0
+(requires: forge build --ast with the same config)
+
+## Unmutated source (all must pass)
+Symbolic test result: 3 passed; 0 failed; time: 0.92s
+Symbolic test result: 1 passed; 0 failed; time: 0.58s
+
+## Non-vacuity: deliberately broken source (reverted afterward; git diff -- src is empty)
+M1 split: removed '_lots[parentLotId].mass = 0' in _baseSplit
+[31mCounterexample: 
+    p_a_uint64_b95b0fe_00 = 0x4000000000000000
+    p_total_uint64_961f7b9_00 = 0x8000000000000000[0m
+Symbolic test result: 2 passed; 1 failed; time: 0.93s
+M2 merge: merged lot mass set to totalMass+1 in _baseMerge
+[31mCounterexample: 
+    p_x_uint64_1388b9e_00 = 0x8000000000000000
+    p_y_uint64_9113481_00 = 0x8000000000000000[0m
+Symbolic test result: 2 passed; 1 failed; time: 0.95s
+M3 frozen: removed isFrozen guard in ERC1155LotToken._update (safeTransferFrom path)
+[31mCounterexample: 
+    p_amt_uint64_72c60fb_00 = 0x8000000000000000
+    p_other_uint64_1fc21f8_00 = 0x8000000000000000
+    p_total_uint64_9c26815_00 = 0x8000000000000000[0m
+Symbolic test result: 0 passed; 1 failed; time: 0.47s
+
+## Bounds and what is NOT proven
+- Loop bound: split into exactly 2 children, merge of exactly 2 lots. Arrays of length >= 3 not covered (loops not unrolled beyond 2).
+- Masses are uint64 (< 2^64); no overflow behaviour above that is covered (the contracts use checked 0.8 arithmetic, but this was not verified symbolically).
+- Frozen rule: one frozen lot; paths checked = transferLot, safeTransferFrom, split, merge (as a participant), retire, by the holder only. Not checked: safeBatchTransferFrom, operator/approved transfers, unfreeze-then-move, ERC-1400/3643/7518 back ends (they share LotTokenBase but their transfer overrides are not verified).
+- Only the ERC-1155 back end is instantiated; one holder, fixed actors, no reentrancy, no multi-transaction sequences.
+- Solver timeout disabled; all paths completed, none timed out. Mutants are hand-picked, not a mutation-testing campaign.
+- This is bounded verification of three properties, not an audit.
