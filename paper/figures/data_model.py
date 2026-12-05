@@ -5,7 +5,7 @@ The diagram is generated directly as SVG. There is no graph layout dependency an
 no tool footer. Lot is the on chain record in the middle. ComplianceClaim and
 GeospatialClaim are signed off chain and feed the lot gate. PlotCommitment is
 nested inside GeospatialClaim. The former ClaimGate and TokenBalance boxes are
-folded into field labels on Lot. Only on chain field rows are light gray.
+folded into field labels on Lot. The Lot compartment is light gray to mark it as on chain.
 
 Run:
   /usr/bin/python3 paper/figures/data_model.py
@@ -24,13 +24,13 @@ SVG = HERE / "fig-data-model.svg"
 PDF = HERE / "fig-data-model.pdf"
 
 # Canvas sized to the compact diagram so LaTeX does not leave tall white space.
-W, H = 276.0, 190.0
+W, H = 276.0, 210.0
 
 BLACK = "black"
 WHITE = "white"
-ON_CHAIN = "white"
-ROW_H = 10.0
-TITLE_H = 14.0
+ON_CHAIN = "#e6e6e6"
+ROW_H = 11.0
+TITLE_H = 15.0
 
 
 def esc(value: str) -> str:
@@ -51,7 +51,7 @@ def field(x: float, y: float, w: float, name: str, on_chain: bool = False) -> st
     return (
         f'<rect x="{x}" y="{y}" width="{w}" height="{ROW_H}" fill="{fill}" '
         f'stroke="{BLACK}" stroke-width="0.5"/>'
-        + label(x + 4, y + 7.2, name)
+        + label(x + 4, y + 8.0, name)
     )
 
 
@@ -75,10 +75,11 @@ def class_box(x: float, y: float, w: float, title: str, fields: list[str],
     h = TITLE_H + ROW_H * len(fields)
     if nested is not None:
         h = nested_top + TITLE_H + ROW_H * n_nested + 6
+    box_fill = ON_CHAIN if on_chain else WHITE
     parts = [
-        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{WHITE}" '
+        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{box_fill}" '
         f'stroke="{BLACK}" stroke-width="0.8"/>',
-        label(x + w / 2, y + 10, title, bold=True, anchor="middle"),
+        label(x + w / 2, y + 11, title, bold=True, anchor="middle"),
     ]
     for i, name in enumerate(fields):
         parts.append(field(x + 1, y + TITLE_H + i * ROW_H, w - 2, name, on_chain))
@@ -90,7 +91,7 @@ def class_box(x: float, y: float, w: float, title: str, fields: list[str],
             f'<rect x="{x + 4}" y="{inner_y}" width="{w - 8}" height="{inner_h}" '
             f'fill="{WHITE}" stroke="{BLACK}" stroke-width="0.8"/>'
         )
-        parts.append(label(x + w / 2, inner_y + 10, "PlotCommitment",
+        parts.append(label(x + w / 2, inner_y + 11, "PlotCommitment",
                            bold=True, anchor="middle"))
         for i, name in enumerate(inner_fields):
             parts.append(field(x + 5, inner_y + TITLE_H + i * ROW_H, w - 10, name))
@@ -102,13 +103,13 @@ def main() -> None:
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}pt" height="{H}pt" '
         f'viewBox="0 0 {W} {H}">',
         '<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" '
-        'markerWidth="5" markerHeight="5" orient="auto">'
+        'markerWidth="4" markerHeight="4" orient="auto">'
         f'<path d="M 0 0 L 10 5 L 0 10 z" fill="{BLACK}"/></marker></defs>',
         label(W / 2, 20, "Solidity lot and claim structures", bold=True, anchor="middle", size=9),
     ]
 
-    left_x, center_x, right_x = 4.0, 88.0, 188.0
-    left_w, center_w, right_w = 72.0, 88.0, 84.0
+    left_x, center_x, right_x = 2.0, 81.0, 186.0
+    left_w, center_w, right_w = 73.0, 99.0, 88.0
     top = 40.0
 
     left_svg, left_h = class_box(
@@ -127,22 +128,22 @@ def main() -> None:
     right_svg, _ = class_box(
         right_x, top, right_w, "GeospatialClaim",
         ["lotId", "verdict", "rulesetEpoch", "validUntil", "nonce"],
-        nested=(66.0, ["plotId", "category", "scaledCoordinates", "commitment"]),
+        nested=(72.0, ["plotId", "category", "scaledCoordinates", "commitment"]),
     )
     s.extend([left_svg, center_svg, right_svg])
 
-    # Both signed claims feed the on chain lot record.
-    s.append(association([(left_x + left_w, top + 18),
-                          (left_x + left_w + 6, top + 18),
-                          (left_x + left_w + 6, top + 54),
-                          (center_x, top + 54)]))
-    s.append(association([(right_x, top + 86),
-                          (right_x - 6, top + 86),
-                          (right_x - 6, top + 52),
-                          (center_x + center_w, top + 52)]))
+    # Both signed claims feed the on chain lot record through the clear gaps.
+    s.append(association([(left_x + left_w, top + 20),
+                          (left_x + left_w + 3, top + 20),
+                          (left_x + left_w + 3, top + 66),
+                          (center_x, top + 66)]))
+    s.append(association([(right_x, top + 99),
+                          (right_x - 3, top + 99),
+                          (right_x - 3, top + 60),
+                          (center_x + center_w, top + 60)]))
 
-    s.append(label(W / 2, H - 16,
-                   "Lot fields are on chain; claim fields are signed off chain",
+    s.append(label(W / 2, H - 14,
+                   "Lot is on chain, claim fields are signed off chain",
                    anchor="middle"))
     s.append("</svg>")
 
