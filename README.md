@@ -1,5 +1,7 @@
 # Palm Oil Lot Lifecycle Benchmark (ERC-1155, ERC-1400, ERC-3643, ERC-7518)
 
+This is the research repository for the paper Permissioned Tokenization of Palm Oil Supply Chain Assets Using ERC 3643 with Geospatial Traceability for EUDR Compliance. It holds the token layer benchmark, the geospatial claim binding module, the evaluation harness, the verification reports, and the paper source. The geospatial verification layer itself belongs to the separate thesis repository and is cited here as prior work.
+
 This repository provides an empirical benchmark evaluating Ethereum token standards for palm oil commodity lot lifecycle management. The benchmark implements a single unified interface across four smart contract back ends.
 
 ## Back Ends Evaluated
@@ -30,6 +32,46 @@ To ensure honest evaluation, the following details should be noted:
 2. ERC-7518 simplified model: Implements local Review draft specification with EIP-712 structured `TransferVoucher` verification, token binding, and single-use voucher consumption. Cross-chain messaging hooks are omitted.
 3. Claims gating: Compliance claims store expiration timestamps. When claim requirement is enabled for a lot, transfers strictly require a valid unexpired claim.
 4. Isolated transaction measurement: All operation gas benchmarks are measured in isolated transactions (`forge test --isolate`) to capture realistic cold storage access and state transition overhead.
+
+## Plain Language Guide to the Mathematics
+
+The paper has one main equation, a set of bounded checks, and several gas measurements. This section explains each one without formulas.
+
+1. Mass balance. The output mass from a split or merge must equal the input mass. The formal rule allows a processing loss written as lambda. The benchmark sets lambda to zero, so nothing may be lost or created. A 1,000 kg lot split into 300 kg and 700 kg is valid. A split into 300 kg and 800 kg is rejected. Retirement is separate because it deliberately removes mass from active circulation.
+
+2. Signed claims. A claim is a signed digital permit. It carries the lot id, the claim type, a value blob, an expiry time, and a per lot counter called a nonce. An issuer signs it. The contract checks the signature, the lot id, the expiry, and the nonce. It stores only a fingerprint of the permit. It does not interpret the value blob.
+
+3. Plot commitment. The plot coordinates are turned into a fingerprint with keccak256 before they leave the verification layer. The token contract sees the fingerprint, not the coordinates. The nonce stops replay. Once a permit with nonce five is used, the same permit cannot be used again.
+
+4. Gas. Gas measures how much work a transaction does on Ethereum. Cold means the first time a storage slot is touched. Warm means a later use of the same slot. Claim registration costs 90,973 gas cold and 9,373 gas warm. The first use writes new storage. The repeat reuses it. The transfer gate costs 13,605 gas enabled and 13,620 gas disabled. The difference is within noise, so the gate adds essentially nothing.
+
+5. Contract size. Ethereum limits contract code to 24,576 bytes under EIP 170. The geospatial module adds 1,516 bytes and brings the contract to 16,585 bytes. That leaves 7,991 bytes of room.
+
+6. Fuzzing. Fuzzing tries many random action sequences. The harness runs 10,000 attempts. Each attempt can make up to 32 calls. That gives 320,000 calls per function. It checks mass conservation, holder balances, freeze immutability, not verified holder exclusion, and retired volume accounting.
+
+7. Bounded verification. Halmos reasons about many inputs at once within stated limits. The limits are splits and merges with two, three, and four lots, masses below 2 to the power 128, one holder with fixed actors, and histories of at most four state changing steps. Within those limits 47 checks passed. Nine deliberate bugs each produced a counterexample and were then reverted. This is strong evidence inside the stated bounds. It is not a full proof and not an audit.
+
+## Possible Further Uses
+
+The token layer is a research prototype. The following uses are possible extensions, not features that are finished or deployed.
+
+1. Proof of palm oil transaction. A transfer of lot mass can be recorded as a signed token event. A buyer or regulator can later check that the lot existed, that its mass changed only by allowed splits and merges, and that the holder was verified at the time.
+
+2. Chain of custody. Each split and merge links child lots to parent lots. This creates an auditable trail from mill extraction to export. It can help answer which mill and which estate a blended lot came from, within the limits of the recorded data.
+
+3. EUDR evidence handling. The geospatial layer produces a signed verdict. The token gate enforces that verdict at transfer. A compliance team can show that a lot moved only while a valid verdict existed. The chain stores a fingerprint of the verdict, not the plot coordinates.
+
+4. Mass balance audit. Regulators can check that output mass never exceeded input mass. This supports mass balance claims used in certified supply chains. The harness proves this only within the stated bounds.
+
+5. Inventory and financing. Lenders can use lot state and transfer history as evidence of inventory that exists and is under a verified custodian. Frozen lots are visible on chain, which can support collateral controls. This needs legal work before use.
+
+6. Dispute resolution and insurance. A signed history of custody and mass changes can help resolve disputes about quantity or responsibility. Insurers can use the same history to assess where loss occurred. The record does not prove physical quality on its own.
+
+7. Certification workflows. A certifier can issue signed claims for a lot. The token contract can require a fresh claim before each sensitive transfer. This reduces the chance that expired or revoked evidence is used.
+
+8. Integration with the thesis layer. The thesis work proves geospatial facts without revealing coordinates. The token layer consumes those facts as signed claims. Together they form a design for privacy preserving compliance evidence at transfer time.
+
+These uses are research directions. They are not audit results, not legal advice, and not a claim that the system is production ready.
 
 ## Repository Structure
 
