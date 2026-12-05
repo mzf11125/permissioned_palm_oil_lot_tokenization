@@ -1,140 +1,157 @@
 #!/usr/bin/env python3
-"""Render an entity relationship diagram for the Solidity lot and claim data model.
+"""Render the Solidity lot and claim structures as a compact class style diagram.
 
-Dataclass fields mirror LotMetadata and ComplianceClaim in src/common/LotTokenBase.sol,
-GeospatialClaim and lotPlotCommitment in src/standards/erc3643/GeospatialClaimToken.sol,
-and the per lot ledger in ERC3643LotToken. Bytes32 values are represented as hex strings.
-Typed references exist only to show relationships in the diagram. Solidity stores ids or
-commitments, not Python object references.
+The diagram is generated directly as SVG. There is no graph layout dependency and
+no tool footer. Lot is the on chain record in the middle. ComplianceClaim and
+GeospatialClaim are signed off chain and feed the lot gate. PlotCommitment is
+nested inside GeospatialClaim. The former ClaimGate and TokenBalance boxes are
+folded into field labels on Lot. Only on chain field rows are light gray.
 
-Run with the diagram venv:
-  PATH=/home/linuxbrew/.linuxbrew/bin:$PATH /tmp/opencode/diagram-venv/bin/python \
-    paper/figures/data_model.py
-Cairosvg is provided by /usr/bin/python3 and is called as a subprocess.
+Run:
+  /usr/bin/python3 paper/figures/data_model.py
+
+CairoSVG from /usr/bin/python3 converts the SVG to PDF. No packages are installed.
 """
 
 from __future__ import annotations
 
-import os
+import html
 import subprocess
-import sys
-from dataclasses import dataclass
 from pathlib import Path
-
-os.environ["PATH"] = "/home/linuxbrew/.linuxbrew/bin:" + os.environ.get("PATH", "")
-
-import erdantic as er  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 SVG = HERE / "fig-data-model.svg"
 PDF = HERE / "fig-data-model.pdf"
 
+# Canvas sized to the compact diagram so LaTeX does not leave tall white space.
+W, H = 276.0, 190.0
 
-@dataclass
-class PlotCommitment:
-    """One real corpus plot and the commitment derived by script/geospatial_commit.py."""
-
-    plot_id: str
-    category: str
-    scaled_coordinates: tuple[int, ...]
-    commitment: str
-
-
-@dataclass
-class Lot:
-    """LotMetadata in LotTokenBase. mass is integer kilograms and createdAt is a timestamp."""
-
-    lot_id: int
-    mass: int
-    origin_hash: str
-    is_frozen: bool
-    created_at: int
-    compliance_claim_hash: str
-    claim_expiry: int
-    claim_required: bool
+BLACK = "black"
+WHITE = "white"
+ON_CHAIN = "#e6e6e6"
+ROW_H = 10.0
+TITLE_H = 14.0
 
 
-@dataclass
-class ComplianceClaim:
-    """EIP-712 ComplianceClaim. claimType and the digest are bytes32 in Solidity."""
-
-    lot: Lot
-    claim_type: str
-    value: int
-    valid_until: int
-    nonce: int
+def esc(value: str) -> str:
+    return html.escape(value, quote=False)
 
 
-@dataclass
-class GeospatialClaim:
-    """EIP-712 GeospatialClaim. The plot field represents the bytes32 plotCommitment."""
-
-    lot: Lot
-    plot_commitment: PlotCommitment
-    verdict: str
-    ruleset_epoch: str
-    valid_until: int
-    nonce: int
+def label(x: float, y: float, value: str, bold: bool = False,
+          anchor: str = "start", size: float = 8) -> str:
+    weight = ' font-weight="bold"' if bold else ""
+    return (
+        f'<text x="{x}" y="{y}" text-anchor="{anchor}" font-family="Helvetica" '
+        f'font-size="{size}"{weight} fill="{BLACK}">{esc(value)}</text>'
+    )
 
 
-@dataclass
-class ClaimGate:
-    """Logical view of the inherited gate. It reads the claim fields on Lot and claimNonces."""
-
-    lot: Lot
-    claim_nonces: int
-
-
-@dataclass
-class TokenBalance:
-    """Per lot balance entry in the ERC-3643 style ledger. holder is an address."""
-
-    lot: Lot
-    holder: str
-    balance: int
+def field(x: float, y: float, w: float, name: str, on_chain: bool = False) -> str:
+    fill = ON_CHAIN if on_chain else WHITE
+    return (
+        f'<rect x="{x}" y="{y}" width="{w}" height="{ROW_H}" fill="{fill}" '
+        f'stroke="{BLACK}" stroke-width="0.5"/>'
+        + label(x + 4, y + 7.2, name)
+    )
 
 
-MODELS = [Lot, ComplianceClaim, GeospatialClaim, PlotCommitment, ClaimGate, TokenBalance]
+def association(points: list[tuple[float, float]]) -> str:
+    """Draw an elbowed association whose last segment carries the arrowhead."""
+    coords = " ".join(f"{x},{y}" for x, y in points)
+    return (
+        f'<polyline points="{coords}" fill="none" stroke="{BLACK}" '
+        f'stroke-width="0.8" marker-end="url(#head)"/>'
+    )
+
+
+def class_box(x: float, y: float, w: float, title: str, fields: list[str],
+              on_chain: bool = False, nested: tuple[float, list[str]] | None = None) -> tuple[str, float]:
+    """Draw one class style compartment and return its SVG and height."""
+    n_nested = 0
+    nested_top = 0.0
+    if nested is not None:
+        nested_top, nested_fields = nested
+        n_nested = len(nested_fields)
+    h = TITLE_H + ROW_H * len(fields)
+    if nested is not None:
+        h = nested_top + TITLE_H + ROW_H * n_nested + 6
+    parts = [
+        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{WHITE}" '
+        f'stroke="{BLACK}" stroke-width="0.8"/>',
+        label(x + w / 2, y + 10, title, bold=True, anchor="middle"),
+    ]
+    for i, name in enumerate(fields):
+        parts.append(field(x + 1, y + TITLE_H + i * ROW_H, w - 2, name, on_chain))
+    if nested is not None:
+        inner_y = y + nested_top
+        inner_fields = nested[1]
+        inner_h = TITLE_H + ROW_H * len(inner_fields)
+        parts.append(
+            f'<rect x="{x + 4}" y="{inner_y}" width="{w - 8}" height="{inner_h}" '
+            f'fill="{WHITE}" stroke="{BLACK}" stroke-width="0.8"/>'
+        )
+        parts.append(label(x + w / 2, inner_y + 10, "PlotCommitment",
+                           bold=True, anchor="middle"))
+        for i, name in enumerate(inner_fields):
+            parts.append(field(x + 5, inner_y + TITLE_H + i * ROW_H, w - 10, name))
+    return "".join(parts), h
 
 
 def main() -> None:
-    diagram = er.create(*MODELS)
-    if len(diagram.models) != len(MODELS):
-        raise RuntimeError("erdantic did not discover every data model")
+    s = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}pt" height="{H}pt" '
+        f'viewBox="0 0 {W} {H}">',
+        '<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" '
+        'markerWidth="5" markerHeight="5" orient="auto">'
+        f'<path d="M 0 0 L 10 5 L 0 10 z" fill="{BLACK}"/></marker></defs>',
+        label(W / 2, 20, "Solidity lot and claim structures", bold=True, anchor="middle", size=9),
+    ]
 
-    er.draw(
-        *MODELS,
-        out=str(SVG),
-        terminal_models=[PlotCommitment, ComplianceClaim, GeospatialClaim, ClaimGate, TokenBalance],
-        graph_attr={
-            "rankdir": "LR",
-            "nodesep": "0.02",
-            "ranksep": "0.05",
-            "margin": "0.01",
-        },
-        node_attr={
-            "fontname": "Helvetica",
-            "fontsize": "8",
-            "fontcolor": "black",
-            "color": "black",
-            "fillcolor": "white",
-        },
-        edge_attr={
-            "fontname": "Helvetica",
-            "fontsize": "8",
-            "fontcolor": "gray25",
-            "color": "gray25",
-        },
+    left_x, center_x, right_x = 4.0, 88.0, 188.0
+    left_w, center_w, right_w = 72.0, 88.0, 84.0
+    top = 40.0
+
+    left_svg, left_h = class_box(
+        left_x, top, left_w, "ComplianceClaim",
+        ["lotId", "claimType", "value", "validUntil", "nonce"],
     )
+    center_svg, center_h = class_box(
+        center_x, top, center_w, "Lot",
+        [
+            "lotId", "mass", "originHash", "isFrozen", "createdAt",
+            "complianceClaimHash", "claimExpiry", "claimRequired",
+            "gate: claimNonces", "ledger: holder, balance",
+        ],
+        on_chain=True,
+    )
+    right_svg, _ = class_box(
+        right_x, top, right_w, "GeospatialClaim",
+        ["lotId", "verdict", "rulesetEpoch", "validUntil", "nonce"],
+        nested=(66.0, ["plotId", "category", "scaledCoordinates", "commitment"]),
+    )
+    s.extend([left_svg, center_svg, right_svg])
 
+    # Both signed claims feed the on chain lot record.
+    s.append(association([(left_x + left_w, top + 18),
+                          (left_x + left_w + 6, top + 18),
+                          (left_x + left_w + 6, top + 54),
+                          (center_x, top + 54)]))
+    s.append(association([(right_x, top + 86),
+                          (right_x - 6, top + 86),
+                          (right_x - 6, top + 52),
+                          (center_x + center_w, top + 52)]))
+
+    s.append(label(W / 2, H - 16,
+                   "Gray fields are on chain; claim fields are signed off chain",
+                   anchor="middle"))
+    s.append("</svg>")
+
+    SVG.write_text("\n".join(s) + "\n", encoding="utf-8")
     converter = (
         "import cairosvg,sys;"
         "cairosvg.svg2pdf(url=sys.argv[1],write_to=sys.argv[2])"
     )
-    subprocess.run(
-        ["/usr/bin/python3", "-c", converter, str(SVG), str(PDF)],
-        check=True,
-    )
+    subprocess.run(["/usr/bin/python3", "-c", converter, str(SVG), str(PDF)], check=True)
     print("wrote", SVG)
     print("wrote", PDF)
 
