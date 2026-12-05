@@ -1,0 +1,61 @@
+Bounded token layer measurements for signed geospatial verdict binding (5 Dec 2026)
+This is not an audit. The geospatial verification layer, its zero knowledge proof, spatial verdict
+engine and JRC, Hansen and Descals evaluation are prior work. This file measures only the token
+layer and the binding of external signed verdicts to ERC-3643 lot identifiers.
+
+Commands (from repo root):
+  python3 script/geospatial_commit.py
+  FOUNDRY_CONFIG=eval/foundry.toml forge build
+  FOUNDRY_CONFIG=eval/foundry.toml forge test --match-contract GeospatialClaimTest -vv
+  FOUNDRY_CONFIG=eval/foundry.toml forge test
+  forge test
+
+Plot commitments
+Input: thesis-paper/prototype/data/corpus/corpus.geojson, read only, six real plots.
+Canonicalization: drop repeated closing vertex, scale longitude and latitude by 1e6 with half up
+rounding, pack each scaled value as a signed 32 byte big endian word, keccak256 of the concatenation.
+The on chain helper GeospatialClaimToken.computePlotCommitment matches the script output. The full
+coordinates and commitments are in results/eval/geospatial-plots.json.
+
+  plot_id                      category             plot_commitment
+  compliant-000                compliant            0xb7832b358af64c7a44e29a789581e8fa7fcab0705727058ebe83386070fec7d2
+  non_compliant-012            non_compliant        0x3dd2e567c21082852ec7eecc34af27d62c5db62cf9f121cd38086798fc9ffaf1
+  boundary_overlap-024         boundary_overlap     0xfeb032ec3cad4b34ebc9bec51708354ddbe942879c56893c9e986cf0f6c8a934
+  adjacent_to_loss-040         adjacent_to_loss     0x747add9765927f75773636ced471256e0ef59aca7d202f092e82f86be2de0279
+  invalid_geometry-052         invalid_geometry     0x6ccbb20a8a9defae3504c7c1d630913bfd2fe95b4a08b44c450c532dca03a5d0
+  protected_or_baseline-061    protected_or_baseline 0x5c260dcac81ea6eb3f70677476eec199bd2c7aa282a99b3b81679e8eb26a8eb9
+
+Verdict values used in the token tests are signer inputs, not new geospatial results. The corpus
+categories above identify the source polygons only.
+
+Gas (callee side frame gas from vm.lastCallGas, excludes 21,000 intrinsic and calldata cost)
+  metric                              gas
+  acceptGeospatialClaimCold           90973
+  acceptGeospatialClaimWarm            9373
+  transferLotGateDisabled             13620
+  transferLotGateEnabled              13605
+  splitWithClaimGate                 332221
+  mergeWithClaimGate                 177593
+The transfer gate comparison uses the same warmed lot with only claimRequired toggled, so the
+difference is the cost of reading the stored claim fields. Split and merge measurements use lots
+whose claimRequired is set and whose signed claim has been accepted.
+
+Bytecode (deployed, solc 0.8.24, eval profile, optimizer 200 runs)
+  GeospatialClaimToken  16585 bytes
+  ERC3643LotToken       15069 bytes
+  delta                  1516 bytes
+  EIP-170 limit         24576 bytes
+
+Tests
+  GeospatialClaimTest        9 passed, 0 failed
+    acceptance, transfer enforcement, split and merge enforcement, expiry, nonce replay,
+    invalid signature, wrong plot binding, wrong lot binding, verdict must pass, commitment match,
+    gas measurement
+  Eval suite                 105 passed, 0 failed (11 suites, was 96 before this module)
+  Shipped suite              103 passed, 0 failed (unchanged)
+
+Limits
+  No on chain geometry, zero knowledge proof, verdict engine or geospatial evaluation. No thesis
+  figures, tables or measured geospatial results are reproduced here. One holder and one recipient,
+  fixed issuer key, one epoch identifier, one signature scheme, no operator transfers, no batch
+  claims, no expiry refresh beyond a second signed claim, no reentrancy, no audit.
