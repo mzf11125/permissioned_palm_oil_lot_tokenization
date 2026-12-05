@@ -1,6 +1,8 @@
 # EVAL-A report: hostile review of the Paper A benchmark
 
 Reviewer: agent EVAL-A (did not build the harness). Target: erc-lot-benchmark at main e9b280d. Branch for this work: eval-a. Only eval/ and results/eval/ were written. src and test were not edited.
+> Update 4 Dec 2026. This report records the first review and its findings F1 to F18, all fixed since (FIXES.md). The sections at the end, "Security and edge case test suites", add the later test work. The counts in the Reproduction section below are the counts at the time of the first review.
+
 Companion files: fairness-audit.md, threat-model.md, feasibility.md. Raw data in results/eval.
 
 ## Bottom line
@@ -95,3 +97,38 @@ May not state:
 - Real world adoption and audit status are largely UNKNOWN by design. Only pages I opened are cited.
 - My fuzz suites use 256 runs, not 10,000. The reentrancy test covers 1155 style hooks only for modes listed.
 - The isolated gas run adds 21,000 intrinsic gas and cold access to every operation. Only differences across columns are meaningful.
+
+## Security and edge case test suites (added 4 Dec 2026)
+
+This is test coverage, not an audit. Details per threat are in threat-model.md (T26 to T41).
+
+### Counts
+| | Before | After |
+|---|---|---|
+| Shipped suite (`forge test`) | 103 | 103 |
+| Eval suite (`FOUNDRY_CONFIG=eval/foundry.toml forge test`) | 40 | 96 |
+| Total | 143 | 199 |
+
+New eval test files: Edge (23 tests), Interfaces (5), Events (12), Dos (14), Differential (2), plus Halmos.t.sol with symbolic `check_` properties that forge does not count.
+
+### Fuzz strength
+- Eval fuzz tests at 10,000 runs (`--fuzz-runs 10000` on the command line): testFuzz_sequence, testFuzz_split3_exact and the new testFuzz_differential_sequence all pass.
+- Shipped invariants rerun with a strict profile (`FOUNDRY_PROFILE=strict`, fail_on_revert = true, 10,000 runs, depth 32): 16 of 16 pass, 320,000 calls each, 0 reverts. The handler guards its inputs, so every handler call succeeds.
+
+### Measurements
+- Largest split and merge that fit a 30,000,000 gas call, and the gas table for 2 to 400 inputs: threat-model.md (T38) and results/eval/dos-gas.txt. Two runs gave identical gas numbers.
+- ERC-1400 partitionsOf view gas grows linearly with received lots (T39).
+
+### Static and symbolic tools
+- Slither rerun on the current sources: results/eval/slither-rerun-2026-12-04. No High findings. Four extra detector results compared with the first run, all triaged low in threat-model.md.
+- Halmos 0.3.3, bounded verification (not an audit), current scope as of 5 Dec 2026: 11 symbolic checks per back end plus 3 additional ERC-3643 controls checks (47 total) on ERC-1155, ERC-1400, ERC-3643 and ERC-7518. Properties: 2-, 3- and 4-way split/merge mass conservation, "a frozen lot never moves" through the back end's own entry points (ERC-3643 has only `transferLot`), 2-way split/merge with uint128 masses at or above 2^64, two fixed multi-step call chains (split-then-merge; freeze, blocked transfer, unfreeze, allowed transfer), and on ERC-3643 only: pause blocks transfer/split/merge/retire and sender address/partial freezes block `transferLot`. All 47 pass unmutated. Bounds: `--loop 4` (loop 3 errors on 4-element arrays), one holder, fixed actors, mass <= type(uint128).max with totalActiveMass capped there; sequence checks cover up to 4 state-changing calls after mint. 13 earlier mutants plus 9 extension mutants (S4, M4, LS, LM, SM, UF, PAUSE, ADDR, PARTIAL) each produced a counterexample and were reverted; `git diff -- src` is empty. A redundancy probe shows ERC-7518's freeze is enforced by multiple layers (results/eval/halmos.txt).
+  - Superseded earlier scope: the first 20 checks (5 per back end) covered 2- and 3-way split/merge, masses below 2^64 and single-step frozen-lot checks; the 3 earlier non-vacuity breaks there were parent mass not zeroed, merged mass +1 and a removed isFrozen guard. Those results remain in results/eval/halmos.txt but no longer describe the current bound.
+  - Not covered: arrays of 5 or more, 3-/4-way operations above 2^64, overflow behaviour above type(uint128).max, ERC-7518 address freezes, forceTransfer, vouchers, operator/approved transfers, claim gating, ERC-1400 partitions other than bytes32(lotId), reentrancy, partial-freeze amounts smaller than the whole balance, arbitrary interleavings or invariant-depth campaigns. Pause and address/partial freezes are covered on ERC-3643 only. This is bounded verification, not an audit.
+  - Re-run: `FOUNDRY_CONFIG=eval/foundry.toml forge build --ast`, then for each contract `FOUNDRY_CONFIG=eval/foundry.toml halmos --root . --forge-build-out results/eval/out --contract <C> --loop 4 --solver-timeout-assertion 0`.
+- Echidna, Medusa and Mythril were not installed and nothing was installed.
+
+### Finding
+- F-SEC-1 (low): in the ERC-3643 style Compliance contract the holder cap counts every account that ever held and never decreases (Compliance.sol lines 60 to 73). After maxHolders distinct holders no new verified holder can receive until the owner raises the cap. Test [test_dos_3643_holderSlotsAreNeverFreed] documents the behaviour and passes. src was not changed.
+
+### Limits that remain
+Simplified 3643 and 7518 back ends, no audit, no Sepolia run, bounded symbolic checks on all four back ends (scope above), interface ids for 7518, 1400 and 3643 not asserted because the spec files do not state them.

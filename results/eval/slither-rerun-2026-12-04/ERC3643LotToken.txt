@@ -1,0 +1,105 @@
+'forge clean' running (wd: /home/zidan/Documents/Github/erc-lot-benchmark-sec)
+'forge config --json' running
+'forge build --build-info src/standards/erc3643/ERC3643LotToken.sol' running (wd: /home/zidan/Documents/Github/erc-lot-benchmark-sec)
+INFO:Detectors:
+Detector: incorrect-equality
+LotTokenBase._baseMerge(uint256[]) (src/common/LotTokenBase.sol#187-235) uses a dangerous strict equality:
+	- _lots[id].createdAt == 0 (src/common/LotTokenBase.sol#199)
+LotTokenBase._baseMerge(uint256[]) (src/common/LotTokenBase.sol#187-235) uses a dangerous strict equality:
+	- _lots[id].mass == 0 (src/common/LotTokenBase.sol#201)
+LotTokenBase._baseMerge(uint256[]) (src/common/LotTokenBase.sol#187-235) uses a dangerous strict equality:
+	- _lots[id].complianceClaimHash == bytes32(0) || block.timestamp > _lots[id].claimExpiry (src/common/LotTokenBase.sol#205)
+LotTokenBase._baseRetire(uint256,uint256) (src/common/LotTokenBase.sol#237-249) uses a dangerous strict equality:
+	- _lots[lotId].createdAt == 0 (src/common/LotTokenBase.sol#238)
+LotTokenBase._baseSplit(uint256,uint256[]) (src/common/LotTokenBase.sol#144-185) uses a dangerous strict equality:
+	- _lots[parentLotId].createdAt == 0 (src/common/LotTokenBase.sol#148)
+LotTokenBase._checkClaimGate(uint256) (src/common/LotTokenBase.sol#110-119) uses a dangerous strict equality:
+	- _lots[lotId].complianceClaimHash == bytes32(0) (src/common/LotTokenBase.sol#112)
+LotTokenBase.acceptSignedClaim(uint256,ILotToken.ComplianceClaim,bytes) (src/common/LotTokenBase.sol#87-108) uses a dangerous strict equality:
+	- _lots[lotId].createdAt == 0 (src/common/LotTokenBase.sol#92)
+LotTokenBase.getLot(uint256) (src/common/LotTokenBase.sol#65-68) uses a dangerous strict equality:
+	- _lots[lotId].createdAt == 0 (src/common/LotTokenBase.sol#66)
+LotTokenBase.isLotFrozen(uint256) (src/common/LotTokenBase.sol#70-73) uses a dangerous strict equality:
+	- _lots[lotId].createdAt == 0 (src/common/LotTokenBase.sol#71)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#dangerous-strict-equalities
+INFO:Detectors:
+Detector: missing-zero-check
+LotTokenBase.setTrustedClaimIssuer(address)._issuer (src/common/LotTokenBase.sol#55) lacks a zero-check on :
+		- trustedClaimIssuer = _issuer (src/common/LotTokenBase.sol#56)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#missing-zero-address-validation
+INFO:Detectors:
+Detector: reentrancy-events
+Reentrancy in ERC3643LotToken.mintLot(address,uint256,bytes32) (src/standards/erc3643/ERC3643LotToken.sol#76-94):
+	External calls:
+	- compliance.created(to,mass) (src/standards/erc3643/ERC3643LotToken.sol#90)
+	Event emitted after the call(s):
+	- Transfer(address(0),to,mass) (src/standards/erc3643/ERC3643LotToken.sol#93)
+Reentrancy in ERC3643LotToken.retire(uint256,uint256) (src/standards/erc3643/ERC3643LotToken.sol#141-158):
+	External calls:
+	- compliance.destroyed(msg.sender,amount) (src/standards/erc3643/ERC3643LotToken.sol#154)
+	Event emitted after the call(s):
+	- Transfer(msg.sender,address(0),amount) (src/standards/erc3643/ERC3643LotToken.sol#157)
+Reentrancy in ERC3643LotToken.transferLot(address,uint256,uint256) (src/standards/erc3643/ERC3643LotToken.sol#160-195):
+	External calls:
+	- compliance.transferred(msg.sender,to,amount) (src/standards/erc3643/ERC3643LotToken.sol#191)
+	Event emitted after the call(s):
+	- Transfer(msg.sender,to,amount) (src/standards/erc3643/ERC3643LotToken.sol#194)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-4
+INFO:Detectors:
+Detector: timestamp
+LotTokenBase.getLot(uint256) (src/common/LotTokenBase.sol#65-68) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _lots[lotId].createdAt == 0 (src/common/LotTokenBase.sol#66)
+LotTokenBase.isLotFrozen(uint256) (src/common/LotTokenBase.sol#70-73) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _lots[lotId].createdAt == 0 (src/common/LotTokenBase.sol#71)
+LotTokenBase.acceptSignedClaim(uint256,ILotToken.ComplianceClaim,bytes) (src/common/LotTokenBase.sol#87-108) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _lots[lotId].createdAt == 0 (src/common/LotTokenBase.sol#92)
+	- block.timestamp > claim.validUntil (src/common/LotTokenBase.sol#94)
+LotTokenBase._checkClaimGate(uint256) (src/common/LotTokenBase.sol#110-119) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _lots[lotId].complianceClaimHash == bytes32(0) (src/common/LotTokenBase.sol#112)
+	- block.timestamp > _lots[lotId].claimExpiry (src/common/LotTokenBase.sol#113)
+	- _lots[lotId].claimExpiry > 0 && block.timestamp > _lots[lotId].claimExpiry (src/common/LotTokenBase.sol#116)
+LotTokenBase._baseSplit(uint256,uint256[]) (src/common/LotTokenBase.sol#144-185) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _lots[parentLotId].createdAt == 0 (src/common/LotTokenBase.sol#148)
+	- totalChildMass != parentMass (src/common/LotTokenBase.sol#158)
+LotTokenBase._baseMerge(uint256[]) (src/common/LotTokenBase.sol#187-235) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _lots[id].createdAt == 0 (src/common/LotTokenBase.sol#199)
+	- _lots[id].mass == 0 (src/common/LotTokenBase.sol#201)
+	- _lots[id].complianceClaimHash == bytes32(0) || block.timestamp > _lots[id].claimExpiry (src/common/LotTokenBase.sol#205)
+	- _lots[id].claimExpiry < minExpiry (src/common/LotTokenBase.sol#207)
+LotTokenBase._baseRetire(uint256,uint256) (src/common/LotTokenBase.sol#237-249) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _lots[lotId].createdAt == 0 (src/common/LotTokenBase.sol#238)
+	- amount == 0 || amount > _lots[lotId].mass (src/common/LotTokenBase.sol#240)
+ERC3643LotToken.split(uint256,uint256[]) (src/standards/erc3643/ERC3643LotToken.sol#96-116) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _lotBalances[lotId][msg.sender] < lotMass (src/standards/erc3643/ERC3643LotToken.sol#104)
+ERC3643LotToken.merge(uint256[]) (src/standards/erc3643/ERC3643LotToken.sol#118-139) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _lotBalances[id][msg.sender] < m (src/standards/erc3643/ERC3643LotToken.sol#128)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+INFO:Detectors:
+Detector: naming-convention
+Parameter LotTokenBase.setTrustedClaimIssuer(address)._issuer (src/common/LotTokenBase.sol#55) is not in mixedCase
+Parameter Compliance.setMaxHolders(uint256)._maxHolders (src/standards/erc3643/Compliance.sol#35) is not in mixedCase
+Parameter ERC3643LotToken.setIdentityRegistry(address)._identityRegistry (src/standards/erc3643/ERC3643LotToken.sol#64) is not in mixedCase
+Parameter ERC3643LotToken.setCompliance(address)._compliance (src/standards/erc3643/ERC3643LotToken.sol#69) is not in mixedCase
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#conformance-to-solidity-naming-conventions
+INFO:Detectors:
+Detector: unindexed-event-address
+Event IERC3643Lot.UpdatedTokenInformation(string,string,uint8,string,address) (src/interfaces/IERC3643Lot.sol#13) has address parameters but no indexed parameters
+Event IERC3643Lot.Paused(address) (src/interfaces/IERC3643Lot.sol#19) has address parameters but no indexed parameters
+Event IERC3643Lot.Unpaused(address) (src/interfaces/IERC3643Lot.sol#20) has address parameters but no indexed parameters
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#unindexed-event-address-parameters
+INFO:Detectors:
+Detector: immutable-states
+Compliance.owner (src/standards/erc3643/Compliance.sol#11) should be immutable 
+IdentityRegistry.owner (src/standards/erc3643/IdentityRegistry.sol#12) should be immutable 
+LotTokenBase.owner (src/common/LotTokenBase.sol#17) should be immutable 
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#state-variables-that-could-be-declared-immutable
+INFO:Slither:src/standards/erc3643/ERC3643LotToken.sol analyzed (21 contracts with 101 detectors), 32 result(s) found
