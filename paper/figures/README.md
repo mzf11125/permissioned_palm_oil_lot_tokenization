@@ -54,11 +54,11 @@ All figures are rendered in print-safe black and white and grayscale following I
 `fig-data-model` mirrors the Solidity structures in `LotTokenBase` and `GeospatialClaimToken`. `fig-claim-flow` shows the signed verdict path from the external verifier to the three gated lifecycle calls.
 
 ```
-PATH=/home/linuxbrew/.linuxbrew/bin:$PATH /tmp/opencode/diagram-venv/bin/python paper/figures/data_model.py
+/usr/bin/python3 paper/figures/data_model.py
 /usr/bin/python3 paper/figures/claim_flow.py
 ```
 
-The first command uses erdantic and pygraphviz from the diagram venv and Graphviz at `/home/linuxbrew/.linuxbrew/bin/dot`. CairoSVG is provided by `/usr/bin/python3` and converts both SVGs to PDF. Both figures use black and gray only and are placed at column width. The claim flow uses 8 pt body text and 9 pt title text. The entity diagram uses erdantic terminal entities to keep its 8 pt labels above 7 pt after scaling to column width.
+The first command draws the class style diagram directly in Python and converts it with CairoSVG from `/usr/bin/python3`. No diagram venv or Graphviz is needed. Both figures use black and gray only and are placed at column width. The claim flow uses 8 pt body text and 9 pt title text. The data model diagram uses 8 pt labels and keeps its 276 by 568 pt page size so the LaTeX placement is unchanged.
 
 The process flow figure replaces the older lifecycle figure. It is generated the same way as the claim flow:
 
