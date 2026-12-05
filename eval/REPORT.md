@@ -1,6 +1,8 @@
 # EVAL-A report: hostile review of the Paper A benchmark
 
 Reviewer: agent EVAL-A (did not build the harness). Target: erc-lot-benchmark at main e9b280d. Branch for this work: eval-a. Only eval/ and results/eval/ were written. src and test were not edited.
+> Update 4 Dec 2026. This report records the first review and its findings F1 to F18, all fixed since (FIXES.md). The sections at the end, "Security and edge case test suites", add the later test work. The counts in the Reproduction section below are the counts at the time of the first review.
+
 Companion files: fairness-audit.md, threat-model.md, feasibility.md. Raw data in results/eval.
 
 ## Bottom line
@@ -95,3 +97,35 @@ May not state:
 - Real world adoption and audit status are largely UNKNOWN by design. Only pages I opened are cited.
 - My fuzz suites use 256 runs, not 10,000. The reentrancy test covers 1155 style hooks only for modes listed.
 - The isolated gas run adds 21,000 intrinsic gas and cold access to every operation. Only differences across columns are meaningful.
+
+## Security and edge case test suites (added 4 Dec 2026)
+
+This is test coverage, not an audit. Details per threat are in threat-model.md (T26 to T41).
+
+### Counts
+| | Before | After |
+|---|---|---|
+| Shipped suite (`forge test`) | 103 | 103 |
+| Eval suite (`FOUNDRY_CONFIG=eval/foundry.toml forge test`) | 40 | 96 |
+| Total | 143 | 199 |
+
+New eval test files: Edge (23 tests), Interfaces (5), Events (12), Dos (14), Differential (2), plus Halmos.t.sol with three symbolic `check_` properties that forge does not count.
+
+### Fuzz strength
+- Eval fuzz tests at 10,000 runs (`--fuzz-runs 10000` on the command line): testFuzz_sequence, testFuzz_split3_exact and the new testFuzz_differential_sequence all pass.
+- Shipped invariants rerun with a strict profile (`FOUNDRY_PROFILE=strict`, fail_on_revert = true, 10,000 runs, depth 32): 16 of 16 pass, 320,000 calls each, 0 reverts. The handler guards its inputs, so every handler call succeeds.
+
+### Measurements
+- Largest split and merge that fit a 30,000,000 gas call, and the gas table for 2 to 400 inputs: threat-model.md (T38) and results/eval/dos-gas.txt. Two runs gave identical gas numbers.
+- ERC-1400 partitionsOf view gas grows linearly with received lots (T39).
+
+### Static and symbolic tools
+- Slither rerun on the current sources: results/eval/slither-rerun-2026-12-04. No High findings. Four extra detector results compared with the first run, all triaged low in threat-model.md.
+- Halmos 0.3.3: mass conservation of split into two children and merge of two lots, ERC-1155 back end, masses below 2^64: three properties pass (results/eval/halmos.txt).
+- Echidna, Medusa and Mythril were not installed and nothing was installed.
+
+### Finding
+- F-SEC-1 (low): in the ERC-3643 style Compliance contract the holder cap counts every account that ever held and never decreases (Compliance.sol lines 60 to 73). After maxHolders distinct holders no new verified holder can receive until the owner raises the cap. Test [test_dos_3643_holderSlotsAreNeverFreed] documents the behaviour and passes. src was not changed.
+
+### Limits that remain
+Simplified 3643 and 7518 back ends, no audit, no Sepolia run, bounded symbolic checks on one back end, interface ids for 7518, 1400 and 3643 not asserted because the spec files do not state them.

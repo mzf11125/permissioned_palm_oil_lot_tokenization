@@ -1,0 +1,8 @@
+'forge clean' running (wd: /home/zidan/Documents/Github/erc-lot-benchmark-sec)
+'forge config --json' running
+'forge build --build-info src/standards/erc1400/ERC1400TokensValidator.sol' running (wd: /home/zidan/Documents/Github/erc-lot-benchmark-sec)
+INFO:Detectors:
+Detector: immutable-states
+ERC1400TokensValidator.owner (src/standards/erc1400/ERC1400TokensValidator.sol#10) should be immutable 
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#state-variables-that-could-be-declared-immutable
+INFO:Slither:src/standards/erc1400/ERC1400TokensValidator.sol analyzed (1 contracts with 101 detectors), 1 result(s) found

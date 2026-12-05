@@ -1,0 +1,119 @@
+'forge clean' running (wd: /home/zidan/Documents/Github/erc-lot-benchmark-sec)
+'forge config --json' running
+'forge build --build-info src/standards/erc7518/ERC7518LotToken.sol' running (wd: /home/zidan/Documents/Github/erc-lot-benchmark-sec)
+INFO:Detectors:
+Detector: incorrect-equality
+LotTokenBase._baseMerge(uint256[]) (src/common/LotTokenBase.sol#187-235) uses a dangerous strict equality:
+	- _lots[id].createdAt == 0 (src/common/LotTokenBase.sol#199)
+LotTokenBase._baseMerge(uint256[]) (src/common/LotTokenBase.sol#187-235) uses a dangerous strict equality:
+	- _lots[id].mass == 0 (src/common/LotTokenBase.sol#201)
+LotTokenBase._baseMerge(uint256[]) (src/common/LotTokenBase.sol#187-235) uses a dangerous strict equality:
+	- _lots[id].complianceClaimHash == bytes32(0) || block.timestamp > _lots[id].claimExpiry (src/common/LotTokenBase.sol#205)
+LotTokenBase._baseRetire(uint256,uint256) (src/common/LotTokenBase.sol#237-249) uses a dangerous strict equality:
+	- _lots[lotId].createdAt == 0 (src/common/LotTokenBase.sol#238)
+LotTokenBase._baseSplit(uint256,uint256[]) (src/common/LotTokenBase.sol#144-185) uses a dangerous strict equality:
+	- _lots[parentLotId].createdAt == 0 (src/common/LotTokenBase.sol#148)
+LotTokenBase._checkClaimGate(uint256) (src/common/LotTokenBase.sol#110-119) uses a dangerous strict equality:
+	- _lots[lotId].complianceClaimHash == bytes32(0) (src/common/LotTokenBase.sol#112)
+LotTokenBase.acceptSignedClaim(uint256,ILotToken.ComplianceClaim,bytes) (src/common/LotTokenBase.sol#87-108) uses a dangerous strict equality:
+	- _lots[lotId].createdAt == 0 (src/common/LotTokenBase.sol#92)
+LotTokenBase.getLot(uint256) (src/common/LotTokenBase.sol#65-68) uses a dangerous strict equality:
+	- _lots[lotId].createdAt == 0 (src/common/LotTokenBase.sol#66)
+LotTokenBase.isLotFrozen(uint256) (src/common/LotTokenBase.sol#70-73) uses a dangerous strict equality:
+	- _lots[lotId].createdAt == 0 (src/common/LotTokenBase.sol#71)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#dangerous-strict-equalities
+INFO:Detectors:
+Detector: unused-return
+ERC7518LotToken.safeTransferFrom(address,address,uint256,uint256,bytes) (src/standards/erc7518/ERC7518LotToken.sol#148-165) ignores return value by voucherValidator.consumeVoucher(address(this),from,to,id,value,data) (src/standards/erc7518/ERC7518LotToken.sol#161)
+ERC7518LotToken.safeBatchTransferFrom(address,address,uint256[],uint256[],bytes) (src/standards/erc7518/ERC7518LotToken.sol#167-186) ignores return value by voucherValidator.consumeVoucher(address(this),from,to,ids[i],values[i],data) (src/standards/erc7518/ERC7518LotToken.sol#181)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#unused-return
+INFO:Detectors:
+Detector: missing-zero-check
+ComplianceVoucherValidator.constructor(address)._complianceSigner (src/standards/erc7518/ComplianceVoucherValidator.sol#37) lacks a zero-check on :
+		- complianceSigner = _complianceSigner (src/standards/erc7518/ComplianceVoucherValidator.sol#39)
+ComplianceVoucherValidator.setComplianceSigner(address)._signer (src/standards/erc7518/ComplianceVoucherValidator.sol#47) lacks a zero-check on :
+		- complianceSigner = _signer (src/standards/erc7518/ComplianceVoucherValidator.sol#48)
+LotTokenBase.setTrustedClaimIssuer(address)._issuer (src/common/LotTokenBase.sol#55) lacks a zero-check on :
+		- trustedClaimIssuer = _issuer (src/common/LotTokenBase.sol#56)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#missing-zero-address-validation
+INFO:Detectors:
+Detector: calls-loop
+ERC7518LotToken._canTransfer(address,address,uint256,uint256,bytes) (src/standards/erc7518/ERC7518LotToken.sol#296-312) has external calls inside a loop: voucherValidator.isValidTransfer(address(this),from,to,id,amount,data) (src/standards/erc7518/ERC7518LotToken.sol#309)
+	Calls stack containing the loop:
+		ERC7518LotToken.safeBatchTransferFrom(address,address,uint256[],uint256[],bytes)
+ERC7518LotToken.safeBatchTransferFrom(address,address,uint256[],uint256[],bytes) (src/standards/erc7518/ERC7518LotToken.sol#167-186) has external calls inside a loop: voucherValidator.consumeVoucher(address(this),from,to,ids[i],values[i],data) (src/standards/erc7518/ERC7518LotToken.sol#181)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation/#calls-inside-a-loop
+INFO:Detectors:
+Detector: timestamp
+LotTokenBase.getLot(uint256) (src/common/LotTokenBase.sol#65-68) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _lots[lotId].createdAt == 0 (src/common/LotTokenBase.sol#66)
+LotTokenBase.isLotFrozen(uint256) (src/common/LotTokenBase.sol#70-73) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _lots[lotId].createdAt == 0 (src/common/LotTokenBase.sol#71)
+LotTokenBase.acceptSignedClaim(uint256,ILotToken.ComplianceClaim,bytes) (src/common/LotTokenBase.sol#87-108) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _lots[lotId].createdAt == 0 (src/common/LotTokenBase.sol#92)
+	- block.timestamp > claim.validUntil (src/common/LotTokenBase.sol#94)
+LotTokenBase._checkClaimGate(uint256) (src/common/LotTokenBase.sol#110-119) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _lots[lotId].complianceClaimHash == bytes32(0) (src/common/LotTokenBase.sol#112)
+	- block.timestamp > _lots[lotId].claimExpiry (src/common/LotTokenBase.sol#113)
+	- _lots[lotId].claimExpiry > 0 && block.timestamp > _lots[lotId].claimExpiry (src/common/LotTokenBase.sol#116)
+LotTokenBase._baseSplit(uint256,uint256[]) (src/common/LotTokenBase.sol#144-185) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _lots[parentLotId].createdAt == 0 (src/common/LotTokenBase.sol#148)
+	- totalChildMass != parentMass (src/common/LotTokenBase.sol#158)
+LotTokenBase._baseMerge(uint256[]) (src/common/LotTokenBase.sol#187-235) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _lots[id].createdAt == 0 (src/common/LotTokenBase.sol#199)
+	- _lots[id].mass == 0 (src/common/LotTokenBase.sol#201)
+	- _lots[id].complianceClaimHash == bytes32(0) || block.timestamp > _lots[id].claimExpiry (src/common/LotTokenBase.sol#205)
+	- _lots[id].claimExpiry < minExpiry (src/common/LotTokenBase.sol#207)
+LotTokenBase._baseRetire(uint256,uint256) (src/common/LotTokenBase.sol#237-249) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _lots[lotId].createdAt == 0 (src/common/LotTokenBase.sol#238)
+	- amount == 0 || amount > _lots[lotId].mass (src/common/LotTokenBase.sol#240)
+ComplianceVoucherValidator.verifyVoucher(address,address,address,uint256,uint256,bytes) (src/standards/erc7518/ComplianceVoucherValidator.sol#67-106) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp > validUntil (src/standards/erc7518/ComplianceVoucherValidator.sol#96)
+ERC7518LotToken.split(uint256,uint256[]) (src/standards/erc7518/ERC7518LotToken.sol#73-87) uses timestamp for comparisons
+	Dangerous comparisons:
+	- transferableBalance(msg.sender,lotId) < lotMass (src/standards/erc7518/ERC7518LotToken.sol#79)
+ERC7518LotToken.merge(uint256[]) (src/standards/erc7518/ERC7518LotToken.sol#89-106) uses timestamp for comparisons
+	Dangerous comparisons:
+	- transferableBalance(msg.sender,id) < m (src/standards/erc7518/ERC7518LotToken.sol#97)
+ERC7518LotToken.safeTransferFrom(address,address,uint256,uint256,bytes) (src/standards/erc7518/ERC7518LotToken.sol#148-165) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _lots[id].isFrozen || _transferRestricted[id] (src/standards/erc7518/ERC7518LotToken.sol#156)
+ERC7518LotToken.safeBatchTransferFrom(address,address,uint256[],uint256[],bytes) (src/standards/erc7518/ERC7518LotToken.sol#167-186) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _lots[ids[i]].isFrozen || _transferRestricted[ids[i]] (src/standards/erc7518/ERC7518LotToken.sol#176)
+ERC7518LotToken.lockedBalanceOf(address,uint256) (src/standards/erc7518/ERC7518LotToken.sol#196-202) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp < rec.releaseTime (src/standards/erc7518/ERC7518LotToken.sol#198)
+ERC7518LotToken.isTransferRestricted(uint256) (src/standards/erc7518/ERC7518LotToken.sol#222-224) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _transferRestricted[id] || _lots[id].isFrozen (src/standards/erc7518/ERC7518LotToken.sol#223)
+ERC7518LotToken.unlockToken(address,uint256) (src/standards/erc7518/ERC7518LotToken.sol#254-259) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp < rec.releaseTime (src/standards/erc7518/ERC7518LotToken.sol#256)
+ERC7518LotToken._canTransfer(address,address,uint256,uint256,bytes) (src/standards/erc7518/ERC7518LotToken.sol#296-312) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _transferRestricted[id] || _lots[id].isFrozen (src/standards/erc7518/ERC7518LotToken.sol#305)
+ERC7518LotToken._update(address,address,uint256[],uint256[]) (src/standards/erc7518/ERC7518LotToken.sol#314-333) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _transferRestricted[ids[i]] || _lots[ids[i]].isFrozen (src/standards/erc7518/ERC7518LotToken.sol#324)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+INFO:Detectors:
+Detector: naming-convention
+Parameter LotTokenBase.setTrustedClaimIssuer(address)._issuer (src/common/LotTokenBase.sol#55) is not in mixedCase
+Parameter ComplianceVoucherValidator.setComplianceSigner(address)._signer (src/standards/erc7518/ComplianceVoucherValidator.sol#47) is not in mixedCase
+Parameter ERC7518LotToken.setVoucherValidator(address)._validator (src/standards/erc7518/ERC7518LotToken.sol#55) is not in mixedCase
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#conformance-to-solidity-naming-conventions
+INFO:Detectors:
+Detector: immutable-states
+ComplianceVoucherValidator.owner (src/standards/erc7518/ComplianceVoucherValidator.sol#14) should be immutable 
+LotTokenBase.owner (src/common/LotTokenBase.sol#17) should be immutable 
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#state-variables-that-could-be-declared-immutable
+INFO:Slither:src/standards/erc7518/ERC7518LotToken.sol analyzed (30 contracts with 101 detectors), 38 result(s) found

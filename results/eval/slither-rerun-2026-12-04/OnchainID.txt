@@ -1,0 +1,8 @@
+'forge clean' running (wd: /home/zidan/Documents/Github/erc-lot-benchmark-sec)
+'forge config --json' running
+'forge build --build-info src/standards/erc3643/OnchainID.sol' running (wd: /home/zidan/Documents/Github/erc-lot-benchmark-sec)
+INFO:Detectors:
+Detector: immutable-states
+OnchainID.owner (src/standards/erc3643/OnchainID.sol#12) should be immutable 
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#state-variables-that-could-be-declared-immutable
+INFO:Slither:src/standards/erc3643/OnchainID.sol analyzed (2 contracts with 101 detectors), 1 result(s) found

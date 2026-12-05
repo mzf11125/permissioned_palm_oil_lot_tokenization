@@ -1,0 +1,12 @@
+'forge clean' running (wd: /home/zidan/Documents/Github/erc-lot-benchmark-sec)
+'forge config --json' running
+'forge build --build-info src/standards/erc3643/Compliance.sol' running (wd: /home/zidan/Documents/Github/erc-lot-benchmark-sec)
+INFO:Detectors:
+Detector: naming-convention
+Parameter Compliance.setMaxHolders(uint256)._maxHolders (src/standards/erc3643/Compliance.sol#35) is not in mixedCase
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#conformance-to-solidity-naming-conventions
+INFO:Detectors:
+Detector: immutable-states
+Compliance.owner (src/standards/erc3643/Compliance.sol#11) should be immutable 
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#state-variables-that-could-be-declared-immutable
+INFO:Slither:src/standards/erc3643/Compliance.sol analyzed (2 contracts with 101 detectors), 2 result(s) found

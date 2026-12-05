@@ -1,0 +1,5 @@
+Running 3 tests for eval/test/Halmos.t.sol:HalmosMassTest
+[PASS] check_merge2_conservesMass(uint64,uint64) (paths: 6, time: 0.33s, bounds: [])
+[PASS] check_split2_conservesMass(uint64,uint64) (paths: 7, time: 0.39s, bounds: [])
+[PASS] check_split2_wrongSumAlwaysReverts(uint64,uint64,uint64) (paths: 6, time: 0.13s, bounds: [])
+Symbolic test result: 3 passed; 0 failed; time: 1.03s
