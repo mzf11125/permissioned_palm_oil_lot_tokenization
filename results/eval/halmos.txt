@@ -31,3 +31,196 @@ Symbolic test result: 0 passed; 1 failed; time: 0.47s
 - Only the ERC-1155 back end is instantiated; one holder, fixed actors, no reentrancy, no multi-transaction sequences.
 - Solver timeout disabled; all paths completed, none timed out. Mutants are hand-picked, not a mutation-testing campaign.
 - This is bounded verification of three properties, not an audit.
+
+=====================================================================
+## Extension to ERC-1400, ERC-3643, ERC-7518 (branch halmos-backends)
+=====================================================================
+Bounded verification (Halmos 0.3.3), NOT an audit. Contracts: Halmos1155Wide, Halmos1400, Halmos3643,
+Halmos7518 in eval/test/Halmos.t.sol (shared abstract HalmosBackendBase, one concrete token each).
+Run: FOUNDRY_CONFIG=eval/foundry.toml forge build --ast
+     FOUNDRY_CONFIG=eval/foundry.toml halmos --root . --forge-build-out results/eval/out \
+        --contract <C> --loop 4 --solver-timeout-assertion 0
+(--loop 4 is required for 3-element arrays; with Halmos' default bound 2 the 3-way checks end in ERROR.)
+
+Properties per back end (5 checks each):
+  split2 / split3 mass : children masses sum to parent, parent mass 0, totalActiveMass unchanged,
+                         AND holder lotBalanceOf (token-level accounting) matches (children sum = parent, parent = 0)
+  merge2 / merge3 mass : merged mass = sum of inputs, inputs 0, totalActiveMass unchanged, holder balances match
+  frozenLotNeverMoves  : one frozen lot (symbolic mass/amount); every movement entry point reverts and
+                         lot mass, holder/recipient balances, totalActiveMass are unchanged.
+Entry points tried on a frozen lot, by back end:
+  ERC-1155: transferLot, safeTransferFrom, safeBatchTransferFrom, split(3-way), merge(2- and 3-way), retire
+  ERC-1400: transferLot, transferByPartition, split(3), merge(2,3), retire
+  ERC-3643: transferLot, split(3), merge(2,3), retire.  (Fungible transfer/transferFrom are pure reverts and
+            there is no per-lot ERC-1155 path, so transferLot is the only movement entry point: the
+            "all paths" claim is limited to that interface.)
+  ERC-7518: transferLot, safeTransferFrom, safeBatchTransferFrom, split(3), merge(2,3), retire
+Not applicable: none of the three properties is inapplicable; ERC-3643 simply has fewer movement paths.
+
+### Unmutated source: all pass
+Halmos1155Wide: 5 passed; 0 failed
+Halmos1400    : 5 passed; 0 failed
+Halmos3643    : 5 passed; 0 failed
+Halmos7518    : 5 passed; 0 failed
+
+### Non-vacuity: each mutant applied, rebuilt, checked, reverted (git diff -- src empty afterwards)
+Shared LotTokenBase mutants, run against ALL four back ends (each: 3 passed; 2 failed = counterexample found):
+  B1 _baseSplit: parent mass not zeroed                      -> 1155, 1400, 3643, 7518 all FAIL (split2, split3)
+  B2 _baseMerge: merged lot mass = total+1                   -> all four FAIL (merge2, merge3)
+  B3 _baseSplit: last child mass +1                          -> all four FAIL (split2, split3)
+Back-end-specific mutants (counterexample found in every case):
+  1155 _update isFrozen guard removed                        -> 4 passed; 1 failed (frozen)
+  1400 split: child partitions not issued                    -> 3 passed; 2 failed (split2, split3)
+  1400 merge: merged partition issued total+1                -> 3 passed; 2 failed (merge2, merge3)
+  1400 _canTransferByPartition frozen check removed          -> 4 passed; 1 failed (frozen)
+  3643 split: child lot balance not credited                 -> 3 passed; 2 failed
+  3643 merge: merged balance total+1                         -> 3 passed; 2 failed
+  3643 transferLot isLotFrozen check removed                 -> 4 passed; 1 failed (frozen)
+  7518 split: children not minted                            -> 3 passed; 2 failed
+  7518 merge: merged lot minted total+1                      -> 3 passed; 2 failed
+  7518 frozen: _canTransfer AND _update guards removed       -> 4 passed; 1 failed (frozen)
+Redundancy probe (informational): 7518 with ONLY the _update guard removed -> 5 passed; 0 failed. The frozen
+rule in ERC-7518 is enforced by several independent layers (safeTransferFrom/_canTransfer and _update), so a
+single-layer removal is not observable; this is defense in depth, not a vacuous check (removing two layers
+produces a counterexample).
+
+### Bounds and what is NOT proven
+- Loop bound: split into 2 and 3 children, merge of 2 and 3 lots (Halmos --loop 4). Arrays of length >= 4 not
+  covered. Wider bound not attempted.
+- Masses are uint64 (< 2^64); above that, overflow behaviour is not covered.
+- One holder (alice), one recipient (bob), fixed verified actors, owner/agent freezes the lot. Single
+  transaction sequences only: no multi-step histories, no reentrancy, no unfreeze-then-move, no address-level
+  freezes or partial token freezes (ERC-3643/7518), no pause, no forceTransfer (ERC-7518), no voucher paths
+  (transferLotWithVoucher), no operator/approved transfers, no claim-gate (_checkClaimGate) interactions.
+- ERC-1400 transferByPartition is checked only with partition = bytes32(lotId); issueByPartition/redeemByPartition
+  and other partitions are not covered. Validators/registries/compliance are the concrete fixture contracts.
+- Mutants are hand-picked (13 distinct), not a mutation-testing campaign; survival of other mutants is unknown.
+- Solver timeout disabled; no path timed out. Halmos 0.3.3 is bounded symbolic execution: results hold only
+  within the stated bounds.
+
+=====================================================================
+## Extension 1: arrays of length 4 (5 Dec 2026)
+=====================================================================
+Added check_split4_mass and check_merge4_mass to the shared HalmosBackendBase, so all four back ends
+inherit them (7 checks per back end, 28 total). Same run command as above. Bound probe: --loop 3 makes
+check_split4_mass end in ERROR; --loop 4 passes it, so the existing --loop 4 command was kept.
+
+### Unmutated source, --loop 4: all pass
+Halmos1155Wide: 7 passed; 0 failed; time 4.43s
+Halmos1400    : 7 passed; 0 failed; time 5.29s
+Halmos3643    : 7 passed; 0 failed; time 5.26s
+Halmos7518    : 7 passed; 0 failed; time 5.38s
+(--loop 5 was also run on all four: 7 passed; 0 failed on each; 3.86-6.09s. No additional paths appeared.)
+
+### Non-vacuity of the two new checks (deliberate break, rebuild, check, revert)
+S4 check_split4_mass: removed '_lots[parentLotId].mass = 0' in _baseSplit. Per back end,
+0 passed; 1 failed (check_split4_mass FAIL), e.g. 1155 counterexample
+a=0x4000000000000000, b=0x2000000000000000, c=0x1000000000000000, total=0x8000000000000000.
+Same shape of counterexample on 1400, 3643, 7518. Reverted.
+M4 check_merge4_mass: merged lot mass set to totalMass+1 in _baseMerge. Per back end,
+0 passed; 1 failed (check_merge4_mass FAIL), counterexample w=x=y=z=0x8000000000000000 on all four.
+Reverted. After both reverts: git diff -- src is empty; AST rebuilt successfully.
+
+### Bounds and what is NOT proven after extension 1
+- Arrays of length 5 or more are not covered; --loop 4 covers exactly 2-, 3- and 4-element arrays.
+- Masses are still uint64 (<2^64). Single holder, one transaction, no sequence checks yet.
+- This is bounded verification, not an audit.
+
+=====================================================================
+## Extension 2: masses at/above 2^64 (5 Dec 2026)
+=====================================================================
+Added check_split2_massLarge(uint128 total, uint128 a) and check_merge2_massLarge(uint128 x, uint128 y)
+to HalmosBackendBase (9 checks per back end, 36 total). _baseMintLot permits masses up to
+type(uint128).max and caps totalActiveMass at the same value. The split check assumes total >= 2^64
+and a in [1, total); the merge check assumes both inputs >= 2^64 and x+y <= type(uint128).max so both
+mints succeed; no overflow-revert path is silently treated as success. Same --loop 4 command.
+
+### Unmutated source, --loop 4: all pass
+Halmos1155Wide: 9 passed; 0 failed; time 4.72s
+Halmos1400    : 9 passed; 0 failed; time 6.09s
+Halmos3643    : 9 passed; 0 failed; time 5.82s
+Halmos7518    : 9 passed; 0 failed; time 6.43s
+
+### Non-vacuity of the two new checks (deliberate break, rebuild, check, revert)
+LS check_split2_massLarge: child mass set to masses[i] + 2^64 in _baseSplit. Each back end
+0 passed; 1 failed (check_split2_massLarge FAIL), e.g. 1155 counterexample
+a=0x40000000000000000000000000000000, total=0x80000000000000000000000000000000 (2^62 and 2^127 in
+uint128 hex, i.e. 2^126 and 2^127). Same shape on all four. Reverted.
+LM check_merge2_massLarge: merged lot mass set to totalMass + 2^64 in _baseMerge. Each back end
+0 passed; 1 failed (check_merge2_massLarge FAIL), counterexample
+x=0x80000000000000000000000000000000, y=0x40000000000000000000000000000000 on all four. Reverted.
+After both reverts: git diff -- src is empty; AST rebuilt successfully.
+
+### Bounds and what is NOT proven after extension 2
+- Only 2-way split/merge exercised above 2^64; 3- and 4-way large-mass operations not covered.
+- Masses above type(uint128).max are rejected by _baseMintLot by construction, not symbolically explored.
+- Overflow of totalActiveMass is constrained away in these checks, not proven absent for arbitrary inputs.
+- Still single holder and single-transaction operations; no sequences yet. Bounded verification, not an audit.
+
+=====================================================================
+## Extension 3: bounded multi-step call sequences (5 Dec 2026)
+=====================================================================
+Added check_splitThenMerge_mass(uint64 total, uint64 a, uint64 b) and
+check_freezeAttemptUnfreezeThenTransfer(uint64 total, uint64 amt) to HalmosBackendBase
+(11 checks per back end, 44 total). These are bounded in-function call chains: mint then split(3)
+then merge(3), and freeze then blocked transfer then unfreeze then allowed transfer. They check the
+state after the later calls, not just each operation in isolation. Same --loop 4 command.
+
+### Unmutated source, --loop 4: all pass
+Halmos1155Wide: 11 passed; 0 failed; time 7.47s
+Halmos1400    : 11 passed; 0 failed; time 8.74s
+Halmos3643    : 11 passed; 0 failed; time 7.53s
+Halmos7518    : 11 passed; 0 failed; time 8.14s
+(An earlier run of the same 11 checks, before the refinement described below, gave 7.58s / 7.76s /
+6.96s / 7.72s, all 11 passed on each back end.)
+
+### Non-vacuity of the two new checks (deliberate break, rebuild, check, revert)
+SM check_splitThenMerge_mass: source lot masses left unchanged in _baseMerge. Each back end
+0 passed; 1 failed (check_splitThenMerge_mass FAIL), counterexample
+a=0x4000000000000000, b=0x2000000000000000, total=0x8000000000000000 on all four. Reverted.
+UF check_freezeAttemptUnfreezeThenTransfer: unfreeze left the frozen flag set. First attempt produced
+an all-paths-reverted ERROR (not accepted as a counterexample). The check was refined to catch the
+post-unfreeze transfer and let the final balance assertions decide, after which the mutant gave a
+proper counterexample amt=total=0x8000000000000000 on each of the four back ends (0 passed; 1 failed).
+Both mutants reverted; after revert git diff -- src is empty; AST rebuilt; 11/11 pass on all four
+again with the refined check.
+
+### Bounds and what is NOT proven after extension 3
+- Sequences are fixed call chains inside one symbolic test (up to 4 state-changing calls after mint),
+  not a Halmos invariant-depth campaign: arbitrary interleavings, other actors, longer histories and
+  fresh-setup-per-transaction checks are not covered.
+- No reentrancy, no multi-actor races, no unfreeze by an unauthorised actor (the fixture's admin is
+  the agent), no pause/address-freeze/forceTransfer/operator/voucher/claim-gate paths.
+- Masses in the sequence checks are uint64. Bounded verification, not an audit.
+
+=====================================================================
+## Extension 4: ERC-3643 controls (5 Dec 2026, optional increment)
+=====================================================================
+Added three checks to Halmos3643 only (14 checks for that back end, 47 total across the four):
+check_pausedBlocksOperations: admin pauses, then transferLot, split(2), merge(2) and retire must all
+revert and leave mass, balances and totalActiveMass unchanged.
+check_addressFreezeBlocksTransfer: admin sets the sender's address freeze, transferLot must revert.
+check_partialFreezeBlocksTransfer: admin freezes the sender's whole balance via freezePartialTokens,
+transferLot must revert. Masses are uint64; actors are the fixed fixture actors; --loop 4.
+
+### Unmutated source, --loop 4: all pass
+Halmos1155Wide: 11 passed; 0 failed; time 7.18s
+Halmos1400    : 11 passed; 0 failed; time 8.18s
+Halmos3643    : 14 passed; 0 failed; time 8.49s
+Halmos7518    : 11 passed; 0 failed; time 8.13s
+
+### Non-vacuity (each break rebuilt, run, reverted)
+PAUSE: removed `whenNotPaused` from ERC3643LotToken.transferLot -> check_pausedBlocksOperations FAIL,
+counterexample amt=total=0x8000000000000000 (0 passed; 1 failed). Reverted.
+ADDR: removed the sender `AddressIsFrozen` guard in transferLot -> check_addressFreezeBlocksTransfer
+FAIL, counterexample amt=total=0x8000000000000000. Reverted.
+PARTIAL: removed the `amount > freeBalance` TokensAreFrozen guard -> check_partialFreezeBlocksTransfer
+FAIL, counterexample amt=total=0x8000000000000000. Reverted.
+After all reverts: git diff -- src is empty; AST rebuilt; 11/11/14/11 pass again as above.
+
+### Bounds and what is NOT proven after extension 4
+- Pause and freezes are checked only on ERC-3643; no pause on the other back ends (none exists), and
+  ERC-7518 address freezes, forceTransfer, vouchers, operator/approved transfers, claim gating,
+  ERC-1400 non-lotId partitions, reentrancy and invariant-depth campaigns remain uncovered.
+- The frozen amount is the sender's whole balance; partial freezes of smaller amounts not explored.
+- Bounded verification, not an audit. No commit, push or PR was made.
