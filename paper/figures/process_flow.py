@@ -111,13 +111,13 @@ def main() -> None:
     s.append(text(374, 220, "signed EUDR verdict", 7.5))
     s.append(arrow(432, 198, 450, 176, "4 2"))
 
-    # Legend.
-    s.append(rect(4, 198, 12, 10, OUTSIDE))
-    s.append(text(20, 206, "outside token tracking", 7.5))
-    s.append(rect(164, 198, 12, 10, TRACKED))
-    s.append(text(180, 206, "tracked on chain", 7.5))
-    s.append(arrow(300, 203, 316, 203, "4 2"))
-    s.append(text(320, 206, "prior signed verdict", 7.5))
+    # Legend placed below the prior layer box so nothing overlaps.
+    s.append(rect(4, 236, 12, 10, OUTSIDE))
+    s.append(text(20, 244, "outside token tracking", 7.5))
+    s.append(rect(164, 236, 12, 10, TRACKED))
+    s.append(text(180, 244, "tracked on chain", 7.5))
+    s.append(arrow(300, 241, 316, 241, "4 2"))
+    s.append(text(320, 244, "prior signed verdict", 7.5))
 
     s.append("</svg>")
     SVG.write_text("\n".join(s) + "\n", encoding="utf-8")
