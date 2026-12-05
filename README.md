@@ -51,6 +51,28 @@ The paper has one main equation, a set of bounded checks, and several gas measur
 
 7. Bounded verification. Halmos reasons about many inputs at once within stated limits. The limits are splits and merges with two, three, and four lots, masses below 2 to the power 128, one holder with fixed actors, and histories of at most four state changing steps. Within those limits 47 checks passed. Nine deliberate bugs each produced a counterexample and were then reverted. This is strong evidence inside the stated bounds. It is not a full proof and not an audit.
 
+## Possible Further Uses
+
+The token layer is a research prototype. The following uses are possible extensions, not features that are finished or deployed.
+
+1. Proof of palm oil transaction. A transfer of lot mass can be recorded as a signed token event. A buyer or regulator can later check that the lot existed, that its mass changed only by allowed splits and merges, and that the holder was verified at the time.
+
+2. Chain of custody. Each split and merge links child lots to parent lots. This creates an auditable trail from mill extraction to export. It can help answer which mill and which estate a blended lot came from, within the limits of the recorded data.
+
+3. EUDR evidence handling. The geospatial layer produces a signed verdict. The token gate enforces that verdict at transfer. A compliance team can show that a lot moved only while a valid verdict existed. The chain stores a fingerprint of the verdict, not the plot coordinates.
+
+4. Mass balance audit. Regulators can check that output mass never exceeded input mass. This supports mass balance claims used in certified supply chains. The harness proves this only within the stated bounds.
+
+5. Inventory and financing. Lenders can use lot state and transfer history as evidence of inventory that exists and is under a verified custodian. Frozen lots are visible on chain, which can support collateral controls. This needs legal work before use.
+
+6. Dispute resolution and insurance. A signed history of custody and mass changes can help resolve disputes about quantity or responsibility. Insurers can use the same history to assess where loss occurred. The record does not prove physical quality on its own.
+
+7. Certification workflows. A certifier can issue signed claims for a lot. The token contract can require a fresh claim before each sensitive transfer. This reduces the chance that expired or revoked evidence is used.
+
+8. Integration with the thesis layer. The thesis work proves geospatial facts without revealing coordinates. The token layer consumes those facts as signed claims. Together they form a design for privacy preserving compliance evidence at transfer time.
+
+These uses are research directions. They are not audit results, not legal advice, and not a claim that the system is production ready.
+
 ## Repository Structure
 
 * `src/interfaces/`: Interface definitions including `ILotToken`, `IERC1400Lot`, `IERC3643Lot`, and `IERC7518Lot`.
