@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="504.0pt" height="258.0pt" viewBox="0 0 504.0 258.0">
+<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="gray25"/></marker></defs>
+<text x="252.0" y="14" text-anchor="middle" font-family="Helvetica" font-size="9" font-weight="bold" fill="black">Palm oil process flow and token layer coverage</text>
+<rect x="4" y="28" width="92" height="58" rx="2" fill="white" stroke="black" stroke-width="0.8"/>
+<text x="8" y="41" text-anchor="start" font-family="Helvetica" font-size="8" font-weight="bold" fill="black">1. Harvest fresh</text>
+<text x="8" y="53" text-anchor="start" font-family="Helvetica" font-size="8" fill="black">fruit bunches</text>
+<text x="8" y="71" text-anchor="start" font-family="Helvetica" font-size="7" fill="gray25">outside</text>
+<line x1="96" y1="57" x2="104" y2="57" stroke="gray25" stroke-width="0.8" marker-end="url(#head)"/>
+<rect x="104" y="28" width="92" height="58" rx="2" fill="white" stroke="black" stroke-width="0.8"/>
+<text x="108" y="41" text-anchor="start" font-family="Helvetica" font-size="8" font-weight="bold" fill="black">2. Collection ramp</text>
+<text x="108" y="53" text-anchor="start" font-family="Helvetica" font-size="8" fill="black">aggregation</text>
+<text x="108" y="71" text-anchor="start" font-family="Helvetica" font-size="7" fill="gray25">outside</text>
+<line x1="196" y1="57" x2="204" y2="57" stroke="gray25" stroke-width="0.8" marker-end="url(#head)"/>
+<rect x="204" y="28" width="92" height="58" rx="2" fill="white" stroke="black" stroke-width="0.8"/>
+<text x="208" y="41" text-anchor="start" font-family="Helvetica" font-size="8" font-weight="bold" fill="black">3. Mill extraction</text>
+<text x="208" y="53" text-anchor="start" font-family="Helvetica" font-size="8" fill="black">to crude palm oil</text>
+<text x="208" y="71" text-anchor="start" font-family="Helvetica" font-size="7" fill="gray25">outside</text>
+<line x1="296" y1="57" x2="304" y2="57" stroke="gray25" stroke-width="0.8" marker-end="url(#head)"/>
+<rect x="304" y="28" width="92" height="58" rx="2" fill="#e6e6e6" stroke="black" stroke-width="0.8"/>
+<text x="308" y="41" text-anchor="start" font-family="Helvetica" font-size="8" font-weight="bold" fill="black">4. Lot mint</text>
+<text x="308" y="53" text-anchor="start" font-family="Helvetica" font-size="8" fill="black">with origin hash</text>
+<text x="308" y="71" text-anchor="start" font-family="Helvetica" font-size="7" fill="gray25">on chain</text>
+<line x1="396" y1="57" x2="404" y2="57" stroke="gray25" stroke-width="0.8" marker-end="url(#head)"/>
+<rect x="404" y="28" width="92" height="58" rx="2" fill="#e6e6e6" stroke="black" stroke-width="0.8"/>
+<text x="408" y="41" text-anchor="start" font-family="Helvetica" font-size="8" font-weight="bold" fill="black">5. Bulking and</text>
+<text x="408" y="53" text-anchor="start" font-family="Helvetica" font-size="8" fill="black">storage</text>
+<text x="408" y="71" text-anchor="start" font-family="Helvetica" font-size="7" fill="gray25">lot state</text>
+<line x1="450" y1="86" x2="450" y2="118" stroke="gray25" stroke-width="0.8" marker-end="url(#head)"/>
+<rect x="404" y="118" width="92" height="58" rx="2" fill="#e6e6e6" stroke="black" stroke-width="0.8"/>
+<text x="408" y="131" text-anchor="start" font-family="Helvetica" font-size="8" font-weight="bold" fill="black">6. Custody transfer</text>
+<text x="408" y="143" text-anchor="start" font-family="Helvetica" font-size="8" fill="black">with claim gate</text>
+<text x="408" y="161" text-anchor="start" font-family="Helvetica" font-size="7" fill="gray25">on chain</text>
+<line x1="404" y1="147" x2="396" y2="147" stroke="gray25" stroke-width="0.8" marker-end="url(#head)"/>
+<rect x="304" y="118" width="92" height="58" rx="2" fill="#e6e6e6" stroke="black" stroke-width="0.8"/>
+<text x="308" y="131" text-anchor="start" font-family="Helvetica" font-size="8" font-weight="bold" fill="black">7. Split into</text>
+<text x="308" y="143" text-anchor="start" font-family="Helvetica" font-size="8" fill="black">child lots</text>
+<text x="308" y="161" text-anchor="start" font-family="Helvetica" font-size="7" fill="gray25">on chain</text>
+<line x1="304" y1="147" x2="296" y2="147" stroke="gray25" stroke-width="0.8" marker-end="url(#head)"/>
+<rect x="204" y="118" width="92" height="58" rx="2" fill="#e6e6e6" stroke="black" stroke-width="0.8"/>
+<text x="208" y="131" text-anchor="start" font-family="Helvetica" font-size="8" font-weight="bold" fill="black">8. Merge into</text>
+<text x="208" y="143" text-anchor="start" font-family="Helvetica" font-size="8" fill="black">certified blend</text>
+<text x="208" y="161" text-anchor="start" font-family="Helvetica" font-size="7" fill="gray25">on chain</text>
+<line x1="204" y1="147" x2="196" y2="147" stroke="gray25" stroke-width="0.8" marker-end="url(#head)"/>
+<rect x="104" y="118" width="92" height="58" rx="2" fill="#e6e6e6" stroke="black" stroke-width="0.8"/>
+<text x="108" y="131" text-anchor="start" font-family="Helvetica" font-size="8" font-weight="bold" fill="black">9. Administrative</text>
+<text x="108" y="143" text-anchor="start" font-family="Helvetica" font-size="8" fill="black">freeze and hold</text>
+<text x="108" y="161" text-anchor="start" font-family="Helvetica" font-size="7" fill="gray25">on chain</text>
+<line x1="104" y1="147" x2="96" y2="147" stroke="gray25" stroke-width="0.8" marker-end="url(#head)"/>
+<rect x="4" y="118" width="92" height="58" rx="2" fill="#e6e6e6" stroke="black" stroke-width="0.8"/>
+<text x="8" y="131" text-anchor="start" font-family="Helvetica" font-size="8" font-weight="bold" fill="black">10. Retire or</text>
+<text x="8" y="143" text-anchor="start" font-family="Helvetica" font-size="8" fill="black">export</text>
+<text x="8" y="161" text-anchor="start" font-family="Helvetica" font-size="7" fill="gray25">retire on chain</text>
+<rect x="368" y="198" width="128" height="28" rx="2" fill="#cccccc" stroke="black" stroke-width="0.8" stroke-dasharray="3 2"/>
+<text x="374" y="209" text-anchor="start" font-family="Helvetica" font-size="7.5" font-weight="bold" fill="black">Prior geospatial layer</text>
+<text x="374" y="220" text-anchor="start" font-family="Helvetica" font-size="7.5" fill="black">signed EUDR verdict</text>
+<line x1="432" y1="198" x2="450" y2="176" stroke="gray25" stroke-width="0.8" stroke-dasharray="4 2" marker-end="url(#head)"/>
+<rect x="4" y="198" width="12" height="10" rx="2" fill="white" stroke="black" stroke-width="0.8"/>
+<text x="20" y="206" text-anchor="start" font-family="Helvetica" font-size="7.5" fill="black">outside token tracking</text>
+<rect x="164" y="198" width="12" height="10" rx="2" fill="#e6e6e6" stroke="black" stroke-width="0.8"/>
+<text x="180" y="206" text-anchor="start" font-family="Helvetica" font-size="7.5" fill="black">tracked on chain</text>
+<line x1="300" y1="203" x2="316" y2="203" stroke="gray25" stroke-width="0.8" stroke-dasharray="4 2" marker-end="url(#head)"/>
+<text x="320" y="206" text-anchor="start" font-family="Helvetica" font-size="7.5" fill="black">prior signed verdict</text>
+</svg>
