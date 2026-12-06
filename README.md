@@ -49,7 +49,7 @@ The paper has one main equation, a set of bounded checks, and several gas measur
 
 6. Fuzzing. Fuzzing tries many random action sequences. The harness runs 10,000 attempts. Each attempt can make up to 32 calls. That gives 320,000 calls per function. It checks mass conservation, holder balances, freeze immutability, not verified holder exclusion, and retired volume accounting.
 
-7. Bounded verification. Halmos reasons about many inputs at once within stated limits. The limits are splits and merges with two, three, and four lots, masses below 2 to the power 128, one holder with fixed actors, and histories of at most four state changing steps. Within those limits 47 checks passed. Nine deliberate bugs each produced a counterexample and were then reverted. This is strong evidence inside the stated bounds. It is not a full proof and not an audit.
+7. Bounded verification. Halmos reasons about many inputs at once within stated limits. The limits are splits and merges with two, three, and four lots, masses below 2 to the power 128, one holder with fixed actors, and histories of at most four state changing steps. Within those limits 51 checks passed in total, with 47 across the four backend suites and 4 in the two base contracts. results/eval/halmos.txt records 13 distinct hand picked mutants in its first campaign and 22 named deliberate breaks across all sections, each with a counterexample and a revert. This is strong evidence inside the stated bounds. It is not a full proof and not an audit.
 
 ## Possible Further Uses
 
@@ -168,7 +168,7 @@ FOUNDRY_CONFIG=eval/foundry.toml forge test --match-contract GeospatialClaimTest
 
 ## Dependencies (lib/ is not committed)
 
-`lib/` holds third party Foundry dependencies and is git-ignored. Recreate it before `forge build`:
+`lib/` holds third party Foundry dependencies and is git-ignored. In this checkout `lib` is a symlink to `../erc-lot-benchmark/lib`, which is outside the repo. The `.gitignore` pattern `lib/` has a trailing slash and does not match the symlink, so `git status` shows `?? lib`. Recreate it before `forge build`:
 
 ```bash
 forge install foundry-rs/forge-std@v1.16.2 OpenZeppelin/openzeppelin-contracts@v5.1.0

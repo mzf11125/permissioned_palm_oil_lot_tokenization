@@ -13,8 +13,8 @@
 5. Supported operations on all four standards include lot minting with origin hashes, splitting, blending and merging under mass balance constraints, retirement, freezing and unfreezing, verified transfers, unverified transfer blocking, and ingestion of EIP-712 signed external compliance claims.
 6. Comprehensive test coverage was achieved:
    * 38 unit tests verifying all lifecycle transitions, authorization checks, and revert cases.
-   * 40 security regression tests in the evaluation suite confirming that vulnerabilities F1 through F18 from the hostile review are eliminated.
-   * Invariant test suites executed across 10,000 runs and 640,000 fuzz calls per standard (2,560,000 total calls across four standards) verifying mass conservation, holder balances sum to lot mass, and frozen lot immovability.
+   * The evaluation suite (105 passing tests across 11 suites, 17 of them named test_regression) confirms that vulnerabilities F1 through F18 from the hostile review are eliminated.
+   * Invariant test suites executed as 16 invariant functions, 4 per backend, each with 10,000 runs and 320,000 calls, giving 1,280,000 calls per backend and 5,120,000 across four backends, verifying mass conservation, holder balances sum to lot mass, and frozen lot immovability.
 7. Automated benchmarking tools produce results/gas.csv and results/size.csv using isolated transactions. The original single-transaction benchmark numbers are preserved in results/gas-v1.csv.
 
 ## Measured Findings versus Assumptions

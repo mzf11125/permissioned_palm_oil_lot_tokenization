@@ -10,8 +10,8 @@ The numbers in results/gas.csv and size.csv reproduce exactly. They do not suppo
 
 ## Reproduction (measured)
 - Rerun of script/run_benchmarks.py in a scratch copy: gas.csv and size.csv identical to the committed files.
-- Shipped tests: 38 unit tests pass. 8 invariants pass, each 10,000 runs, 320,000 calls.
-- My tests: 40 pass (39 security tests plus the onboarding gas probe) (eval/test). Command: `FOUNDRY_CONFIG=eval/foundry.toml forge test`
+- Shipped tests: 38 unit tests pass. 16 invariants pass, each 10,000 runs, 320,000 calls.
+- My tests: 105 pass (eval/test). Command: `FOUNDRY_CONFIG=eval/foundry.toml forge test`
 - Isolated transaction gas: `python3 eval/gas_isolated.py` writes results/eval/gas-isolated.csv.
 - Slither 0.11.6: raw JSON in results/eval/slither. It needed a fresh venv because the installed slither was broken (module missing).
 
@@ -38,7 +38,7 @@ The numbers in results/gas.csv and size.csv reproduce exactly. They do not suppo
 - F14 Deployment cost and LOC are not comparable. Token only deployment ignores registry, compliance, validators and per participant OnchainIDs. Full stack: 2.38M, 2.39M, 3.90M, 3.53M gas. Onboarding one participant: 0, 52.6k, 573.7k (plus 120k per claim), 52.6k gas.
 
 ### Low
-- F15 REPORT.md overstates invariant volume (2,560,000 calls "per standard" is 640,000, the four standard total) and claims a frozen lot invariant that does not exist.
+- F15 REPORT.md overstated invariant volume. The current run has 16 invariants at 320,000 calls each. The claim that no frozen lot invariant exists is wrong. invariant_FrozenLotImmovable exists in test/invariant/LotTokenInvariant.t.sol.
 - F16 Paper draft inconsistencies with the harness: EVM Paris versus cancun in foundry.toml, method names splitLot, mergeLots, transferLotWithClaim versus split, merge, transferLot, "freezeLot(lotId, true)".
 - F17 Slither: no true positives. Every reported item is a false positive, low value or style (triage table in threat-model.md). It did not detect F1 to F5. Details in threat-model.md.
 - F18 Reentrancy through ERC-1155 receiver hooks is possible (retire, split, transfer, freeze and mint re-entry succeeded) but accounting invariants held in every mode tried. No receiver hooks exist on 1400 and 3643.
@@ -58,7 +58,7 @@ Cross back end, cross chain id, same contract and cross lot claim replay are rej
 | ERC-1400 split cost is due to iterative partition creation | PARTIAL | True mechanism, but the partition registry arrays are harness choices |
 | Claim ingestion costs the same on all standards, so crypto overhead is standard independent | PARTIAL | True but tautological: one shared inherited function |
 | Invariants verify mass conservation | PARTIAL | They check counters and metadata, not holder balances. Holds only for the ILotToken path |
-| Invariants verify frozen lot immovability and total restriction of unverified actors | UNSUPPORTED | No frozen invariant exists. Bypasses F3, F4, F5 exist |
+| Invariants verify frozen lot immovability and total restriction of unverified actors | SUPPORTED | invariant_FrozenLotImmovable exists in test/invariant/LotTokenInvariant.t.sol and is included in the 16 invariant run. Separate bypass findings F3, F4, F5 remain |
 | Bytecode and headroom are comparable across standards | PARTIAL | Token contract only, with 3643 and 7518 simplified. Real headroom would be smaller for them |
 | ERC-7518 has Review status, ERC-3643 and ERC-1155 are Final | SUPPORTED | Local ERCS headers read. The live 7518 page text differs from the local copy and its live status is UNKNOWN. 3643 Final is also stated on the Hacken page (opened) |
 | ERC-1400 is a closed GitHub issue 1411, never an EIP | UNVERIFIED | Not checked by me |
@@ -106,8 +106,8 @@ This is test coverage, not an audit. Details per threat are in threat-model.md (
 | | Before | After |
 |---|---|---|
 | Shipped suite (`forge test`) | 103 | 103 |
-| Eval suite (`FOUNDRY_CONFIG=eval/foundry.toml forge test`) | 40 | 96 |
-| Total | 143 | 199 |
+| Eval suite (`FOUNDRY_CONFIG=eval/foundry.toml forge test`) | 40 | 105 |
+| Total | 143 | 208 |
 
 New eval test files: Edge (23 tests), Interfaces (5), Events (12), Dos (14), Differential (2), plus Halmos.t.sol with symbolic `check_` properties that forge does not count.
 
@@ -121,10 +121,10 @@ New eval test files: Edge (23 tests), Interfaces (5), Events (12), Dos (14), Dif
 
 ### Static and symbolic tools
 - Slither rerun on the current sources: results/eval/slither-rerun-2026-12-04. No High findings. Four extra detector results compared with the first run, all triaged low in threat-model.md.
-- Halmos 0.3.3, bounded verification (not an audit), current scope as of 5 Dec 2026: 11 symbolic checks per back end plus 3 additional ERC-3643 controls checks (47 total) on ERC-1155, ERC-1400, ERC-3643 and ERC-7518. Properties: 2-, 3- and 4-way split/merge mass conservation, "a frozen lot never moves" through the back end's own entry points (ERC-3643 has only `transferLot`), 2-way split/merge with uint128 masses at or above 2^64, two fixed multi-step call chains (split-then-merge; freeze, blocked transfer, unfreeze, allowed transfer), and on ERC-3643 only: pause blocks transfer/split/merge/retire and sender address/partial freezes block `transferLot`. All 47 pass unmutated. Bounds: `--loop 4` (loop 3 errors on 4-element arrays), one holder, fixed actors, mass <= type(uint128).max with totalActiveMass capped there; sequence checks cover up to 4 state-changing calls after mint. 13 earlier mutants plus 9 extension mutants (S4, M4, LS, LM, SM, UF, PAUSE, ADDR, PARTIAL) each produced a counterexample and were reverted; `git diff -- src` is empty. A redundancy probe shows ERC-7518's freeze is enforced by multiple layers (results/eval/halmos.txt).
+- Halmos 0.3.3, bounded verification (not an audit), current scope as of 5 Dec 2026: 11 symbolic checks per back end plus 3 additional ERC-3643 controls checks (47 across the four backends) on ERC-1155, ERC-1400, ERC-3643 and ERC-7518, plus 2 base contracts for 51 total. Properties: 2-, 3- and 4-way split/merge mass conservation, "a frozen lot never moves" through the back end's own entry points (ERC-3643 has only `transferLot`), 2-way split/merge with uint128 masses at or above 2^64, two fixed multi-step call chains (split-then-merge; freeze, blocked transfer, unfreeze, allowed transfer), and on ERC-3643 only: pause blocks transfer/split/merge/retire and sender address/partial freezes block `transferLot`. All 51 pass unmutated. Bounds: `--loop 4` (loop 3 errors on 4-element arrays), one holder, fixed actors, mass <= type(uint128).max with totalActiveMass capped there; sequence checks cover up to 4 state-changing calls after mint. 13 earlier mutants plus 9 extension mutants (S4, M4, LS, LM, SM, UF, PAUSE, ADDR, PARTIAL) each produced a counterexample and were reverted; `git diff -- src` is empty. A redundancy probe shows ERC-7518's freeze is enforced by multiple layers (results/eval/halmos.txt).
   - Superseded earlier scope: the first 20 checks (5 per back end) covered 2- and 3-way split/merge, masses below 2^64 and single-step frozen-lot checks; the 3 earlier non-vacuity breaks there were parent mass not zeroed, merged mass +1 and a removed isFrozen guard. Those results remain in results/eval/halmos.txt but no longer describe the current bound.
   - Not covered: arrays of 5 or more, 3-/4-way operations above 2^64, overflow behaviour above type(uint128).max, ERC-7518 address freezes, forceTransfer, vouchers, operator/approved transfers, claim gating, ERC-1400 partitions other than bytes32(lotId), reentrancy, partial-freeze amounts smaller than the whole balance, arbitrary interleavings or invariant-depth campaigns. Pause and address/partial freezes are covered on ERC-3643 only. This is bounded verification, not an audit.
-  - Re-run: `FOUNDRY_CONFIG=eval/foundry.toml forge build --ast`, then for each contract `FOUNDRY_CONFIG=eval/foundry.toml halmos --root . --forge-build-out results/eval/out --contract <C> --loop 4 --solver-timeout-assertion 0`.
+  - Re-run: `FOUNDRY_CONFIG=eval/foundry.toml forge build --ast --force`, then for each contract `FOUNDRY_CONFIG=eval/foundry.toml halmos --root . --forge-build-out results/eval/out --contract <C> --solver-timeout-assertion 0`, adding `--loop 4` for Halmos1155Wide, Halmos1400, Halmos3643 and Halmos7518. The force flag is needed on a warm cache.
 - Echidna, Medusa and Mythril were not installed and nothing was installed.
 
 ### Finding

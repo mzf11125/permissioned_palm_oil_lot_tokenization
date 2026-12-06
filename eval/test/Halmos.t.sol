@@ -5,7 +5,9 @@ import "./Fixture.sol";
 
 /// Symbolic properties for Halmos (`check_` prefix, so forge test does not run them and they do not
 /// change the forge test count). Run:
-///   FOUNDRY_CONFIG=eval/foundry.toml halmos --root . --contract HalmosMassTest --solver-timeout-assertion 0
+///   FOUNDRY_CONFIG=eval/foundry.toml forge build --ast --force
+///   FOUNDRY_CONFIG=eval/foundry.toml halmos --root . --forge-build-out results/eval/out --contract HalmosMassTest --solver-timeout-assertion 0
+///   Add --loop 4 for Halmos1155Wide, Halmos1400, Halmos3643 and Halmos7518. HalmosMassTest and HalmosFrozenTest need no --loop.
 /// Properties: split and merge conserve mass exactly, for ALL masses, on the shared accounting code.
 /// Bounded: split into exactly 2 children and merge of exactly 2 lots (loop bound 2), mass below 2^64.
 contract HalmosMassTest is EvalFixture {

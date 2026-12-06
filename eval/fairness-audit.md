@@ -4,9 +4,11 @@ Scope: src/ at commit e9b280d on branch main. Evidence: eval/test/*.t.sol (all p
 
 ## 1. Rerun of the gas script
 
-I copied src, test, script and lib to a scratch directory and ran script/run_benchmarks.py there. results/gas.csv and results/size.csv were byte identical to the committed files (diff printed nothing). The numbers are deterministic and reproducible. The unit suite gives 38 passed. The invariant suite gives 8 passed at 10,000 runs and 320,000 calls per invariant.
+I copied src, test, script and lib to a scratch directory and ran script/run_benchmarks.py there. results/gas.csv and results/size.csv were byte identical to the committed files (diff printed nothing). The numbers are deterministic and reproducible. The unit suite gives 38 passed. The invariant suite gives 16 passed (4 per back end) at 10,000 runs and 320,000 calls per invariant, so 1,280,000 calls per back end.
 
 ## 2. Measurement defects (apply to every column)
+
+Note: figures in this section predate the current results files, see results/gas.csv and results/size.csv
 
 | # | Defect | Evidence | Effect |
 |---|---|---|---|
@@ -15,8 +17,8 @@ I copied src, test, script and lib to a scratch directory and ran script/run_ben
 | M3 | One sample per operation, one lot shape (1000 kg, 3 children, 2 inputs) | | No variance, no scaling curve |
 | M4 | size.csv "DeploymentGas" and "DeployedBytecode" cover the token contract only. ERC-3643 also needs IdentityRegistry, Compliance and one OnchainID per actor. ERC-1400 needs a validator. ERC-7518 needs a voucher validator | results/eval/deployment-components.txt | Full stack deployment gas: ERC-1155 2,382,745. ERC-1400 2,394,108 (2,197,877 + 196,231). ERC-3643 3,896,195 (3,207,219 + 354,182 + 334,794) plus 416,675 per onboarded actor. ERC-7518 3,530,794 (3,093,944 + 436,850) |
 | M5 | LOC counts non empty lines including comments, and each row sums a different set of files (3643 includes registry, compliance, OnchainID and five interfaces) | script/run_benchmarks.py | LOC is not comparable across rows |
-| M6 | REPORT.md says 2,560,000 fuzz calls per standard. The run shows 2 invariants x 320,000 calls = 640,000 per standard, 2,560,000 only as the four-standard total | forge output | Overstated 4x |
-| M7 | REPORT.md says the invariants verify "immovability of frozen lots". The invariants are MassConservation, TotalRetiredAccounting (1155 only) and NoUnverifiedHolderOwnsTokens. There is no frozen lot invariant. MassConservation compares counters and lot metadata, never holder balances | test/invariant/LotTokenInvariant.t.sol | Claim unsupported, and balance versus metadata drift is invisible to it (see F5 in REPORT.md) |
+| M6 | REPORT.md says 2,560,000 fuzz calls per standard. The current run has 4 invariants per back end, each 10,000 runs at depth 32 = 320,000 calls, so 1,280,000 per back end and 5,120,000 across the four. The old 2,560,000 per standard figure was overstated | forge output | Overstated 2x per standard |
+| M7 | REPORT.md says the invariants verify "immovability of frozen lots". The current suite includes invariant_FrozenLotImmovable at test/invariant/LotTokenInvariant.t.sol lines 60 and 126. MassConservation compares counters and lot metadata, never holder balances | test/invariant/LotTokenInvariant.t.sol | Claim supported for frozen lots, and balance versus metadata drift is invisible to MassConservation (see F5 in REPORT.md) |
 
 ## 3. Semantic gaps between back ends
 
@@ -33,6 +35,8 @@ I copied src, test, script and lib to a scratch directory and ran script/run_ben
 | Holder registry bookkeeping | none | partition arrays (first holder only) | hasHeldTokens counter in Compliance | none |
 
 ## 4. Gas gap explanations
+
+Note: figures in this section predate the current results files, see results/gas.csv and results/size.csv
 
 Isolated numbers are from results/eval/gas-isolated.csv. Differences between columns are unaffected by the constant 21,000.
 
@@ -62,7 +66,7 @@ ERC-1400
 - partitionsOf is wrong for receivers of transfers.
 
 ERC-7518
-- The local spec copy (ERCS/erc-7518.md, status Review) says safeTransferFrom MUST call canTransfer. The harness uses OpenZeppelin's safeTransferFrom unmodified, so it does not.
+- The local spec copy (ERCS/erc-7518.md, an external checkout not in this repo, status Review) says safeTransferFrom MUST call canTransfer. The harness uses OpenZeppelin's safeTransferFrom unmodified, so it does not.
 - The spec says forceTransfer MUST revert if from is not frozen and MUST bypass restrictions. The harness does the opposite on both counts.
 - payout, batchPayout, wrapping and unFreeze (named unfreezeAddress here) are absent.
 - The voucher is a raw signed hash of (from, to, id, amount, chainid) with no nonce, no expiry, no token address. transferLot passes empty data, so a voucher can never be presented through the unified interface. The voucher branch is unreachable in every benchmarked call. usedVouchers is declared and never written.

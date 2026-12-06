@@ -20,10 +20,10 @@ This report details the resolution of all findings raised during the hostile rev
 | F12 | Medium | Fixed | Added ERC-20 Transfer event emissions on split and merge in ERC3643LotToken. Standardized accounting across implementations | ERC3643LotToken.sol |
 | F13 | Medium | Fixed | Enforced validator verification on split, merge, and retire in ERC-1400 and ERC-3643. Enforced address freeze checks on split, merge, and retire in ERC-3643 | AccessTest.test_regression_revokedHolderBlockedOnSplitMergeRetire, AccessTest.test_regression_frozenAddressBlockedOnBoth_3643_and_7518 |
 | F14 | Medium | Fixed | Measured and reported single-token deployment gas, full-stack deployment gas (including auxiliary registries and validators), and participant onboarding gas in results/size.csv | DeploymentGasTest, results/size.csv |
-| F15 | Low | Fixed | Corrected invariant call counts to 640,000 calls per standard (2,560,000 total calls across four standards). Added invariant_FrozenLotImmovable and invariant_HolderBalancesSumToLotMass | LotTokenInvariantTest, LotTokenHandler.sol |
+| F15 | Low | Fixed | Corrected invariant call counts to 16 invariant functions with 320,000 calls each, 1,280,000 per backend and 5,120,000 across four backends. Added invariant_FrozenLotImmovable and invariant_HolderBalancesSumToLotMass | ERC1155InvariantTest, ERC1400InvariantTest, ERC3643InvariantTest, ERC7518InvariantTest, LotTokenHandler.sol |
 | F16 | Low | Fixed | Corrected paper and report inconsistencies. Standardized on Cancun EVM and exact method names (split, merge, retire, transferLot, freeze, unfreeze) | README.md, REPORT.md |
 | F17 | Low | Fixed | Evaluated static analyzer reports and confirmed zero true-positive vulnerabilities remain | threat-model.md review |
-| F18 | Low | Fixed | Verified that invariant mass conservation holds under all ERC-1155 reentrant receiver scenarios | ReentrancyTest.sol, LotTokenInvariantTest |
+| F18 | Low | Fixed | Verified that invariant mass conservation holds under all ERC-1155 reentrant receiver scenarios | eval/test/Reentrancy.t.sol, ERC1155InvariantTest |
 
 ## Detailed Breakdown of Fixes
 
@@ -59,7 +59,7 @@ This report details the resolution of all findings raised during the hostile rev
 * Changes in `LotTokenInvariant.t.sol`:
   * Added `invariant_HolderBalancesSumToLotMass()` across all four standards.
   * Added `invariant_FrozenLotImmovable()` across all four standards.
-  * Corrected call accounting documentation to accurately report 640,000 calls per standard (2,560,000 total calls across four standards).
+  * Corrected call accounting documentation to report 16 invariant functions with 320,000 calls each, 1,280,000 per backend and 5,120,000 across four backends.
 
 ### 4. Isolated Benchmarks, Multi-Shape Profiling, and Cold/Warm Profiling (F7)
 
@@ -147,10 +147,10 @@ To verify that all unit tests, regression suites, and benchmarks pass:
 # 1. Run unit test suite (38 tests)
 forge test --match-path "test/unit/*"
 
-# 2. Run evaluation regression test suite (40 tests)
+# 2. Run evaluation regression test suite (105 tests)
 FOUNDRY_CONFIG=eval/foundry.toml forge test
 
-# 3. Run invariant test suite (8 invariants, 640k calls per standard)
+# 3. Run invariant test suite (16 invariants, 320k calls per function)
 FOUNDRY_INVARIANT_RUNS=10000 forge test --match-path "test/invariant/*"
 
 # 4. Regenerate benchmark tables in isolated transactions

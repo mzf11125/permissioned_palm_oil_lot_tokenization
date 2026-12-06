@@ -4,6 +4,8 @@ Rules: every measured number comes from a file named in the row. Web facts cite 
 
 ## Measured integration effort (from this harness, so a lower bound for 3643 and 7518)
 
+Note: figures in this section predate the current results files, see results/gas.csv and results/size.csv
+
 | Item | ERC-1155 | ERC-1400 | ERC-3643 | ERC-7518 |
 |---|---|---|---|---|
 | Non empty LOC of the standard specific folder (src/standards/*, my count) | 91 | 235 (incl. validator) | 423 (incl. registry, compliance, OnchainID) | 293 (incl. voucher validator) |
