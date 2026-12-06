@@ -140,7 +140,7 @@ Operation gas benchmarks run under transaction isolation (\texttt{forge test --i
 
 \section{Benchmark Results}
 
-Tables \ref{tab:deploy} and \ref{tab:ops} compile contract bytecode sizes, EIP-170 headroom, deployment costs, and operational gas expenditures across 103 Foundry tests (38 unit, 16 invariant, 49 benchmark) in \texttt{results/size.csv} and \texttt{results/gas.csv}. All backends stay within the 24,576 byte limit. Token deployment ranges from 2,684,513 to 3,812,175 gas, full stack from 2,705,544 to 4,698,928 gas, and onboarding from zero for ERC-1155 to 467,360 gas for ERC-3643 style. Cold transfer ranges from 67,800 gas for ERC-1155 to 149,429 gas for ERC-3643 style, and a 5 way split reaches 1,026,721 gas for ERC-1400. Gas gaps partly reflect harness bookkeeping, so these figures characterise this implementation rather than rank the standards.
+Tables \ref{tab:deploy} and \ref{tab:ops} compile contract bytecode sizes, EIP-170 headroom, deployment costs, and operational gas expenditures across 103 Foundry tests (38 unit, 16 invariant, 49 benchmark) (deployed bytecode from \texttt{forge build --sizes}, gas from \texttt{results/size.csv} and \texttt{results/gas.csv}). All backends stay within the 24,576 byte limit. Token deployment ranges from 2,684,513 to 3,812,175 gas, full stack from 2,705,544 to 4,698,928 gas, and onboarding from zero for ERC-1155 to 467,360 gas for ERC-3643 style. Cold transfer ranges from 67,800 gas for ERC-1155 to 149,429 gas for ERC-3643 style, and a 5 way split reaches 1,026,721 gas for ERC-1400. Gas gaps partly reflect harness bookkeeping, so these figures characterise this implementation rather than rank the standards.
 
 \begin{table}[htbp]
 \caption{Deployment footprint and setup cost (ERC-3643 and ERC-7518 columns represent simplified style backends)}
@@ -152,8 +152,8 @@ Tables \ref{tab:deploy} and \ref{tab:ops} compile contract bytecode sizes, EIP-1
 \toprule
 Metric & ERC-1155 & ERC-1400 & ERC-3643* & ERC-7518* \\
 \midrule
-Deployed Bytecode (bytes) & 12,757 & 12,657 & 15,008 & 18,176 \\
-EIP-170 Headroom (bytes) & 11,819 & 11,919 & 9,568 & 6,400 \\
+Deployed Bytecode (bytes) & 12,757 & 12,657 & 15,069 & 18,176 \\
+EIP-170 Headroom (bytes) & 11,819 & 11,919 & 9,507 & 6,400 \\
 Token Deployment Gas & 2,705,553 & 2,684,513 & 3,224,511 & 3,812,175 \\
 Full-Stack Deployment Gas & 2,705,544 & 2,880,731 & 3,979,427 & 4,698,928 \\
 Participant Onboarding Gas & 0 & 26,663 & 467,360 & 26,665 \\
@@ -187,6 +187,7 @@ Lifecycle Operation & ERC-1155 & ERC-1400 & ERC-3643* & ERC-7518* \\
 \texttt{acceptSignedClaim} (EIP-712 cold) & 107,423 & 107,504 & 107,412 & 107,539 \\
 \bottomrule
 \multicolumn{5}{l}{\scriptsize All values are gas measured in isolated transactions.}\\
+\multicolumn{5}{l}{\scriptsize Cold claim gas differs by 1 to 3 between runs.}\\
 \multicolumn{5}{l}{\scriptsize *Columns represent simplified style backends.}
 \end{tabular}
 \end{table}
@@ -225,7 +226,7 @@ Deployed bytecode & 16,585 bytes \\
 
 \subsection{Invariant Verification Outcomes}
 
-Invariant fuzzing uses 10,000 runs at depth 32 per function, 320,000 calls per standard, across 16 functions and five properties. Mass balance, holder balance integrity, and freeze immutability passed on all four backends. Unit and regression suites cover unauthorized transfers and 40 findings tests. With 56 added security tests the eval suite reaches 105 passing tests, while the shipped suite remains at 103. One test shows that the ERC-3643 style holder cap never frees the slot of a past holder. The binding module adds nine tests for acceptance, enforcement, expiry, nonce replay, invalid signature, wrong plot and lot binding, and script agreement. Slither was run. Bounded Halmos 0.3.3 checked mass and frozen lot properties within explicit bounds (2, 3 and 4 way split and merge, uint128 masses up to $2^{128}-1$ for 2 way operations, one holder, histories of at most four state changing steps), all 47 checks passed, and nine deliberate source mutations each gave a counterexample and were reverted. This is test coverage and bounded verification, not an audit or compliance claim. It does not cover larger arrays, high mass three or four way operations, overflow, vouchers, operator transfers, arbitrary interleavings, or geospatial correctness. Reentrancy through ERC-1155 receiver hooks remains possible.
+Invariant fuzzing uses 10,000 runs at depth 32 per function, 320,000 calls per standard, across 16 functions and five properties. Mass balance, holder balance integrity, and freeze immutability passed on all four backends. Unit and regression suites cover unauthorized transfers and 40 findings regression tests. The eval suite has 105 passing tests, up from 96 before the binding module, which adds 9 tests. The shipped suite has 103 passing tests. One test shows that the ERC-3643 style holder cap never frees the slot of a past holder. The binding module adds nine tests for acceptance, enforcement, expiry, nonce replay, invalid signature, wrong plot and lot binding, and script agreement. Slither was run. Bounded Halmos 0.3.3 checked mass and frozen lot properties within explicit bounds (2, 3 and 4 way split and merge, uint128 masses up to $2^{128}-1$ for 2 way operations, one holder, histories of at most four state changing steps), all 47 checks passed, and \texttt{results/eval/halmos.txt} reports 13 distinct hand picked mutants in its first campaign and 22 named deliberate breaks across all sections, each with a counterexample and a revert. This is test coverage and bounded verification, not an audit or compliance claim. It does not cover larger arrays, high mass three or four way operations, overflow, vouchers, operator transfers, arbitrary interleavings, or geospatial correctness. Reentrancy through ERC-1155 receiver hooks remains possible.
 
 \section{Discussion and Feasibility}
 

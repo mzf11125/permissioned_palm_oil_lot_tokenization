@@ -24,7 +24,7 @@ SVG = HERE / "fig-data-model.svg"
 PDF = HERE / "fig-data-model.pdf"
 
 # Canvas sized to the compact diagram so LaTeX does not leave tall white space.
-W, H = 276.0, 210.0
+W, H = 252.0, 170.0
 
 BLACK = "black"
 WHITE = "white"
@@ -38,10 +38,10 @@ def esc(value: str) -> str:
 
 
 def label(x: float, y: float, value: str, bold: bool = False,
-          anchor: str = "start", size: float = 8) -> str:
+          anchor: str = "start", size: float = 7.5) -> str:
     weight = ' font-weight="bold"' if bold else ""
     return (
-        f'<text x="{x}" y="{y}" text-anchor="{anchor}" font-family="Helvetica" '
+        f'<text x="{x}" y="{y}" text-anchor="{anchor}" font-family="Helvetica, Arial, sans-serif" '
         f'font-size="{size}"{weight} fill="{BLACK}">{esc(value)}</text>'
     )
 
@@ -50,8 +50,8 @@ def field(x: float, y: float, w: float, name: str, on_chain: bool = False) -> st
     fill = ON_CHAIN if on_chain else WHITE
     return (
         f'<rect x="{x}" y="{y}" width="{w}" height="{ROW_H}" fill="{fill}" '
-        f'stroke="{BLACK}" stroke-width="0.5"/>'
-        + label(x + 4, y + 8.0, name)
+        f'stroke="{BLACK}" stroke-width="0.6"/>'
+        + label(x + 3, y + 8.0, name)
     )
 
 
@@ -105,12 +105,12 @@ def main() -> None:
         '<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" '
         'markerWidth="4" markerHeight="4" orient="auto">'
         f'<path d="M 0 0 L 10 5 L 0 10 z" fill="{BLACK}"/></marker></defs>',
-        label(W / 2, 20, "Solidity lot and claim structures", bold=True, anchor="middle", size=9),
+        label(W / 2, 10, "Solidity lot and claim structures", bold=True, anchor="middle", size=8),
     ]
 
-    left_x, center_x, right_x = 2.0, 81.0, 186.0
-    left_w, center_w, right_w = 73.0, 99.0, 88.0
-    top = 40.0
+    left_x, center_x, right_x = 1.0, 77.0, 171.0
+    left_w, center_w, right_w = 68.0, 86.0, 80.0
+    top = 20.0
 
     left_svg, left_h = class_box(
         left_x, top, left_w, "ComplianceClaim",
@@ -134,15 +134,15 @@ def main() -> None:
 
     # Both signed claims feed the on chain lot record through the clear gaps.
     s.append(association([(left_x + left_w, top + 20),
-                          (left_x + left_w + 3, top + 20),
-                          (left_x + left_w + 3, top + 66),
+                          (left_x + left_w + 4, top + 20),
+                          (left_x + left_w + 4, top + 66),
                           (center_x, top + 66)]))
     s.append(association([(right_x, top + 99),
-                          (right_x - 3, top + 99),
-                          (right_x - 3, top + 60),
+                          (right_x - 4, top + 99),
+                          (right_x - 4, top + 60),
                           (center_x + center_w, top + 60)]))
 
-    s.append(label(W / 2, H - 14,
+    s.append(label(W / 2, H - 3,
                    "Lot is on chain, claim fields are signed off chain",
                    anchor="middle"))
     s.append("</svg>")
@@ -152,7 +152,14 @@ def main() -> None:
         "import cairosvg,sys;"
         "cairosvg.svg2pdf(url=sys.argv[1],write_to=sys.argv[2])"
     )
-    subprocess.run(["/usr/bin/python3", "-c", converter, str(SVG), str(PDF)], check=True)
+    raw = PDF.with_suffix(".raw.pdf")
+    subprocess.run(["/usr/bin/python3", "-c", converter, str(SVG), str(raw)], check=True)
+    # Rewrite with Ghostscript (PDF 1.4) to drop the cairo transparency page group,
+    # which triggers the pdfTeX warning about multiple page groups. Fonts stay embedded.
+    subprocess.run(["gs", "-q", "-dNOPAUSE", "-dBATCH", "-sDEVICE=pdfwrite",
+                    "-dCompatibilityLevel=1.4", "-dEmbedAllFonts=true",
+                    "-dSubsetFonts=true", f"-sOutputFile={PDF}", str(raw)], check=True)
+    raw.unlink()
     print("wrote", SVG)
     print("wrote", PDF)
 
