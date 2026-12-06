@@ -15,7 +15,7 @@ import subprocess
 HERE = Path(__file__).resolve().parent
 SVG = HERE / "fig-process-flow.svg"
 PDF = HERE / "fig-process-flow.pdf"
-W, H = 504.0, 258.0
+W, H = 516.0, 198.0
 
 OUTSIDE = "white"
 TRACKED = "#e6e6e6"
@@ -67,6 +67,21 @@ STEPS = [
     (10, "Retire or", "export", "retire on chain"),
 ]
 
+BW, BH = 94.0, 52.0          # box size in pt (figure is drawn at its printed width)
+GAP = (W - 1.0 - 5 * BW) / 4  # equal gaps between the five boxes
+X0 = 0.5
+
+
+def step_box(x: float, y: float, step) -> list:
+    number, line1, line2, tag = step
+    fill = OUTSIDE if tag == "outside" else TRACKED
+    return [
+        rect(x, y, BW, BH, fill),
+        text(x + 5, y + 14, f"{number}. {line1}", 8.5, True),
+        text(x + 5, y + 26, line2, 8),
+        text(x + 5, y + 42, tag, 7.5, fill=GRAY),
+    ]
+
 
 def main() -> None:
     s = [
@@ -75,49 +90,42 @@ def main() -> None:
         '<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" '
         'markerWidth="5" markerHeight="5" orient="auto">'
         f'<path d="M 0 0 L 10 5 L 0 10 z" fill="{GRAY}"/></marker></defs>',
-        text(W / 2, 14, "Palm oil process flow and token layer coverage", 9, True, "middle"),
+        text(W / 2, 10, "Palm oil process flow and token layer coverage", 9.5, True, "middle"),
     ]
 
     # Top row steps 1 to 5, left to right.
-    top_y = 28
-    xs = [4, 104, 204, 304, 404]
+    top_y = 19.0
+    xs = [X0 + i * (BW + GAP) for i in range(5)]
     for i, x in enumerate(xs):
-        number, line1, line2, tag = STEPS[i]
-        fill = OUTSIDE if tag == "outside" else TRACKED
-        s.append(rect(x, top_y, 92, 58, fill))
-        s.append(text(x + 4, top_y + 13, f"{number}. {line1}", 8, True))
-        s.append(text(x + 4, top_y + 25, line2, 8))
-        s.append(text(x + 4, top_y + 43, tag, 7, fill=GRAY))
+        s += step_box(x, top_y, STEPS[i])
         if i < 4:
-            s.append(arrow(x + 92, top_y + 29, xs[i + 1], top_y + 29))
+            s.append(arrow(x + BW, top_y + BH / 2, xs[i + 1], top_y + BH / 2))
 
     # Wrap from step 5 down to step 6, then steps 6 to 10 right to left.
-    bottom_y = 118
-    bottom_xs = [404, 304, 204, 104, 4]
-    s.append(arrow(450, top_y + 58, 450, bottom_y))
+    bottom_y = 97.0
+    bottom_xs = xs[::-1]
+    mid5 = xs[4] + BW / 2
+    s.append(arrow(mid5, top_y + BH, mid5, bottom_y))
     for i, x in enumerate(bottom_xs):
-        number, line1, line2, tag = STEPS[5 + i]
-        fill = OUTSIDE if tag == "outside" else TRACKED
-        s.append(rect(x, bottom_y, 92, 58, fill))
-        s.append(text(x + 4, bottom_y + 13, f"{number}. {line1}", 8, True))
-        s.append(text(x + 4, bottom_y + 25, line2, 8))
-        s.append(text(x + 4, bottom_y + 43, tag, 7, fill=GRAY))
+        s += step_box(x, bottom_y, STEPS[5 + i])
         if i < 4:
-            s.append(arrow(x, bottom_y + 29, bottom_xs[i + 1] + 92, bottom_y + 29))
+            s.append(arrow(x, bottom_y + BH / 2, bottom_xs[i + 1] + BW, bottom_y + BH / 2))
 
     # Prior geospatial layer supplies the signed verdict consumed at the claim gate.
-    s.append(rect(368, 198, 128, 28, PRIOR, BLACK, "3 2"))
-    s.append(text(374, 209, "Prior geospatial layer", 7.5, True))
-    s.append(text(374, 220, "signed EUDR verdict", 7.5))
-    s.append(arrow(432, 198, 450, 176, "4 2"))
+    px, py, pw, ph = W - 0.5 - 132, 168.0, 132.0, 29.0
+    s.append(rect(px, py, pw, ph, PRIOR, BLACK, "3 2"))
+    s.append(text(px + 6, py + 12, "Prior geospatial layer", 8, True))
+    s.append(text(px + 6, py + 23, "signed EUDR verdict", 8))
+    s.append(arrow(mid5, py, mid5, bottom_y + BH, "4 2"))
 
-    # Legend placed below the prior layer box so nothing overlaps.
-    s.append(rect(4, 236, 12, 10, OUTSIDE))
-    s.append(text(20, 244, "outside token tracking", 7.5))
-    s.append(rect(164, 236, 12, 10, TRACKED))
-    s.append(text(180, 244, "tracked on chain", 7.5))
-    s.append(arrow(300, 241, 316, 241, "4 2"))
-    s.append(text(320, 244, "prior signed verdict", 7.5))
+    # Legend sits level with the prior layer box, left of it.
+    ly = 177.0
+    s.append(rect(0.5, ly, 12, 10, OUTSIDE))
+    s.append(text(18, ly + 8, "outside token tracking", 8))
+    s.append(rect(128, ly, 12, 10, TRACKED))
+    s.append(text(146, ly + 8, "tracked on chain", 8))
+    s.append(arrow(240, ly + 5, 258, ly + 5, "4 2"))
+    s.append(text(264, ly + 8, "prior signed verdict", 8))
 
     s.append("</svg>")
     SVG.write_text("\n".join(s) + "\n", encoding="utf-8")

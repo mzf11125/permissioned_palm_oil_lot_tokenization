@@ -74,8 +74,8 @@ Every numeric value appearing in [`paper/main.tex`](file:///home/zidan/Documents
 | ERC-1400 Full-Stack Deployment Gas | 2,880,731 gas | Table I, Sec. V-A | `results/size.csv` | Token contract plus mock validator deployment gas |
 | ERC-1400 In-Harness Onboarding Gas | 26,663 gas | Table I, Sec. V-A, VI-B, VII | `results/size.csv` | In-harness validator mapping update gas |
 | ERC-1400 Isolated Onboarding Gas | 52,555 gas | Sec. V-A, VI-B | `results/eval/onboarding-gas.txt` | Isolated transaction onboarding with intrinsic gas |
-| ERC-3643 Deployed Bytecode Size | 15,008 B | Table I, Sec. V-A | `results/size.csv` | Deployed bytecode of `ERC3643LotToken` |
-| ERC-3643 EIP-170 Headroom | 9,568 B | Table I, Sec. V-A | `results/size.csv` | 24,576 B - 15,008 B |
+| ERC-3643 Deployed Bytecode Size | 15,069 B | Table I, Sec. V-A | `forge build --sizes` | Deployed bytecode of `ERC3643LotToken` from the 6 Dec 2026 build. `results/size.csv` is stale for this row. |
+| ERC-3643 EIP-170 Headroom | 9,507 B | Table I, Sec. V-A | `forge build --sizes` | 24,576 B - 15,069 B. `results/size.csv` is stale for this row. |
 | ERC-3643 Token Deployment Gas | 3,224,511 gas | Table I, Sec. V-A | `results/size.csv` | Standalone token contract deployment gas |
 | ERC-3643 Full-Stack Deployment Gas | 3,979,427 gas | Table I, Sec. V-A | `results/size.csv` | Token + Compliance + Identity Registry deployment gas |
 | ERC-3643 In-Harness Onboarding Gas | 467,360 gas | Table I, Sec. V-A, VI-B, VII | `results/size.csv` | In-harness OnchainID deployment and registration gas |
@@ -99,6 +99,8 @@ Every numeric value appearing in [`paper/main.tex`](file:///home/zidan/Documents
 | `transferLot` Cold | 67,800 / 118,400 / 149,429 / 89,969 | Table I, Sec. V-B, VI-C | `results/gas.csv` | Custodial transfer to verified recipient |
 | `transferLot` Warm Repeat | 48,697 / 54,930 / 85,720 / 70,866 | Table I | `results/gas.csv` | Warm state repeat transfer gas |
 | `acceptSignedClaim` Cold (EIP-712) | 107,423 / 107,504 / 107,412 / 107,539 | Table I, Sec. V-B | `results/gas.csv` | Off-chain signed EIP-712 claim ingestion gas |
+
+Note on stale size source. `results/size.csv` reports 15,008 B and 9,568 B headroom for `ERC3643LotToken`. `forge build --sizes` on 6 Dec 2026 reports 15,069 B runtime size and 9,507 B runtime margin for that token, and 16,585 B for `GeospatialClaimToken`, a 1,516 B delta. The paper uses the forge values. The other three token runtime sizes and margins in the table above match the forge output.
 
 ---
 
