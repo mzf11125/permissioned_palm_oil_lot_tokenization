@@ -1,72 +1,73 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="516.0pt" height="182.5pt" viewBox="0 0 516.0 182.5">
-<rect width="516.0" height="182.5" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="516.0pt" height="198.5pt" viewBox="0 0 516.0 198.5">
+<rect width="516.0" height="198.5" fill="#ffffff"/>
 <rect x="0.5" y="0.5" width="515.0" height="17" rx="3" fill="#242424" stroke="#000000" stroke-width="1"/>
 <text x="258.0" y="12.5" font-family="Helvetica, Arial, sans-serif" font-size="8.5" font-weight="bold" text-anchor="middle" fill="#ffffff">Comparison of Ethereum Token Standards for Physical Commodity Lot Traceability</text>
-<rect x="0.5" y="22.0" width="124.5" height="160.0" rx="3" fill="#fafafa" stroke="#000000" stroke-width="1"/>
+<rect x="0.5" y="22.0" width="124.5" height="176.0" rx="3" fill="#fafafa" stroke="#000000" stroke-width="1"/>
 <rect x="0.5" y="22.0" width="124.5" height="25" rx="3" fill="#ebebeb" stroke="#000000" stroke-width="1"/>
 <text x="62.75" y="33.0" font-family="Helvetica, Arial, sans-serif" font-size="8" font-weight="bold" text-anchor="middle" fill="#000000">ERC-1155 Multi-Token</text>
-<text x="62.75" y="43.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="middle" fill="#4f4f4f">Status: Final (2018)</text>
+<text x="62.75" y="43.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="middle" fill="#000000">Status: Final (2018)</text>
 <text x="6.5" y="59.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="bold" text-anchor="start" fill="#000000">State Architecture</text>
-<text x="6.5" y="69.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#242424">• Nested mapping by ID</text>
-<text x="6.5" y="79.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#242424">•</text>
-<text x="13.5" y="79.0" font-family="Courier, monospace" font-size="7" text-anchor="start" fill="#242424">id ⇒ (acct ⇒ bal)</text>
+<text x="6.5" y="69.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#000000">• Nested mapping by ID</text>
+<text x="6.5" y="79.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#000000">• Batch to owner to quantity</text>
 <text x="6.5" y="93.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="bold" text-anchor="start" fill="#000000">Lot Representation</text>
-<text x="6.5" y="103.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#242424">• Native multi-lot support</text>
-<text x="6.5" y="113.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#242424">• Batch transfer interface</text>
+<text x="6.5" y="103.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#000000">• Native multi-lot support</text>
+<text x="6.5" y="113.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#000000">• Batch transfer interface</text>
 <text x="6.5" y="127.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="bold" text-anchor="start" fill="#000000">Compliance &amp; Identity</text>
-<text x="6.5" y="137.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#595959">• None native (app-level)</text>
-<rect x="3.5" y="146.0" width="118.5" height="33" rx="2" fill="#ffffff" stroke="#d3d3d3" stroke-width="0.8"/>
-<text x="6.5" y="157.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="bold" text-anchor="start" fill="#000000">+ No identity setup gas</text>
-<text x="6.5" y="167.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="bold" text-anchor="start" fill="#000000">+ Lowest full-stack deploy gas</text>
-<text x="6.5" y="177.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="bold" text-anchor="start" fill="#000000">- Unrestricted transfers</text>
-<rect x="130.66666666666666" y="22.0" width="124.5" height="160.0" rx="3" fill="#fafafa" stroke="#000000" stroke-width="1"/>
+<text x="6.5" y="137.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#000000">• None native (app-level)</text>
+<rect x="3.5" y="151.0" width="118.5" height="44" rx="2" fill="#ffffff" stroke="#d3d3d3" stroke-width="0.8"/>
+<text x="6.5" y="161.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="bold" text-anchor="start" fill="#000000">Harness observations</text>
+<text x="6.5" y="171.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#000000">No identity setup gas</text>
+<text x="6.5" y="181.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#000000">Lowest full stack deploy gas</text>
+<text x="6.5" y="191.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#000000">Unrestricted transfers</text>
+<rect x="130.66666666666666" y="22.0" width="124.5" height="176.0" rx="3" fill="#fafafa" stroke="#000000" stroke-width="1"/>
 <rect x="130.66666666666666" y="22.0" width="124.5" height="25" rx="3" fill="#ebebeb" stroke="#000000" stroke-width="1"/>
 <text x="192.91666666666666" y="33.0" font-family="Helvetica, Arial, sans-serif" font-size="8" font-weight="bold" text-anchor="middle" fill="#000000">ERC-1400 Partitioned</text>
-<text x="192.91666666666666" y="43.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="middle" fill="#4f4f4f">Status: Closed Issue (1411)</text>
+<text x="192.91666666666666" y="43.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="middle" fill="#000000">Status: Closed Issue (1411)</text>
 <text x="136.66666666666666" y="59.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="bold" text-anchor="start" fill="#000000">State Architecture</text>
-<text x="136.66666666666666" y="69.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#242424">• Partitioned ERC-20</text>
-<text x="136.66666666666666" y="79.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#242424">•</text>
-<text x="143.66666666666666" y="79.0" font-family="Courier, monospace" font-size="7" text-anchor="start" fill="#242424">bytes32 partition</text>
+<text x="136.66666666666666" y="69.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#000000">• Partitioned ERC-20</text>
+<text x="136.66666666666666" y="79.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#000000">• Labelled partition</text>
 <text x="136.66666666666666" y="93.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="bold" text-anchor="start" fill="#000000">Lot Representation</text>
-<text x="136.66666666666666" y="103.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#242424">• Lots as partition tranches</text>
-<text x="136.66666666666666" y="113.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#242424">• Document hashes (1643)</text>
+<text x="136.66666666666666" y="103.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#000000">• Lots as partition tranches</text>
+<text x="136.66666666666666" y="113.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#000000">• Document hashes (1643)</text>
 <text x="136.66666666666666" y="127.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="bold" text-anchor="start" fill="#000000">Compliance &amp; Identity</text>
-<text x="136.66666666666666" y="137.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#242424">•</text>
-<text x="143.66666666666666" y="137.0" font-family="Courier, monospace" font-size="7" text-anchor="start" fill="#242424">canTransferByPartition</text>
-<rect x="133.66666666666666" y="146.0" width="118.5" height="33" rx="2" fill="#ffffff" stroke="#d3d3d3" stroke-width="0.8"/>
-<text x="136.66666666666666" y="157.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="bold" text-anchor="start" fill="#000000">+ Document attachment</text>
-<text x="136.66666666666666" y="167.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="bold" text-anchor="start" fill="#000000">- Highest split gas (harness)</text>
-<text x="136.66666666666666" y="177.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="bold" text-anchor="start" fill="#000000">- Unmerged EIP spec</text>
-<rect x="260.8333333333333" y="22.0" width="124.5" height="160.0" rx="3" fill="#fafafa" stroke="#000000" stroke-width="1"/>
+<text x="136.66666666666666" y="137.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#000000">• Partition transfer check</text>
+<rect x="133.66666666666666" y="151.0" width="118.5" height="44" rx="2" fill="#ffffff" stroke="#d3d3d3" stroke-width="0.8"/>
+<text x="136.66666666666666" y="161.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="bold" text-anchor="start" fill="#000000">Harness observations</text>
+<text x="136.66666666666666" y="171.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#000000">Document attachment</text>
+<text x="136.66666666666666" y="181.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#000000">Highest split gas</text>
+<text x="136.66666666666666" y="191.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#000000">Unmerged EIP spec</text>
+<rect x="260.8333333333333" y="22.0" width="124.5" height="176.0" rx="3" fill="#fafafa" stroke="#000000" stroke-width="1"/>
 <rect x="260.8333333333333" y="22.0" width="124.5" height="25" rx="3" fill="#ebebeb" stroke="#000000" stroke-width="1"/>
 <text x="323.0833333333333" y="33.0" font-family="Helvetica, Arial, sans-serif" font-size="8" font-weight="bold" text-anchor="middle" fill="#000000">ERC-3643 (T-REX)</text>
-<text x="323.0833333333333" y="43.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="middle" fill="#4f4f4f">Status: Final (2021)</text>
+<text x="323.0833333333333" y="43.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="middle" fill="#000000">Status: Final (2021)</text>
 <text x="266.8333333333333" y="59.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="bold" text-anchor="start" fill="#000000">State Architecture</text>
-<text x="266.8333333333333" y="69.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#242424">• ERC-20 permissioned</text>
-<text x="266.8333333333333" y="79.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#242424">• Modular multi-contract</text>
+<text x="266.8333333333333" y="69.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#000000">• ERC-20 permissioned</text>
+<text x="266.8333333333333" y="79.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#000000">• Modular multi-contract</text>
 <text x="266.8333333333333" y="93.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="bold" text-anchor="start" fill="#000000">Lot Representation</text>
-<text x="266.8333333333333" y="103.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#595959">• Single fungible lot/token</text>
-<text x="266.8333333333333" y="113.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#595959">• Requires lot wrapper</text>
+<text x="266.8333333333333" y="103.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#000000">• Single fungible lot/token</text>
+<text x="266.8333333333333" y="113.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#000000">• Requires lot wrapper</text>
 <text x="266.8333333333333" y="127.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="bold" text-anchor="start" fill="#000000">Compliance &amp; Identity</text>
-<text x="266.8333333333333" y="137.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#242424">• ONCHAINID Registry</text>
-<rect x="263.8333333333333" y="146.0" width="118.5" height="33" rx="2" fill="#ffffff" stroke="#d3d3d3" stroke-width="0.8"/>
-<text x="266.8333333333333" y="157.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="bold" text-anchor="start" fill="#000000">+ Institutional KYC/AML</text>
-<text x="266.8333333333333" y="167.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="bold" text-anchor="start" fill="#000000">+ On-chain identity claims</text>
-<text x="266.8333333333333" y="177.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="bold" text-anchor="start" fill="#000000">- Highest onboarding gas</text>
-<rect x="391.0" y="22.0" width="124.5" height="160.0" rx="3" fill="#fafafa" stroke="#000000" stroke-width="1"/>
+<text x="266.8333333333333" y="137.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#000000">• ONCHAINID Registry</text>
+<rect x="263.8333333333333" y="151.0" width="118.5" height="44" rx="2" fill="#ffffff" stroke="#d3d3d3" stroke-width="0.8"/>
+<text x="266.8333333333333" y="161.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="bold" text-anchor="start" fill="#000000">Harness observations</text>
+<text x="266.8333333333333" y="171.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#000000">Institutional KYC and AML</text>
+<text x="266.8333333333333" y="181.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#000000">On chain identity claims</text>
+<text x="266.8333333333333" y="191.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#000000">Highest onboarding gas</text>
+<rect x="391.0" y="22.0" width="124.5" height="176.0" rx="3" fill="#fafafa" stroke="#000000" stroke-width="1"/>
 <rect x="391.0" y="22.0" width="124.5" height="25" rx="3" fill="#ebebeb" stroke="#000000" stroke-width="1"/>
 <text x="453.25" y="33.0" font-family="Helvetica, Arial, sans-serif" font-size="8" font-weight="bold" text-anchor="middle" fill="#000000">ERC-7518 (DyCIST)</text>
-<text x="453.25" y="43.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="middle" fill="#4f4f4f">Status: Review (2023)</text>
+<text x="453.25" y="43.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="middle" fill="#000000">Status: Review (2023)</text>
 <text x="397.0" y="59.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="bold" text-anchor="start" fill="#000000">State Architecture</text>
-<text x="397.0" y="69.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#242424">• Extends ERC-1155</text>
-<text x="397.0" y="79.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#242424">• Partition IDs &amp; vouchers</text>
+<text x="397.0" y="69.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#000000">• Extends ERC-1155</text>
+<text x="397.0" y="79.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#000000">• Partition IDs &amp; vouchers</text>
 <text x="397.0" y="93.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="bold" text-anchor="start" fill="#000000">Lot Representation</text>
-<text x="397.0" y="103.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#242424">• Native lot partitions</text>
-<text x="397.0" y="113.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#242424">• Token wrapping interop</text>
+<text x="397.0" y="103.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#000000">• Native lot partitions</text>
+<text x="397.0" y="113.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#000000">• Token wrapping interop</text>
 <text x="397.0" y="127.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="bold" text-anchor="start" fill="#000000">Compliance &amp; Identity</text>
-<text x="397.0" y="137.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#242424">• Dynamic signed vouchers</text>
-<rect x="394.0" y="146.0" width="118.5" height="33" rx="2" fill="#ffffff" stroke="#d3d3d3" stroke-width="0.8"/>
-<text x="397.0" y="157.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="bold" text-anchor="start" fill="#000000">+ Multi-lot + compliance</text>
-<text x="397.0" y="167.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="bold" text-anchor="start" fill="#000000">+ Optional signed vouchers</text>
-<text x="397.0" y="177.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="bold" text-anchor="start" fill="#000000">- Draft / Review status</text>
+<text x="397.0" y="137.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#000000">• Dynamic signed vouchers</text>
+<rect x="394.0" y="151.0" width="118.5" height="44" rx="2" fill="#ffffff" stroke="#d3d3d3" stroke-width="0.8"/>
+<text x="397.0" y="161.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" font-weight="bold" text-anchor="start" fill="#000000">Harness observations</text>
+<text x="397.0" y="171.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#000000">Multi lot plus compliance</text>
+<text x="397.0" y="181.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#000000">Optional signed vouchers</text>
+<text x="397.0" y="191.0" font-family="Helvetica, Arial, sans-serif" font-size="7.5" text-anchor="start" fill="#000000">Draft or review status</text>
 </svg>
