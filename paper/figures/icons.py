@@ -240,3 +240,36 @@ def stamp(acc=ON_ACC):
 
 def magnifier():
     return (circ(-3, -3, 7, "#dfeeee") + line(2, 2, 9, 9, 1.8))
+
+
+# ------------------------------------------------- claim flow extras
+
+def plot_polygon(fill="#e8d5a0", dots=True, seed=70):
+    s = [wob([(-10, -5), (1, -9), (10, -3), (7, 7), (-8, 8)], True, fill, seed=seed)]
+    if dots:
+        for x, y in [(-4, -2), (2, -3), (5, 2), (-3, 3), (1, 3)]:
+            s.append(circ(x, y, 0.9, INK, 0.5))
+    return "".join(s)
+
+
+def checklist():
+    s = [wob([(-9, -11), (9, -11), (9, 11), (-9, 11)], True, LIGHT, seed=81)]
+    for i, y in enumerate((-6, 0, 6)):
+        s.append(path(f"M -6.5 {y} L -5 {y + 1.6} L -2.5 {y - 1.8}", "none", 1.0))
+        s.append(line(0, y, 6.5, y, 1.0))
+    return "".join(s)
+
+
+def padlock(acc=ON_ACC):
+    s = [path("M -6 -3 L -6 -8 Q 0 -16 6 -8 L 6 -3", "none", 1.4)]
+    s.append(wob([(-9, -3), (9, -3), (9, 10), (-9, 10)], True, acc, seed=91))
+    s.append(circ(0, 3, 1.7, LIGHT, 0.8))
+    s.append(line(0, 4, 0, 7, 1.0))
+    return "".join(s)
+
+
+def envelope(acc=OUT_ACC):
+    s = [wob([(-12, -8), (12, -8), (12, 8), (-12, 8)], True, LIGHT, seed=95)]
+    s.append(path("M -12 -8 L 0 1 L 12 -8", "none", 1.0))
+    s.append(circ(0, 3, 3.3, acc, 0.9))
+    return "".join(s)
