@@ -74,10 +74,10 @@ Every numeric value appearing in [`paper/main.tex`](file:///home/zidan/Documents
 | ERC-1400 Full-Stack Deployment Gas | 2,880,731 gas | Table I, Sec. V-A | `results/size.csv` | Token contract plus mock validator deployment gas |
 | ERC-1400 In-Harness Onboarding Gas | 26,663 gas | Table I, Sec. V-A, VI-B, VII | `results/size.csv` | In-harness validator mapping update gas |
 | ERC-1400 Isolated Onboarding Gas | 52,555 gas | Sec. V-A, VI-B | `results/eval/onboarding-gas.txt` | Isolated transaction onboarding with intrinsic gas |
-| ERC-3643 Deployed Bytecode Size | 15,008 B | Table I, Sec. V-A | `results/size.csv` | Deployed bytecode of `ERC3643LotToken` |
-| ERC-3643 EIP-170 Headroom | 9,568 B | Table I, Sec. V-A | `results/size.csv` | 24,576 B - 15,008 B |
-| ERC-3643 Token Deployment Gas | 3,224,511 gas | Table I, Sec. V-A | `results/size.csv` | Standalone token contract deployment gas |
-| ERC-3643 Full-Stack Deployment Gas | 3,979,427 gas | Table I, Sec. V-A | `results/size.csv` | Token + Compliance + Identity Registry deployment gas |
+| ERC-3643 Deployed Bytecode Size | 15,069 B | Table I, Sec. V-A | `results/size.csv` | Deployed bytecode of `ERC3643LotToken` after results regeneration |
+| ERC-3643 EIP-170 Headroom | 9,507 B | Table I, Sec. V-A | `results/size.csv` | 24,576 B - 15,069 B |
+| ERC-3643 Token Deployment Gas | 3,236,747 gas | Table I, Sec. V-A | `results/size.csv` | Standalone token contract deployment gas |
+| ERC-3643 Full-Stack Deployment Gas | 3,991,663 gas | Table I, Sec. V-A | `results/size.csv` | Token + Compliance + Identity Registry deployment gas |
 | ERC-3643 In-Harness Onboarding Gas | 467,360 gas | Table I, Sec. V-A, VI-B, VII | `results/size.csv` | In-harness OnchainID deployment and registration gas |
 | ERC-3643 Isolated Onboarding Gas | 573,656 gas | Sec. V-A, VI-B | `results/eval/onboarding-gas.txt` | Isolated OnchainID deployment (496,471) + registry (77,185) |
 | ERC-3643 Identity Claim Gas | 119,950 gas | Sec. V-A | `results/eval/onboarding-gas.txt` | Additional gas per identity claim addition |
@@ -89,16 +89,18 @@ Every numeric value appearing in [`paper/main.tex`](file:///home/zidan/Documents
 | ERC-7518 Isolated Onboarding Gas | 52,554 gas | Sec. V-A, VI-B | `results/eval/onboarding-gas.txt` | Isolated transaction onboarding with intrinsic gas |
 | `mintLot` Cold (Shape 1: 1,000 kg) | 187,677 / 325,692 / 291,286 / 196,059 | Table I, Sec. V-B | `results/gas.csv` | Isolated transaction gas across 1155 / 1400 / 3643 / 7518 |
 | `mintLot` Warm Repeat | 146,971 / 250,786 / 173,988 / 155,353 | Table I | `results/gas.csv` | Warm state repeat invocation gas |
-| `split` Cold (Shape 1: 1 to 3 lots) | 359,477 / 642,087 / 364,586 / 374,276 | Table I, Sec. V-B, VII | `results/gas.csv` | 1,000 kg split into 400, 350, 250 kg |
-| `split` Cold (Shape 2: 1 to 5 lots) | 567,042 / 1,026,721 / 568,894 / 581,841 | Table I, Sec. V-B, VII | `results/gas.csv` | 5,000 kg split into 5 * 1,000 kg lots |
-| `merge` Cold (Shape 1: 2 to 1 lot) | 166,708 / 271,467 / 172,930 / 190,066 | Table I, Sec. V-B | `results/gas.csv` | 600 kg + 400 kg blended into 1,000 kg |
-| `merge` Cold (Shape 2: 3 to 1 lot) | 184,277 / 288,219 / 188,499 / 216,198 | Table I | `results/gas.csv` | 3 * 1,000 kg blended into 3,000 kg |
+| `split` Cold (Shape 1: 1 to 3 lots) | 359,477 / 642,087 / 365,035 / 374,276 | Table I, Sec. V-B, VII | `results/gas.csv` | 1,000 kg split into 400, 350, 250 kg |
+| `split` Cold (Shape 2: 1 to 5 lots) | 567,042 / 1,026,721 / 569,343 / 581,841 | Table I, Sec. V-B, VII | `results/gas.csv` | 5,000 kg split into 5 * 1,000 kg lots |
+| `merge` Cold (Shape 1: 2 to 1 lot) | 166,708 / 271,467 / 178,041 / 190,066 | Table I, Sec. V-B | `results/gas.csv` | 600 kg + 400 kg blended into 1,000 kg |
+| `merge` Cold (Shape 2: 3 to 1 lot) | 184,277 / 288,219 / 196,150 / 216,198 | Table I | `results/gas.csv` | 3 * 1,000 kg blended into 3,000 kg |
 | `retire` Cold (200 kg consumed) | 70,529 / 82,712 / 99,539 / 85,327 | Table I | `results/gas.csv` | Terminal retirement gas |
 | `freeze` Cold (Administrative lock) | 49,757 / 49,712 / 49,690 / 73,289 | Table I | `results/gas.csv` | Lot suspension gas |
 | `unfreeze` Cold (Administrative unlock) | 27,785 / 27,852 / 27,829 / 31,375 | Table I | `results/gas.csv` | Lot reactivation gas |
 | `transferLot` Cold | 67,800 / 118,400 / 149,429 / 89,969 | Table I, Sec. V-B, VI-C | `results/gas.csv` | Custodial transfer to verified recipient |
 | `transferLot` Warm Repeat | 48,697 / 54,930 / 85,720 / 70,866 | Table I | `results/gas.csv` | Warm state repeat transfer gas |
 | `acceptSignedClaim` Cold (EIP-712) | 107,423 / 107,504 / 107,412 / 107,539 | Table I, Sec. V-B | `results/gas.csv` | Off-chain signed EIP-712 claim ingestion gas |
+
+Note on regenerated results. `results/size.csv`, `results/gas.csv`, and `results/eval/gas-isolated.csv` were regenerated in branch `chore/regen-gas-results` at commit `9621e8f`. The ERC-3643 deployed bytecode is 15,069 B with 9,507 B headroom, token deployment is 3,236,747 gas, and full stack deployment is 3,991,663 gas. `GeospatialClaimToken` is 16,585 B, a 1,516 B delta. The paper uses these regenerated values. The other three token rows and all onboarding values are unchanged.
 
 ---
 
@@ -120,7 +122,7 @@ Every numeric value appearing in [`paper/main.tex`](file:///home/zidan/Documents
 
 ## FINAL-A fixes (2026-12-01)
 - Overfull hboxes: added `hyphenat` with the `htt` option so `\texttt` names break, `\sloppy` plus `\emergencystretch=3em` in the preamble, table tabcolsep 1.5pt and 7pt font. `main.log` now has 0 Overfull hboxes over 5pt. Still 6 pages, 0 undefined refs.
-- LOC sentence: replaced the unsourced 91/235/293/423 with 414/623/759/813 from the LOC column of `results/size.csv`.
+- LOC sentence: replaced the unsourced 91/235/293/423 with 414/623/759/815 from the LOC column of `results/size.csv`.
 - Hacken figure: removed. A fetch of the Hacken page returned no text I could check, so the paper now says the audit status of the upstream reference code was only partly established.
 
 
@@ -157,3 +159,4 @@ Every numeric value appearing in [`paper/main.tex`](file:///home/zidan/Documents
 - **Author block:** the anonymous block in main.tex was replaced by the author block the owner supplied, nothing else added.
 - **Layout:** the title block and two references pushed the paper to 7 pages. Fixed by removing the `\clearpage` before the Conclusion and the `\IEEEtriggeratref{9}` column break (both only forced page breaks, no text deleted, no limitation changed). Result: 6 pages.
 - Build: `rm main.pdf main.log`, then pdflatex, bibtex, pdflatex, pdflatex with `-halt-on-error`, all exit 0, 6 pages, 0 undefined, one Overfull of 2.57 pt. No change under src, test, eval, script, foundry.toml or results.
+- 2026-12-07 refs task: cited references raised from 17 to 34 (9 new in refs-A.bib, 8 previously uncited now cited), paper stays at 6 pages. See refs-report.md in the scratchpad.
