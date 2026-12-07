@@ -109,8 +109,8 @@ This report details the resolution of all findings raised during the hostile rev
 | Operation | ERC-1155 Baseline | ERC-1400 Partitioned | ERC-3643 (3643 style, simplified) | ERC-7518 (7518 style, simplified) |
 | :--- | :--- | :--- | :--- | :--- |
 | mintLot (Shape 1: 1000 kg, cold) | 187,677 | 325,692 | 291,286 | 196,059 |
-| split (Shape 1: 1 into 3 lots: 400, 350, 250, cold) | 359,477 | 642,087 | 364,586 | 374,276 |
-| merge (Shape 1: 2 into 1 lot: 600 + 400 kg, cold) | 166,708 | 271,467 | 172,930 | 190,066 |
+| split (Shape 1: 1 into 3 lots: 400, 350, 250, cold) | 359,477 | 642,087 | 365,035 | 374,276 |
+| merge (Shape 1: 2 into 1 lot: 600 + 400 kg, cold) | 166,708 | 271,467 | 178,041 | 190,066 |
 | retire (Shape 1: 200 kg consumed, cold) | 70,529 | 82,712 | 99,539 | 85,327 |
 | freeze (lot immobilisation, cold) | 49,757 | 49,712 | 49,690 | 73,289 |
 | unfreeze (lot reactivation, cold) | 27,785 | 27,852 | 27,829 | 31,375 |
@@ -122,8 +122,8 @@ This report details the resolution of all findings raised during the hostile rev
 | Operation | Baseline Cold | Baseline Warm | ERC-3643 Cold | ERC-3643 Warm | ERC-7518 Cold | ERC-7518 Warm |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | mintLot | 187,677 | 146,971 | 291,286 | 173,988 | 196,059 | 155,353 |
-| split (Shape 1) | 359,477 | 359,462 | 364,586 | 364,571 | 374,276 | 374,261 |
-| merge (Shape 1) | 166,708 | 166,699 | 172,930 | 172,921 | 190,066 | 190,057 |
+| split (Shape 1) | 359,477 | 359,462 | 365,035 | 365,020 | 374,276 | 374,261 |
+| merge (Shape 1) | 166,708 | 166,699 | 178,041 | 178,032 | 190,066 | 190,057 |
 | retire | 70,529 | 53,429 | 99,539 | 82,439 | 85,327 | 68,227 |
 | transferLot | 67,800 | 48,697 | 149,429 | 85,720 | 89,969 | 70,866 |
 | acceptSignedClaim | 107,423 | 102,901 | 107,412 | 102,889 | 107,539 | 103,004 |
@@ -132,12 +132,12 @@ This report details the resolution of all findings raised during the hostile rev
 
 | Operation Profile | ERC-1155 Baseline | ERC-1400 Partitioned | ERC-3643 (3643 style, simplified) | ERC-7518 (7518 style, simplified) |
 | :--- | :--- | :--- | :--- | :--- |
-| Shape 1 Split (1 into 3 child lots) | 359,477 | 642,087 | 364,586 | 374,276 |
-| Shape 2 Split (1 into 5 child lots) | 567,042 | 1,026,721 | 568,894 | 581,841 |
-| Shape 3 Split (1 into 2 child lots) | 256,222 | 450,296 | 262,958 | 271,021 |
-| Shape 1 Merge (2 lots into 1) | 166,708 | 271,467 | 172,930 | 190,066 |
-| Shape 2 Merge (3 lots into 1) | 184,277 | 288,219 | 188,499 | 216,198 |
-| Shape 3 Merge (4 lots into 1) | 201,569 | 304,693 | 203,789 | 242,052 |
+| Shape 1 Split (1 into 3 child lots) | 359,477 | 642,087 | 365,035 | 374,276 |
+| Shape 2 Split (1 into 5 child lots) | 567,042 | 1,026,721 | 569,343 | 581,841 |
+| Shape 3 Split (1 into 2 child lots) | 256,222 | 450,296 | 263,407 | 271,021 |
+| Shape 1 Merge (2 lots into 1) | 166,708 | 271,467 | 178,041 | 190,066 |
+| Shape 2 Merge (3 lots into 1) | 184,277 | 288,219 | 196,150 | 216,198 |
+| Shape 3 Merge (4 lots into 1) | 201,569 | 304,693 | 213,980 | 242,052 |
 
 ## Verification Commands
 
