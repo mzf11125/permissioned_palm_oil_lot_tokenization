@@ -13,16 +13,6 @@
 \setlist[enumerate]{noitemsep,topsep=1pt,leftmargin=1.1em}
 
 \sloppy\emergencystretch=3em
-% allow hyphenation inside monospace identifiers (stock LaTeX, no extra package)
-\ExplSyntaxOn
-\tl_new:N \l__ttbrk_tl
-\DeclareRobustCommand\texttt[1]{{\ttfamily
-  \tl_set:Nn \l__ttbrk_tl {#1}
-  \regex_replace_all:nnN { ([a-z0-9]{3})([A-Z][A-Za-z0-9]{2}) } { \1 \c{allowbreak} \2 } \l__ttbrk_tl
-  \regex_replace_all:nnN { (=>|\.|/) } { \1 \c{allowbreak} } \l__ttbrk_tl
-  \hyphenchar\font=`\-\relax
-  \tl_use:N \l__ttbrk_tl}}
-\ExplSyntaxOff
 \begin{document}
 
 \title{Blockchain Token Designs and a Signed Verdict Gate for Palm Oil Batch Records Under the EU Deforestation Regulation}
@@ -80,7 +70,7 @@ Our contributions are a reproducible test harness comparing four standard inspir
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig-standards.pdf}
-\caption{Four ways a blockchain token can represent palm oil batches. Each column gives the design, how it stores batches, and how it controls who may receive one. A plus marks a strength and a minus a weakness in our test implementations. Notation: in ERC-1155, id $\Rightarrow$ (acct $\Rightarrow$ bal) is a lookup from batch number to owner to quantity. A partition is a labelled sub account within one token. A voucher is a signed permission slip checked at transfer time. KYC/AML means know your customer and anti money laundering checks. ERC-20 is the basic fungible token template. T-REX, DyCIST, and ONCHAINID are the standards' own project names.}
+\caption{Four ways a blockchain token can represent palm oil batches. Each column gives the design, how it stores batches, and how it controls who may receive one. A plus marks a strength and a minus a weakness in our test implementations. Notation: in ERC-1155 the token keeps a lookup from batch number to owner to quantity. A partition is a labelled sub account within one token. A voucher is a signed permission slip checked at transfer time. KYC/AML means know your customer and anti money laundering checks. ERC-20 is the basic fungible token template. T-REX, DyCIST, and ONCHAINID are the standards' own project names.}
 \label{fig:standards}
 \end{figure*}
 
@@ -188,23 +178,22 @@ All backends stay below the limit. In practice ERC-1155 is cheapest to publish a
 \toprule
 Lifecycle Operation & ERC-1155 & ERC-1400 & ERC-3643* & ERC-7518* \\
 \midrule
-mint\-Lot (Shape 1: 1,000 kg, cold) & 187,677 & 325,692 & 291,286 & 196,059 \\
-mint\-Lot (Shape 1: warm repeat) & 146,971 & 250,786 & 173,988 & 155,353 \\
-split (Shape 1: 1 to 3 lots, cold) & 359,477 & 642,087 & 365,035 & 374,276 \\
-split (Shape 2: 1 to 5 lots) & 567,042 & 1,026,721 & 569,343 & 581,841 \\
-merge (Shape 1: 2 to 1 lot, cold) & 166,708 & 271,467 & 178,041 & 190,066 \\
-merge (Shape 2: 3 to 1 lot) & 184,277 & 288,219 & 196,150 & 216,198 \\
-retire (200 kg consumed, cold) & 70,529 & 82,712 & 99,539 & 85,327 \\
-freeze (lot lock, cold) & 49,757 & 49,712 & 49,690 & 73,289 \\
-unfreeze (lot unlock, cold) & 27,785 & 27,852 & 27,829 & 31,375 \\
-transfer\-Lot (verified recipient, cold) & 67,800 & 118,400 & 149,429 & 89,969 \\
-transfer\-Lot (warm repeat) & 48,697 & 54,930 & 85,720 & 70,866 \\
-accept\-Signed\-Claim (EIP-712 cold) & 107,423 & 107,504 & 107,412 & 107,539 \\
+Mint a lot (Shape 1: 1,000 kg, cold) & 187,677 & 325,692 & 291,286 & 196,059 \\
+Mint a lot (Shape 1: warm repeat) & 146,971 & 250,786 & 173,988 & 155,353 \\
+Split a lot (Shape 1: 1 to 3 lots, cold) & 359,477 & 642,087 & 365,035 & 374,276 \\
+Split (Shape 2: 1 to 5 lots) & 567,042 & 1,026,721 & 569,343 & 581,841 \\
+Merge (Shape 1: 2 to 1 lot, cold) & 166,708 & 271,467 & 178,041 & 190,066 \\
+Merge (Shape 2: 3 to 1 lot) & 184,277 & 288,219 & 196,150 & 216,198 \\
+Retire (200 kg consumed, cold) & 70,529 & 82,712 & 99,539 & 85,327 \\
+Freeze (lot lock, cold) & 49,757 & 49,712 & 49,690 & 73,289 \\
+Unfreeze (lot unlock, cold) & 27,785 & 27,852 & 27,829 & 31,375 \\
+Transfer to a verified recipient (cold) & 67,800 & 118,400 & 149,429 & 89,969 \\
+Transfer (warm repeat) & 48,697 & 54,930 & 85,720 & 70,866 \\
+Accept a signed claim (EIP-712, cold) & 107,423 & 107,504 & 107,412 & 107,539 \\
 \bottomrule
 \multicolumn{5}{l}{\scriptsize All values are gas measured in isolated transactions. Lower is cheaper.}\\
 \multicolumn{5}{l}{\scriptsize Cold means first access, warm a repeat. Cold claim gas differs by 1 to 3}\\
 \multicolumn{5}{l}{\scriptsize between toolchain runs.}\\
-\multicolumn{5}{l}{\scriptsize Rows are named after the contract operations.}\\
 \multicolumn{5}{l}{\scriptsize *Columns represent simplified style backends.}
 \end{tabular}
 \end{table}
