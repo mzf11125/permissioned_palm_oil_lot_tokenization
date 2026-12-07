@@ -145,7 +145,7 @@ FOUNDRY_CONFIG=eval/foundry.toml forge test --match-contract GeospatialClaimTest
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | ERC-1155 Baseline | ERC1155LotToken | 12,757 B | 11,819 B | 2,705,553 | 2,705,544 | 0 | 414 |
 | ERC-1400 Partitioned | ERC1400LotToken | 12,657 B | 11,919 B | 2,684,513 | 2,880,731 | 26,663 | 623 |
-| ERC-3643 (3643 style, simplified) | ERC3643LotToken | 15,008 B | 9,568 B | 3,224,511 | 3,979,427 | 467,360 | 813 |
+| ERC-3643 (3643 style, simplified) | ERC3643LotToken | 15,069 B | 9,507 B | 3,236,747 | 3,991,663 | 467,360 | 815 |
 | ERC-7518 (7518 style, simplified) | ERC7518LotToken | 18,176 B | 6,400 B | 3,812,175 | 4,698,928 | 26,665 | 759 |
 
 ### Operation Gas Costs in Isolated Transactions (from results/gas.csv)
@@ -153,18 +153,18 @@ FOUNDRY_CONFIG=eval/foundry.toml forge test --match-contract GeospatialClaimTest
 | Operation | ERC-1155 | ERC-1400 | ERC-3643 | ERC-7518 |
 | :--- | :--- | :--- | :--- | :--- |
 | mintLot (Shape 1: 1000 kg, cold) | 187,677 | 325,692 | 291,286 | 196,059 |
-| split (Shape 1: 1 into 3 lots: 400, 350, 250, cold) | 359,477 | 642,087 | 364,586 | 374,276 |
-| merge (Shape 1: 2 lots: 600 + 400 into 1000 kg, cold) | 166,708 | 271,467 | 172,930 | 190,066 |
+| split (Shape 1: 1 into 3 lots: 400, 350, 250, cold) | 359,477 | 642,087 | 365,035 | 374,276 |
+| merge (Shape 1: 2 lots: 600 + 400 into 1000 kg, cold) | 166,708 | 271,467 | 178,041 | 190,066 |
 | retire (Shape 1: 200 kg consumed, cold) | 70,529 | 82,712 | 99,539 | 85,327 |
 | freeze (lot immobilisation, cold) | 49,757 | 49,712 | 49,690 | 73,289 |
 | unfreeze (lot reactivation, cold) | 27,785 | 27,852 | 27,829 | 31,375 |
 | transferLot (to verified holder, cold) | 67,800 | 118,400 | 149,429 | 89,969 |
 | acceptSignedClaim (EIP-712 claim, cold) | 107,423 | 107,504 | 107,412 | 107,539 |
 | transferLot (warm repeat) | 48,697 | 54,930 | 85,720 | 70,866 |
-| split (Shape 2: 1 into 5 lots of 1000 kg) | 567,042 | 1,026,721 | 568,894 | 581,841 |
-| merge (Shape 2: 3 lots of 1000 kg into 3000 kg) | 184,277 | 288,219 | 188,499 | 216,198 |
-| split (Shape 3: 1 into 2 lots of 5000 kg) | 256,222 | 450,296 | 262,958 | 271,021 |
-| merge (Shape 3: 4 lots of 2500 kg into 10000 kg) | 201,569 | 304,693 | 203,789 | 242,052 |
+| split (Shape 2: 1 into 5 lots of 1000 kg) | 567,042 | 1,026,721 | 569,343 | 581,841 |
+| merge (Shape 2: 3 lots of 1000 kg into 3000 kg) | 184,277 | 288,219 | 196,150 | 216,198 |
+| split (Shape 3: 1 into 2 lots of 5000 kg) | 256,222 | 450,296 | 263,407 | 271,021 |
+| merge (Shape 3: 4 lots of 2500 kg into 10000 kg) | 201,569 | 304,693 | 213,980 | 242,052 |
 
 ## Dependencies (lib/ is not committed)
 

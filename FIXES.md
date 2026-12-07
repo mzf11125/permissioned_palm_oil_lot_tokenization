@@ -97,12 +97,12 @@ This report details the resolution of all findings raised during the hostile rev
 
 | Metric | ERC-1155 Baseline | ERC-1400 Partitioned | ERC-3643 (3643 style, simplified) | ERC-7518 (7518 style, simplified) |
 | :--- | :--- | :--- | :--- | :--- |
-| Deployed Bytecode (Bytes) | 12,757 | 12,657 | 15,008 | 18,176 |
-| EIP-170 Headroom (Bytes) | 11,819 | 11,919 | 9,568 | 6,400 |
-| Token Deployment Gas | 2,705,553 | 2,684,513 | 3,224,511 | 3,812,175 |
-| Full Stack Deployment Gas | 2,705,544 | 2,880,731 | 3,979,427 | 4,698,928 |
+| Deployed Bytecode (Bytes) | 12,757 | 12,657 | 15,069 | 18,176 |
+| EIP-170 Headroom (Bytes) | 11,819 | 11,919 | 9,507 | 6,400 |
+| Token Deployment Gas | 2,705,553 | 2,684,513 | 3,236,747 | 3,812,175 |
+| Full Stack Deployment Gas | 2,705,544 | 2,880,731 | 3,991,663 | 4,698,928 |
 | Participant Onboarding Gas | 0 | 26,663 | 467,360 | 26,665 |
-| Lines of Code (LOC) | 414 | 623 | 813 | 759 |
+| Lines of Code (LOC) | 414 | 623 | 815 | 759 |
 
 ### Operation Gas Consumption in Isolated Transactions (from results/gas.csv)
 
