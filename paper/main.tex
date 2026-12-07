@@ -142,7 +142,7 @@ For scale only, assume a gas price of 0.137 gwei and an ether price of \$1,722.6
 
 The shipped suite has 103 tests, split into 38 unit, 16 invariant and 49 benchmark tests. The evaluation suite has 105 passing tests, made up of 96 before the binding module plus the 9 binding tests, all of which pass. The two totals differ because the evaluation run is a separate set of 11 test suites, not a recount of the shipped suite. The nine binding tests cover acceptance, expiry, replay, bad signatures and wrong bindings, and miss a revoked verifier key and a cleared flag. Gas figures come from a single run.
 
-Table \ref{tab:deploy} lists footprint and setup cost. Under EIP-170 \cite{eip170} Ethereum refuses a contract larger than 24,576 bytes, and headroom is the space left below it.
+Under EIP-170 \cite{eip170} Ethereum refuses a contract larger than 24,576 bytes, and headroom is the space left below it.
 
 \begin{table}[htbp]
 \caption{Footprint and setup cost of the four designs}
@@ -235,25 +235,29 @@ ERC-3643 style uses an internal ledger over ERC-20 \cite{eip20} because the refe
 
 \subsection{Cost of Registering a Participant}
 
-Registration cost is measured two ways: in test (Table \ref{tab:deploy}), and one identity claim step of the ERC-3643 style alone costs 119,950 gas. On Ethereum mainnet in the sampled week the 467,360 gas registration is cheap in dollars, so gas cost alone is not a burden here. The real onboarding cost for smallholders, who produce 41\% of Indonesian palm oil \cite{ostfeld2024}, is the identity checks, which this paper does not measure. At scale the design would likely need a cheaper secondary network, which we did not evaluate.
+Registration cost is measured two ways: in test (Table \ref{tab:deploy}), and one identity claim step of the ERC-3643 style alone costs 119,950 gas. On Ethereum mainnet in the sampled week the 467,360 gas registration is cheap in dollars, so gas cost alone is not a burden here. The real onboarding cost for smallholders, who produce 41\% of Indonesian palm oil \cite{ostfeld2024}, is the identity checks, which this paper does not measure.
 
 Registration is free on ERC-1155, similar on ERC-1400 and ERC-7518 style, and about 11 to 17 times as costly on ERC-3643 style (573,656 versus 52,554 isolated, 467,360 versus 26,665 in test). In dollars, 467,360 gas is about 11 US cents at the sampled median price and about \$18 at the peak, so the ratio describes relative cost and peaks, not a large dollar sum.
 
+\subsection{Practical Feasibility}
+
+Technically, all four designs fit under the 24,576 byte size limit, and the gate adds about 1,516 bytes. On cost, a verdict costs about 2 US cents in the sampled week, and at the 22.45 gwei peak the cost is about 160 times higher. Organizationally, we did not test who would run the verifier, who would hold the flag keys, or how smallholders would pass identity checks. On regulation, no regulator has accepted this approach.
+
 \subsection{Ecosystem Maturity and Implementation Bounds}
 
-A transfer on ERC-7518 style is cheaper than on ERC-3643 style, but we did not measure the voucher path, so no saving is claimed. ERC-1155 \cite{erc1155, loporchio2026} and ERC-3643 hold Final status, ERC-1400 stems from a closed issue \cite{erc1400}, and ERC-7518 remains in Review. Audit status is only partly established for ERC-3643 and unverified for ERC-7518, and we do not assess production readiness.
+A transfer on ERC-7518 style is cheaper than on ERC-3643 style, but the voucher path is unmeasured, so no saving is claimed. ERC-1155 \cite{erc1155, loporchio2026} and ERC-3643 hold Final status, ERC-1400 stems from a closed issue \cite{erc1400}, and ERC-7518 remains in Review. Audit status is only partly established for ERC-3643 and unverified for ERC-7518, and we do not assess production readiness.
 
 \subsection{Threats to Validity}
 
-The ERC-3643 style and ERC-7518 style backends are simplified prototypes written by us on a base shared by all four, so part of the gas gap reflects our bookkeeping rather than the standards. ERC-1400 rests on published issue text rather than a specification we hold locally. We tested three lot shapes on one machine and compiler setting, in a local simulation, so congestion and add on network prices are absent. We trust the external verifier, the token does not check whether a verdict is true, and no geospatial correctness is claimed. Pass is enforced only on the geospatial acceptance path, and a generic signed claim from the same issuer key also satisfies the gate. The agent that sets the flag can also clear it. This is not an audit or a compliance claim, no regulator acceptance is claimed, and the EU due diligence filing is outside the model.
+The ERC-3643 style and ERC-7518 style backends are simplified prototypes written by us on a base shared by all four, so part of the gas gap reflects our bookkeeping, not the standards. ERC-1400 rests on published issue text, not a specification we hold locally. We tested three lot shapes on one machine and compiler setting, in a local simulation, so congestion and add on network prices are absent. We trust the external verifier, the token does not check verdict truth, and no geospatial correctness is claimed. Pass is enforced only on the geospatial path, and a generic signed claim from the same issuer key also satisfies the gate. This is not an audit or a compliance claim, and the EU due diligence filing is outside the model.
 
 \section{Conclusion}
 
 This paper compared four token designs for palm oil lot records and added a gate that binds signed external verdicts to lots and enforces them on transfer, split and merge. We chose the ERC-3643 style design provisionally for its identity gating, and the measurements describe this harness rather than rank the standards.
 
-On RQ1, registration differs by about 11 to 17 times between the ERC-3643 and ERC-7518 styles, and on RQ2 the lossless mass rule held across 320,000 calls per function on all four. On RQ3 the chain can enforce an external verdict without doing the geospatial work itself, and setting the flag on a warmed lot adds no measurable gas in our test because the check was already part of transfer. For a palm oil supplier this means a lot is blocked from transfer, split and merge until an approved checker has signed off, while retirement is not gated and the check itself stays off the chain.
+On RQ1, registration differs by about 11 to 17 times between the ERC-3643 and ERC-7518 styles, and on RQ2 the lossless mass rule held across 320,000 calls per function on all four. On RQ3 the chain enforces an external verdict without doing geospatial work, and flag setting adds no measurable gas on a warmed lot. For suppliers, a lot is blocked from transfer, split and merge until an approved checker signs off, while retirement is ungated and the check stays off the chain.
 
-In practice the external verifier should be run by a party independent of the seller. Only a small, accountable set of agents should set or clear the flag, because an agent that can clear it can switch the gate off. A next step is to repeat the measurements on a public test network with independent verifiers and several participating parties, and to test the processing loss factor. No regulator has accepted this approach, and the EU due diligence filing stays outside the model.
+The external verifier should be run by a party independent of the seller, and only a small, accountable set of agents should set or clear the flag, because an agent that can clear it can switch the gate off. A next step is repeating the measurements on a public test network with independent verifiers and several parties. See the Practical Feasibility subsection.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs-A}
