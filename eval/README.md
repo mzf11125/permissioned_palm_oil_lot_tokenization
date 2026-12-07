@@ -14,7 +14,7 @@ From the repo root, rebuild the AST first. A warm forge cache needs `--force`, o
 FOUNDRY_CONFIG=eval/foundry.toml forge build --ast --force
 ```
 
-Then run Halmos for each contract. Halmos1155Wide, Halmos1400, Halmos3643 and Halmos7518 need `--loop 4`. HalmosMassTest and HalmosFrozenTest need no `--loop`. Also, `--forge-build-out` points at the eval artifacts.
+Then run Halmos for each contract. Halmos1155Wide, Halmos1400, Halmos3643 and Halmos7518 need `--loop 4`. HalmosMassTest and HalmosFrozenTest need no `--loop`. The `--forge-build-out` flag points at the eval artifacts.
 
 ```bash
 FOUNDRY_CONFIG=eval/foundry.toml halmos --root . --forge-build-out results/eval/out --contract <name> [--loop 4] --solver-timeout-assertion 0
