@@ -77,7 +77,7 @@ def step_card(x, y, step):
     s.append(text(x + 10, y + 12.8, str(n), 7.5, True, "middle", "white"))
     s.append(text(cx, y + 43, l1, 8.5, True, "middle"))
     s.append(text(cx, y + 52, l2, 8, False, "middle"))
-    s.append(text(cx, y + 62, tag, 7, True, "middle", ttxt))
+    s.append(text(cx, y + 62, "geospatial layer" if out else tag, 7, True, "middle", ttxt))
     return s
 
 
@@ -113,13 +113,14 @@ def main():
     s.append(arrow(mid5, py - 1, mid5, bot_y + BH + 1, "4 2"))
 
     # Legend
-    ly = 177.0
+    ly = 170.0
     s.append(card(0.5, ly, 14, 11, I.OUT_CARD, I.OUT_ACC, "", 1.0, 91))
-    s.append(text(20, ly + 8.5, "outside token tracking", 8))
-    s.append(card(112, ly, 14, 11, I.ON_CARD, I.ON_ACC, "", 1.0, 92))
-    s.append(text(132, ly + 8.5, "tracked on chain", 8))
-    s.append(arrow(214, ly + 5.5, 234, ly + 5.5, "4 2"))
-    s.append(text(240, ly + 8.5, "external signed verdict", 8))
+    s.append(text(20, ly + 8.5, "geospatial layer (outside token tracking)", 8))
+    s.append(card(200, ly, 14, 11, I.ON_CARD, I.ON_ACC, "", 1.0, 92))
+    s.append(text(220, ly + 8.5, "tracked on chain", 8))
+    ly2 = 186.0
+    s.append(arrow(0.5, ly2 + 5.5, 22, ly2 + 5.5, "4 2"))
+    s.append(text(28, ly2 + 8.5, "external signed verdict", 8))
     s.append("</svg>")
     SVG.write_text("\n".join(s) + "\n", encoding="utf-8")
 
