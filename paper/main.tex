@@ -90,7 +90,7 @@ A lot is one batch of palm oil, and we use the two words interchangeably (the co
 
 \subsection{Physical Supply Chain Mapping}
 
-Fig. \ref{fig:lifecycle} traces the process from harvest to export. The claim gate (step 6) is where a transfer checks for an accepted verdict.
+Fig. \ref{fig:lifecycle} traces the process from harvest to export. Steps 1 to 3 belong to the geospatial layer, which is external to this paper. The claim gate (step 6) is where a transfer checks for an accepted verdict.
 
 \subsection{Lot State Transitions}
 
@@ -99,7 +99,7 @@ Fig. \ref{fig:lifecycle} traces the process from harvest to export. The claim ga
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig-process-flow.pdf}
-\caption{Ten steps from harvest to export. Steps 1 to 3 (light boxes) are not tracked by the token and steps 4 to 10 (gray) are on chain. The dashed arrow is the signed deforestation verdict from an external verifier, which a flagged batch must carry to pass the claim gate (step 6) and change hands.}
+\caption{Numbered palm oil process flow from harvest to export. Steps 1 to 3 (light) belong to the geospatial layer, outside token tracking. Steps 4 to 10 (shaded) are tracked on chain. The dashed arrow is the external signed verdict, which a flagged batch must carry to pass the claim gate (step 6).}
 \label{fig:lifecycle}
 \end{figure*}
 
