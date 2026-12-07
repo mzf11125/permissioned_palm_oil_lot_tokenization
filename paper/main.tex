@@ -63,8 +63,8 @@ Fig. \ref{fig:standards} and Table \ref{tab:standards} summarize the four design
 \toprule
 Standard & Lot state & Native gating \\
 \midrule
-ERC-1155 & \texttt{uint256 id} & none \\
-ERC-1400 & \texttt{bytes32} partition & partition validation \\
+ERC-1155 & numeric id & none \\
+ERC-1400 & partition label & partition validation \\
 ERC-3643 & ERC-20 plus lot ledger & identity and compliance \\
 ERC-7518 & partition id & dynamic rules and vouchers \\
 \bottomrule
@@ -86,7 +86,7 @@ Our contributions are a reproducible test harness comparing four standard inspir
 
 \section{Palm Oil Lot Lifecycle Model}
 
-A lot is one batch of palm oil, and we use the two words interchangeably (the code identifier is \texttt{lotId}).
+A lot is one batch of palm oil, and we use the two words interchangeably.
 
 \subsection{Physical Supply Chain Mapping}
 
@@ -114,12 +114,12 @@ Here $\lambda \in [0, 1)$ is certified processing loss. Our tests implement only
 
 \subsection{Signed External Compliance Claims}
 
-A signed claim is a statement about a batch that an issuer signs. It is an EIP-712 record \cite{eip712} (a standard format for signing structured data) $\mathcal{C} = \langle \text{lotId}, \text{claimType}, \text{value}, \text{validUntil}, \text{nonce} \rangle$ signed with ECDSA (the Elliptic Curve Digital Signature Algorithm). Field \texttt{claimType} names the regulatory scope and \texttt{value} is an opaque payload. The nonce is a one time counter kept per batch that must match the stored counter and then increments, so a claim cannot be replayed on the same lot, token, and chain. The signing domain binds the token address and chain id.
+A signed claim is a statement about a batch that an issuer signs. It is an EIP-712 record \cite{eip712} (a standard format for signing structured data) listing the lot, the claim type, a value, an expiry, and a nonce, signed with ECDSA (the Elliptic Curve Digital Signature Algorithm). The claim type names the regulatory scope and the value is an opaque payload. The nonce is a one time counter kept per batch that must match the stored counter and then increments, so a claim cannot be replayed on the same lot, token, and chain. The signing domain binds the token address and chain id.
 
 The claim gate works as follows. A lot whose flag is set cannot be transferred, split, or merged without an unexpired accepted claim, and children inherit the flag. An authorized agent sets and can clear the flag, so the gate is only as strong as that agent. With the flag clear, only a lapsed stored claim still blocks. Retire is not gated. At transfer time the gate checks only that an unexpired accepted claim exists, and the contract does not interpret payloads.
 
 \subsection{Geospatial Verdict Binding}
-An external verifier, which we trust and do not check, signs a verdict (Pass or Fail) off chain. Claim $C_g$ carries \texttt{lotId}, \texttt{plotCommitment}, \texttt{verdict}, the ruleset epoch (the version of the verifier's rules), \texttt{validUntil}, and \texttt{nonce} under its own EIP-712 type. The plot commitment is a keccak256 hash (a standard fingerprint function) over canonicalized coordinates of six sample plots. It is stored only as a hash, which proves nothing about whether the plots exist or are correct, and an agent binds it to the lot. A binding function (\texttt{bind\-Plot}) records that binding. An acceptance function (\texttt{accept\-Geospatial\-Claim}) checks the lot id, plot binding, expiry, nonce, issuer signature, and that the verdict is Pass, then records the digest and expiry that the gate checks. The Pass verdict is enforced at acceptance, but the contract cannot tell whether it is correct. Transfer already calls the gate. We add it to split and merge, inert when the flag \texttt{claimRequired} is false. Figures \ref{fig:data-model} and \ref{fig:claim-flow} show the structures and flow.
+An external verifier, which we trust and do not check, signs a verdict (Pass or Fail) off chain. The geospatial claim carries the lot, the plot commitment, the verdict, the ruleset epoch (the version of the verifier's rules), an expiry, and a nonce under its own EIP-712 type. The plot commitment is a hash (a standard fingerprint function) over canonicalized coordinates of six sample plots. It is stored only as a hash, which proves nothing about whether the plots exist or are correct, and an agent binds it to the lot. A binding function records that binding. An acceptance function checks the lot id, plot binding, expiry, nonce, issuer signature, and that the verdict is Pass, then records the digest and expiry that the gate checks. The Pass verdict is enforced at acceptance, but the contract cannot tell whether it is correct. Transfer already calls the gate. We add it to split and merge, inert when the flag is not set. Figures \ref{fig:data-model} and \ref{fig:claim-flow} show the structures and flow.
 
 \begin{figure}[t]
 \centering
@@ -188,22 +188,23 @@ All backends stay below the limit. In practice ERC-1155 is cheapest to publish a
 \toprule
 Lifecycle Operation & ERC-1155 & ERC-1400 & ERC-3643* & ERC-7518* \\
 \midrule
-\texttt{mintLot} (Shape 1: 1,000 kg, cold) & 187,677 & 325,692 & 291,286 & 196,059 \\
-\texttt{mintLot} (Shape 1: warm repeat) & 146,971 & 250,786 & 173,988 & 155,353 \\
-\texttt{split} (Shape 1: 1 to 3 lots, cold) & 359,477 & 642,087 & 365,035 & 374,276 \\
-\texttt{split} (Shape 2: 1 to 5 lots) & 567,042 & 1,026,721 & 569,343 & 581,841 \\
-\texttt{merge} (Shape 1: 2 to 1 lot, cold) & 166,708 & 271,467 & 178,041 & 190,066 \\
-\texttt{merge} (Shape 2: 3 to 1 lot) & 184,277 & 288,219 & 196,150 & 216,198 \\
-\texttt{retire} (200 kg consumed, cold) & 70,529 & 82,712 & 99,539 & 85,327 \\
-\texttt{freeze} (lot lock, cold) & 49,757 & 49,712 & 49,690 & 73,289 \\
-\texttt{unfreeze} (lot unlock, cold) & 27,785 & 27,852 & 27,829 & 31,375 \\
-\texttt{transferLot} (verified recipient, cold) & 67,800 & 118,400 & 149,429 & 89,969 \\
-\texttt{transferLot} (warm repeat) & 48,697 & 54,930 & 85,720 & 70,866 \\
-\texttt{acceptSignedClaim} (EIP-712 cold) & 107,423 & 107,504 & 107,412 & 107,539 \\
+mint\-Lot (Shape 1: 1,000 kg, cold) & 187,677 & 325,692 & 291,286 & 196,059 \\
+mint\-Lot (Shape 1: warm repeat) & 146,971 & 250,786 & 173,988 & 155,353 \\
+split (Shape 1: 1 to 3 lots, cold) & 359,477 & 642,087 & 365,035 & 374,276 \\
+split (Shape 2: 1 to 5 lots) & 567,042 & 1,026,721 & 569,343 & 581,841 \\
+merge (Shape 1: 2 to 1 lot, cold) & 166,708 & 271,467 & 178,041 & 190,066 \\
+merge (Shape 2: 3 to 1 lot) & 184,277 & 288,219 & 196,150 & 216,198 \\
+retire (200 kg consumed, cold) & 70,529 & 82,712 & 99,539 & 85,327 \\
+freeze (lot lock, cold) & 49,757 & 49,712 & 49,690 & 73,289 \\
+unfreeze (lot unlock, cold) & 27,785 & 27,852 & 27,829 & 31,375 \\
+transfer\-Lot (verified recipient, cold) & 67,800 & 118,400 & 149,429 & 89,969 \\
+transfer\-Lot (warm repeat) & 48,697 & 54,930 & 85,720 & 70,866 \\
+accept\-Signed\-Claim (EIP-712 cold) & 107,423 & 107,504 & 107,412 & 107,539 \\
 \bottomrule
 \multicolumn{5}{l}{\scriptsize All values are gas measured in isolated transactions. Lower is cheaper.}\\
 \multicolumn{5}{l}{\scriptsize Cold means first access, warm a repeat. Cold claim gas differs by 1 to 3}\\
 \multicolumn{5}{l}{\scriptsize between toolchain runs.}\\
+\multicolumn{5}{l}{\scriptsize Rows are named after the contract operations.}\\
 \multicolumn{5}{l}{\scriptsize *Columns represent simplified style backends.}
 \end{tabular}
 \end{table}
