@@ -18,7 +18,7 @@ SVG = HERE / "fig-standards.svg"
 PDF = HERE / "fig-standards.pdf"
 W = 516.0
 SANS = "Helvetica, Arial, sans-serif"
-MONO = "Courier, monospace"
+MONO = SANS  # owner: code names use the same sans font as all other text
 BODY = 7.5
 PANEL_W = 124.5
 GAP = (W - 1.0 - 4 * PANEL_W) / 3
@@ -84,11 +84,7 @@ def main() -> None:
             for txt, kind in items:
                 y += 10
                 fill = "#595959" if kind == "g" else "#242424"
-                if kind == "m":
-                    s.append(t(tx, y, "•", BODY, False, "start", fill))
-                    s.append(t(tx + 7, y, txt, 7, False, "start", fill, True))
-                else:
-                    s.append(t(tx, y, "• " + txt, BODY, False, "start", fill))
+                s.append(t(tx, y, "• " + txt, BODY, False, "start", fill))
             y += 14
         by = TOP + PH - 36
         s.append(f'<rect x="{x + 3}" y="{by}" width="{PANEL_W - 6}" height="33" rx="2" fill="#ffffff" stroke="#d3d3d3" stroke-width="0.8"/>')
