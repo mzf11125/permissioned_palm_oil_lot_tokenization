@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    name: Foundry tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+
+      - name: Fetch dependencies
+        run: |
+          mkdir -p lib
+          git clone --depth 1 --branch v1.16.2 https://github.com/foundry-rs/forge-std lib/forge-std
+          git clone --depth 1 --branch v5.1.0 https://github.com/OpenZeppelin/openzeppelin-contracts lib/openzeppelin-contracts
+
+      - name: Build
+        run: forge build
+
+      - name: Unit, benchmark and invariant tests
+        run: forge test
+
+      - name: Strict invariants (every handler call must succeed)
+        run: FOUNDRY_PROFILE=strict forge test --match-path test/invariant/LotTokenInvariant.t.sol
+
+      - name: Evaluation suite
+        run: FOUNDRY_CONFIG=eval/foundry.toml forge test
+
+  paper:
+    name: Paper build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install TeX Live
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            texlive-latex-base texlive-latex-recommended texlive-latex-extra \
+            texlive-publishers texlive-fonts-recommended texlive-science \
+            texlive-bibtex-extra poppler-utils
+
+      - name: Build paper and anonymous copy
+        working-directory: paper
+        run: |
+          bash make-anon.sh build
+          for t in main main-anon; do
+            pdflatex -interaction=nonstopmode "$t.tex" > /dev/null
+            bibtex "$t" > /dev/null
+            pdflatex -interaction=nonstopmode "$t.tex" > /dev/null
+            pdflatex -interaction=nonstopmode "$t.tex" > /dev/null
+          done
+
+      - name: Check for undefined references or citations
+        working-directory: paper
+        run: |
+          if grep -iE "undefined (references|citations)|Citation .* undefined|Reference .* undefined" main.log main-anon.log; then
+            echo "Undefined references or citations found" >&2
+            exit 1
+          fi
+
+      - name: Check page count
+        working-directory: paper
+        run: |
+          pages=$(pdfinfo main.pdf | awk '/^Pages:/ {print $2}')
+          echo "main.pdf has $pages pages"
+          test "$pages" -le 6
+
+      - name: Check anonymous PDF has no identifying strings
+        working-directory: paper
+        run: |
+          if pdftotext main-anon.pdf - | grep -iE "zidan|fatonie|binus|mzf11125|geotrace|sawitai"; then
+            echo "Identifying string found in main-anon.pdf" >&2
+            exit 1
+          fi
