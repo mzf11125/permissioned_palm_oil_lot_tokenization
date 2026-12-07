@@ -41,9 +41,9 @@ Permissioned tokenization, ERC-3643, palm oil, EUDR, geospatial claim binding, E
 
 \section{Introduction}
 
-Palm oil moves from plantation parcels through mills, bulking terminals, and refiners before export, so aggregation across ramps and tanks obscures provenance. EUDR requires traceable plot coordinates, legal land use, and deforestation free production after 31 December 2020 \cite{pratamevia2025, palevi2026, kothke2023}. RSPO adds chain of custody models including Mass Balance. Lot level custody records are therefore useful, but they must not be confused with the geospatial evidence that establishes plot level compliance.
+Palm oil moves from plantation parcels through mills, bulking terminals, and refiners before export, so aggregation across ramps and tanks obscures provenance. EUDR requires traceable plot coordinates, legal land use, and deforestation free production after 31 December 2020 \cite{eudr2023, pratamevia2025, palevi2026, kothke2023}. RSPO adds chain of custody models including Mass Balance \cite{rspo2020}. Lot level custody records are therefore useful, but they must not be confused with the geospatial evidence that establishes plot level compliance.
 
-Blockchain traceability has been proposed for agri-food \cite{kamilaris2019, dossantos2021, salah2019} and palm oil, including conceptual architectures \cite{adisetya2024}, permissioned prototypes \cite{falgenti2022}, and hardened networks \cite{afrianto2022}. A survey of permissioned token standards is \cite{luo2026}. A later palm oil performance assessment is \cite{afrianto2025}.
+Blockchain traceability has been proposed for agri-food \cite{kamilaris2019, dossantos2021, salah2019, caro2018, yao2022, marchese2022}, with a recent systematic review for food supply chains \cite{astuti2023}. For palm oil it includes conceptual architectures \cite{adisetya2024}, permissioned prototypes \cite{falgenti2022}, and hardened networks \cite{afrianto2022}. Related palm oil work covers green bond financing \cite{tee2025}, greenhouse gas analysis \cite{elhathat2023}, and a stochastic supply chain model \cite{peterjohn2026}. A later palm oil performance assessment is \cite{afrianto2025}. A survey of permissioned token standards and real world asset tokenization is \cite{luo2026}, and a systematic review covers real estate tokenization in regulated markets \cite{alhumaimeedy2026}.
 
 Table \ref{tab:standards} summarizes the four state models. Our simplified backends isolate these gating semantics. ERC-3643 style provides identity gating and transfer restrictions without a separate contract per lot, which motivates its use as the binding base, at the cost of higher onboarding gas.
 
@@ -132,7 +132,7 @@ A unified \texttt{ILotToken} interface normalizes mint, split, merge, retire, fr
 
 \subsection{Invariant Testing Framework}
 
-Foundry invariants run 10,000 times at depth 32 per function (320,000 calls per function per standard), covering 16 functions and five properties: mass conservation, holder balance integrity, freeze immutability, non verified holder exclusion on three backends, and retired volume accounting on ERC-1155. Unauthorized transfer rejection is covered in unit and regression suites.
+Foundry \cite{foundry} invariants run 10,000 times at depth 32 per function (320,000 calls per function per standard), covering 16 functions and five properties: mass conservation, holder balance integrity, freeze immutability, non verified holder exclusion on three backends, and retired volume accounting on ERC-1155. Unauthorized transfer rejection is covered in unit and regression suites.
 
 \subsection{Gas Measurement Methodology}
 
@@ -226,13 +226,13 @@ Deployed bytecode & 16,585 bytes \\
 
 \subsection{Invariant Verification Outcomes}
 
-Invariant fuzzing uses 10,000 runs at depth 32 per function, 320,000 calls per standard, across 16 functions and five properties. Mass balance, holder balance integrity, and freeze immutability passed on all four backends. Unit and regression suites cover unauthorized transfers and 40 findings regression tests. The eval suite has 105 passing tests, up from 96 before the binding module, which adds 9 tests. The shipped suite has 103 passing tests. One test shows that the ERC-3643 style holder cap never frees the slot of a past holder. The binding module adds nine tests for acceptance, enforcement, expiry, nonce replay, invalid signature, wrong plot and lot binding, and script agreement. Slither was run. Bounded Halmos 0.3.3 checked mass and frozen lot properties within explicit bounds (2, 3 and 4 way split and merge, uint128 masses up to $2^{128}-1$ for 2 way operations, one holder, histories of at most four state changing steps), all 47 checks passed, and \texttt{results/eval/halmos.txt} reports 13 distinct hand picked mutants in its first campaign and 22 named deliberate breaks across all sections, each with a counterexample and a revert. This is test coverage and bounded verification, not an audit or compliance claim. It does not cover larger arrays, high mass three or four way operations, overflow, vouchers, operator transfers, arbitrary interleavings, or geospatial correctness. Reentrancy through ERC-1155 receiver hooks remains possible.
+Invariant fuzzing uses 10,000 runs at depth 32 per function, 320,000 calls per standard, across 16 functions and five properties. Mass balance, holder balance integrity, and freeze immutability passed on all four backends. Unit and regression suites cover unauthorized transfers and 40 findings regression tests. The eval suite has 105 passing tests, up from 96 before the binding module, which adds 9 tests. The shipped suite has 103 passing tests. One test shows that the ERC-3643 style holder cap never frees the slot of a past holder. The binding module adds nine tests for acceptance, enforcement, expiry, nonce replay, invalid signature, wrong plot and lot binding, and script agreement. Slither \cite{feist2019} was run. Bounded Halmos 0.3.3 \cite{halmos} checked mass and frozen lot properties within explicit bounds (2, 3 and 4 way split and merge, uint128 masses up to $2^{128}-1$ for 2 way operations, one holder, histories of at most four state changing steps), all 47 checks passed, and \texttt{results/eval/halmos.txt} reports 13 distinct hand picked mutants in its first campaign and 22 named deliberate breaks across all sections, each with a counterexample and a revert. This is test coverage and bounded verification, not an audit or compliance claim, and it does not match the full scope of formal verification surveyed in \cite{tolmach2021}. It does not cover larger arrays, high mass three or four way operations, overflow, vouchers, operator transfers, arbitrary interleavings, or geospatial correctness. Reentrancy through ERC-1155 receiver hooks remains possible.
 
 \section{Discussion and Feasibility}
 
 \subsection{Multi-Lot Scalability and Architectural Fit}
 
-ERC-1155, ERC-1400, and ERC-7518 style map discrete lots to one contract. ERC-3643 style uses an internal ledger over ERC-20 because the reference architecture has one asset per contract. A conformant deployment would need a contract per lot or a wrapper, whose cost we did not measure. Source lines are 414, 623, 759, and 815 for the four backends.
+ERC-1155, ERC-1400, and ERC-7518 style map discrete lots to one contract. ERC-3643 style uses an internal ledger over ERC-20 \cite{eip20} because the reference architecture has one asset per contract. A conformant deployment would need a contract per lot or a wrapper, whose cost we did not measure. Source lines are 414, 623, 759, and 815 for the four backends.
 
 \subsection{Onboarding Economics for Smallholders}
 
@@ -263,7 +263,7 @@ ERC-7518 style transfer costs 89,969 gas versus 149,429 gas for ERC-3643 style. 
 
 \subsection{Ecosystem Maturity and Implementation Bounds}
 
-ERC-1155 and ERC-3643 hold Final status. ERC-1400 stems from a closed issue \cite{erc1400}. ERC-7518 remains in Review. Upstream ERC-3643 audit status was only partly established and ERC-7518 audit status is unverified. We do not assess production readiness or Layer-2 cost.
+ERC-1155 \cite{erc1155} and ERC-3643 hold Final status, and a graph based analysis of ERC-1155 usage exists \cite{loporchio2026}. ERC-1400 stems from a closed issue \cite{erc1400}. ERC-7518 remains in Review. Upstream ERC-3643 audit status was only partly established and ERC-7518 audit status is unverified. We do not assess production readiness or Layer-2 cost.
 
 \subsection{Threats to Validity}
 

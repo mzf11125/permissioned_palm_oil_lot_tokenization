@@ -159,3 +159,4 @@ Note on regenerated results. `results/size.csv`, `results/gas.csv`, and `results
 - **Author block:** the anonymous block in main.tex was replaced by the author block the owner supplied, nothing else added.
 - **Layout:** the title block and two references pushed the paper to 7 pages. Fixed by removing the `\clearpage` before the Conclusion and the `\IEEEtriggeratref{9}` column break (both only forced page breaks, no text deleted, no limitation changed). Result: 6 pages.
 - Build: `rm main.pdf main.log`, then pdflatex, bibtex, pdflatex, pdflatex with `-halt-on-error`, all exit 0, 6 pages, 0 undefined, one Overfull of 2.57 pt. No change under src, test, eval, script, foundry.toml or results.
+- 2026-12-07 refs task: cited references raised from 17 to 34 (9 new in refs-A.bib, 8 previously uncited now cited), paper stays at 6 pages. See refs-report.md in the scratchpad.
