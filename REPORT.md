@@ -13,8 +13,8 @@
 5. Supported operations on all four standards include lot minting with origin hashes, splitting, blending and merging under mass balance constraints, retirement, freezing and unfreezing, verified transfers, unverified transfer blocking, and ingestion of EIP-712 signed external compliance claims.
 6. Comprehensive test coverage was achieved:
    * 38 unit tests verifying all lifecycle transitions, authorization checks, and revert cases.
-   * 40 security regression tests in the evaluation suite confirming that vulnerabilities F1 through F18 from the hostile review are eliminated.
-   * Invariant test suites executed across 10,000 runs and 640,000 fuzz calls per standard (2,560,000 total calls across four standards) verifying mass conservation, holder balances sum to lot mass, and frozen lot immovability.
+   * The evaluation suite (105 passing tests across 11 suites, 17 of them named test_regression) confirms that vulnerabilities F1 through F18 from the hostile review are eliminated.
+   * Invariant test suites executed as 16 invariant functions, 4 per backend, each with 10,000 runs and 320,000 calls, giving 1,280,000 calls per backend and 5,120,000 across four backends, verifying mass conservation, holder balances sum to lot mass, and frozen lot immovability.
 7. Automated benchmarking tools produce results/gas.csv and results/size.csv using isolated transactions. The original single-transaction benchmark numbers are preserved in results/gas-v1.csv.
 
 ## Measured Findings versus Assumptions
@@ -25,21 +25,21 @@ All figures below are measured directly from compiled bytecode and Foundry execu
 
 * ERC-1155 Baseline: 12,757 bytes deployed bytecode, 11,819 bytes headroom below the 24,576 byte EIP-170 limit, 2,705,553 token deployment gas, 2,705,544 full stack deployment gas, 0 participant onboarding gas, 414 lines of code.
 * ERC-1400 Partitioned: 12,657 bytes deployed bytecode, 11,919 bytes headroom, 2,684,513 token deployment gas, 2,880,731 full stack deployment gas, 26,663 participant onboarding gas, 623 lines of code.
-* ERC-3643 (3643 style, simplified): 15,008 bytes deployed bytecode, 9,568 bytes headroom, 3,224,511 token deployment gas, 3,979,427 full stack deployment gas, 467,360 participant onboarding gas, 813 lines of code.
+* ERC-3643 (3643 style, simplified): 15,069 bytes deployed bytecode, 9,507 bytes headroom, 3,236,747 token deployment gas, 3,991,663 full stack deployment gas, 467,360 participant onboarding gas, 815 lines of code.
 * ERC-7518 (7518 style, simplified): 18,176 bytes deployed bytecode, 6,400 bytes headroom, 3,812,175 token deployment gas, 4,698,928 full stack deployment gas, 26,665 participant onboarding gas, 759 lines of code.
 
 ### Operation Gas Costs in Isolated Transactions (Measured)
 
 * Lot minting (Shape 1: 1000 kg, cold): ERC-1155 required 187,677 gas. ERC-7518 required 196,059 gas. ERC-3643 required 291,286 gas due to identity validation and compliance recording. ERC-1400 required 325,692 gas due to partition mapping.
-* Lot splitting (Shape 1: 1 into 3 lots: 400, 350, 250, cold): ERC-1155 required 359,477 gas. ERC-3643 required 364,586 gas. ERC-7518 required 374,276 gas. ERC-1400 required 642,087 gas due to iterative partition creation.
-* Lot merging (Shape 1: 2 into 1 lot: 600 + 400 into 1000 kg, cold): ERC-1155 required 166,708 gas. ERC-3643 required 172,930 gas. ERC-7518 required 190,066 gas. ERC-1400 required 271,467 gas.
+* Lot splitting (Shape 1: 1 into 3 lots: 400, 350, 250, cold): ERC-1155 required 359,477 gas. ERC-3643 required 365,035 gas. ERC-7518 required 374,276 gas. ERC-1400 required 642,087 gas due to iterative partition creation.
+* Lot merging (Shape 1: 2 into 1 lot: 600 + 400 into 1000 kg, cold): ERC-1155 required 166,708 gas. ERC-3643 required 178,041 gas. ERC-7518 required 190,066 gas. ERC-1400 required 271,467 gas.
 * Lot retirement (Shape 1: 200 kg consumed, cold): ERC-1155 required 70,529 gas. ERC-1400 required 82,712 gas. ERC-7518 required 85,327 gas. ERC-3643 required 99,539 gas.
 * Lot freezing (cold): ERC-3643 required 49,690 gas. ERC-1400 required 49,712 gas. ERC-1155 required 49,757 gas. ERC-7518 required 73,289 gas due to partition restriction storage and event logging.
 * Lot unfreezing (cold): ERC-1155 required 27,785 gas. ERC-3643 required 27,829 gas. ERC-1400 required 27,852 gas. ERC-7518 required 31,375 gas.
 * Transfer to verified holder (cold): ERC-1155 required 67,800 gas. ERC-7518 required 89,969 gas. ERC-1400 required 118,400 gas. ERC-3643 required 149,429 gas due to dual balance tracking and compliance contract interactions.
 * Transfer to verified holder (warm repeat): ERC-1155 required 48,697 gas. ERC-1400 required 54,930 gas. ERC-7518 required 70,866 gas. ERC-3643 required 85,720 gas.
-* Multi-shape split (Shape 2: 1 into 5 lots of 1000 kg): ERC-1155 required 567,042 gas. ERC-3643 required 568,894 gas. ERC-7518 required 581,841 gas. ERC-1400 required 1,026,721 gas.
-* Multi-shape merge (Shape 2: 3 lots of 1000 kg into 3000 kg): ERC-1155 required 184,277 gas. ERC-3643 required 188,499 gas. ERC-7518 required 216,198 gas. ERC-1400 required 288,219 gas.
+* Multi-shape split (Shape 2: 1 into 5 lots of 1000 kg): ERC-1155 required 567,042 gas. ERC-3643 required 569,343 gas. ERC-7518 required 581,841 gas. ERC-1400 required 1,026,721 gas.
+* Multi-shape merge (Shape 2: 3 lots of 1000 kg into 3000 kg): ERC-1155 required 184,277 gas. ERC-3643 required 196,150 gas. ERC-7518 required 216,198 gas. ERC-1400 required 288,219 gas.
 * EIP-712 compliance claim ingestion (cold): Gas cost was uniform across all four standards at approximately 107,500 gas (107,412 to 107,539 gas).
 
 ### Assumptions

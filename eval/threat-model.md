@@ -6,7 +6,7 @@ Assets: lot mass accounting, lot provenance (originHash), lot freeze state, the 
 Actors: owner or admin (trusted), agents (trusted, removable), claim issuer (trusted EOA), verified holders (alice, bob), unverified outsider (mallory), a malicious contract holder.
 Out of scope per Paper A: oracles, GIS, TEE, off-chain evidence truth.
 
-Run everything with `FOUNDRY_CONFIG=eval/foundry.toml forge test`. This runs 96 tests (40 earlier plus 56 new). The shipped suite under test/ runs 103 tests with plain `forge test`. "Fixed" means a regression test in eval/test demonstrates the fixed behaviour. Test names are given in brackets.
+Run everything with `FOUNDRY_CONFIG=eval/foundry.toml forge test`. This runs 105 tests. The shipped suite under test/ runs 103 tests with plain `forge test`. "Fixed" means a regression test in eval/test demonstrates the fixed behaviour. Test names are given in brackets.
 
 ## Findings matrix (first review, now fixed)
 
@@ -57,7 +57,7 @@ Run everything with `FOUNDRY_CONFIG=eval/foundry.toml forge test`. This runs 96 
 | T38 | Unbounded loops: split cost is linear in the number of children and merge in the number of lots. Largest input that fits a 30,000,000 gas call is in the table below | Measured | Measured | Measured | Measured | [Dos.t.sol], results/eval/dos-gas.txt. Only the lot holder can run its own split or merge [test_dos_noOneCanSplitOrMergeAnothersLot_all_four], so the bound limits the holder and does not let a third party block others |
 | T39 | ERC-1400 partitionsOf is an unbounded array read. Gas of the view grows with the lots a holder received | n/a | Measured | n/a | n/a | [test_dos_1400_partitionsOfGrowsWithHeldLots] 3,321 gas at 10 lots, 24,553 at 100, 96,241 at 400 |
 | T40 | Differential: the same random call sequence on all four back ends yields the same outcome, lot ids, lot masses, frozen flags, origin hashes, holder balances and total, minted and retired mass | Held | Held | Held | Held | [testFuzz_differential_sequence] [test_differential_scriptedHappyPath] |
-| T41 | Symbolic check by Halmos for split into two children and merge of two lots on the ERC-1155 back end: mass is conserved for all masses below 2^64 and a wrong sum always reverts | Proved (bounded) | not run | not run | not run | [Halmos.t.sol], results/eval/halmos.txt |
+| T41 | Symbolic checks by Halmos for split and merge mass conservation, frozen lot immovability, large mass operations and bounded call chains on all four backends with loop 4 | Proved (bounded) | Proved (bounded) | Proved (bounded) | Proved (bounded) | [Halmos.t.sol], results/eval/halmos.txt |
 
 ### Gas bound for unbounded loops (T38)
 
@@ -91,7 +91,7 @@ The older triage still stands. incorrect-equality on createdAt == 0 is a sentine
 |---|---|---|
 | forge (fuzz, invariant) | Yes | Yes, 10,000 fuzz runs and a strict invariant profile |
 | Slither | Yes, pipx environment only (the binary on PATH is broken) | Yes |
-| Halmos 0.3.3 | Yes | Yes, three properties |
+| Halmos 0.3.3 | Yes | Yes, 11, 11, 14 and 11 checks |
 | Echidna | No | No |
 | Medusa | No | No |
 | Mythril | No | No |
@@ -101,7 +101,7 @@ Nothing was installed.
 ## Residual risk not tested
 - Real transfers to contract holders on 1400 and 3643 (no receiver hooks exist, a deviation from ERC-1155 style safe transfers only).
 - Upgradeability and proxy storage. None of the contracts is upgradeable.
-- Symbolic checks for the 1400, 3643 and 7518 back ends and for split sizes above two. Halmos was run only on the ERC-1155 back end with a loop bound of two.
+- Symbolic checks with arrays of five or more elements and with three or four way operations above 2^64 remain untested. Halmos was run on all four backends with loop bound 4.
 - ERC-7518, ERC-1400 and ERC-3643 interface ids (UNVERIFIED against the spec files).
 - Echidna, Medusa and Mythril were not available.
 - Economic and governance attacks on the single owner and single claim issuer (T14).

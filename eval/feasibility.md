@@ -4,19 +4,23 @@ Rules: every measured number comes from a file named in the row. Web facts cite 
 
 ## Measured integration effort (from this harness, so a lower bound for 3643 and 7518)
 
+Note: the LOC rows are my own count and were not re-checked against the LOC column of results/size.csv (414, 623, 815, 759), which uses a different counting rule. Bytecode, headroom, deployment and onboarding rows below were updated to results/size.csv and results/eval/onboarding-gas.txt.
+
 | Item | ERC-1155 | ERC-1400 | ERC-3643 | ERC-7518 |
 |---|---|---|---|---|
 | Non empty LOC of the standard specific folder (src/standards/*, my count) | 91 | 235 (incl. validator) | 423 (incl. registry, compliance, OnchainID) | 293 (incl. voucher validator) |
 | Shared lifecycle base LOC | 162 | 162 | 162 | 162 |
-| Deployed bytecode of token (results/size.csv) | 11,258 B | 10,341 B | 14,922 B | 14,704 B |
-| EIP-170 headroom of token (size.csv) | 13,318 B | 14,235 B | 9,654 B | 9,872 B |
+| Deployed bytecode of token (results/size.csv) | 12,757 B | 12,657 B | 15,069 B | 18,176 B |
+| EIP-170 headroom of token (size.csv) | 11,819 B | 11,919 B | 9,507 B | 6,400 B |
 | Separate contracts needed | 1 | 2 | 3 plus one OnchainID per participant | 2 |
-| Full stack deployment gas, local (components.txt) | 2,382,745 | 2,394,108 | 3,896,195 | 3,530,794 |
-| Onboard one participant, gas (onboarding-gas.txt, isolated tx incl. 21,000 intrinsic) | 0 (no step) | 52,555 | 496,471 deploy OnchainID + 77,185 register = 573,656, plus 119,950 per claim | 52,554 |
+| Token only deployment gas (results/size.csv TokenDeploymentGas) | 2,705,553 | 2,684,513 | 3,236,747 | 3,812,175 |
+| Full stack deployment gas (results/size.csv FullStackDeploymentGas) | 2,705,544 | 2,880,731 | 3,991,663 | 4,698,928 |
+| Onboard one participant, gas, isolated transactions (results/eval/onboarding-gas.txt, Onboard event gas) | 0 (no step) | 52,555 | 496,471 deploy OnchainID + 77,185 register = 573,656, plus 119,950 per claim | 52,554 |
+| Onboard one participant, gas (results/size.csv ParticipantOnboardingGas, a separate measurement from the row above) | 0 | 26,663 | 467,360 | 26,665 |
 | Onboarding steps | none | 1 tx (validator.setVerification) | 3 or more: deploy OnchainID, register in registry, add each required claim, plus trusted issuer and claim topic setup that this harness omits | 1 tx |
 | Per lot cost shape | one id | one partition (bytes32) | ERC-3643 is one fungible token per contract. This harness fakes lots with an internal ledger. A conformant design would need one token contract per lot or a wrapper | one id |
 
-Headroom caveat. The harness 3643 and 7518 are simplified (see fairness-audit.md section 5). A conformant ERC-3643 (trusted issuers registry, claim topics registry, modular compliance, recovery) and a spec-following ERC-7518 (payout, wrapping, EIP-712 authorizations from the live spec) would be larger than the numbers above. The headroom column is therefore an upper bound.
+Headroom caveat. The harness 3643 and 7518 are simplified (see fairness-audit.md section 5). A conformant ERC-3643 (trusted issuers registry, claim topics registry, modular compliance, recovery) and a spec-following ERC-7518 (payout, wrapping, EIP-712 authorizations from the live spec) would be larger than the numbers above. The headroom column is therefore an upper bound. The full stack row for ERC-1155 (2,705,544) is 9 gas below its token only row (2,705,553) in size.csv, which I did not investigate.
 
 ## Tooling, audit and spec status
 
@@ -29,6 +33,6 @@ Headroom caveat. The harness 3643 and 7518 are simplified (see fairness-audit.md
 | Real world adoption | Not researched here, UNKNOWN | The Polymath page (opened) is the vendor's own page. Independent adoption data UNKNOWN | Hacken page (opened) says the ERC-3643 Association is a Luxembourg non-profit founded in July 2023 and lists Tokeny and BlockRidge as clients. Quantified market share UNKNOWN. A blog (daniilkozin.com) claims the largest tokenized funds do not use it. I did not open it, so it is not used | Zoniqx (the authors' company) publishes marketing pages. I did not open independent evidence of production use. UNKNOWN |
 
 ## What this means for the palm oil use case
-- The cost that matters for smallholders is onboarding. The measured gap is large: about 574,000 gas for the first 3643 participant versus about 52,500 for the registry based approaches, before claims.
+- The cost that matters for smallholders is onboarding. The measured gap is large: about 574,000 gas for the first 3643 participant versus about 52,500 for the registry based approaches in isolated transactions (onboarding-gas.txt), before claims. The size.csv onboarding column measures the same step differently and gives about 467,000 versus about 26,700. The gap is large under both measurements.
 - Whether a standard makes sense for lots at all differs: 3643 is single fungible asset per contract by construction (the paper says so itself), so the benchmark's 3643 column measures a modified artifact.
 - Nothing here establishes that any standard is production ready for physical commodity lots.

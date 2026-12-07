@@ -20,10 +20,10 @@ This report details the resolution of all findings raised during the hostile rev
 | F12 | Medium | Fixed | Added ERC-20 Transfer event emissions on split and merge in ERC3643LotToken. Standardized accounting across implementations | ERC3643LotToken.sol |
 | F13 | Medium | Fixed | Enforced validator verification on split, merge, and retire in ERC-1400 and ERC-3643. Enforced address freeze checks on split, merge, and retire in ERC-3643 | AccessTest.test_regression_revokedHolderBlockedOnSplitMergeRetire, AccessTest.test_regression_frozenAddressBlockedOnBoth_3643_and_7518 |
 | F14 | Medium | Fixed | Measured and reported single-token deployment gas, full-stack deployment gas (including auxiliary registries and validators), and participant onboarding gas in results/size.csv | DeploymentGasTest, results/size.csv |
-| F15 | Low | Fixed | Corrected invariant call counts to 640,000 calls per standard (2,560,000 total calls across four standards). Added invariant_FrozenLotImmovable and invariant_HolderBalancesSumToLotMass | LotTokenInvariantTest, LotTokenHandler.sol |
+| F15 | Low | Fixed | Corrected invariant call counts to 16 invariant functions with 320,000 calls each, 1,280,000 per backend and 5,120,000 across four backends. Added invariant_FrozenLotImmovable and invariant_HolderBalancesSumToLotMass | ERC1155InvariantTest, ERC1400InvariantTest, ERC3643InvariantTest, ERC7518InvariantTest, LotTokenHandler.sol |
 | F16 | Low | Fixed | Corrected paper and report inconsistencies. Standardized on Cancun EVM and exact method names (split, merge, retire, transferLot, freeze, unfreeze) | README.md, REPORT.md |
 | F17 | Low | Fixed | Evaluated static analyzer reports and confirmed zero true-positive vulnerabilities remain | threat-model.md review |
-| F18 | Low | Fixed | Verified that invariant mass conservation holds under all ERC-1155 reentrant receiver scenarios | ReentrancyTest.sol, LotTokenInvariantTest |
+| F18 | Low | Fixed | Verified that invariant mass conservation holds under all ERC-1155 reentrant receiver scenarios | eval/test/Reentrancy.t.sol, ERC1155InvariantTest |
 
 ## Detailed Breakdown of Fixes
 
@@ -59,7 +59,7 @@ This report details the resolution of all findings raised during the hostile rev
 * Changes in `LotTokenInvariant.t.sol`:
   * Added `invariant_HolderBalancesSumToLotMass()` across all four standards.
   * Added `invariant_FrozenLotImmovable()` across all four standards.
-  * Corrected call accounting documentation to accurately report 640,000 calls per standard (2,560,000 total calls across four standards).
+  * Corrected call accounting documentation to report 16 invariant functions with 320,000 calls each, 1,280,000 per backend and 5,120,000 across four backends.
 
 ### 4. Isolated Benchmarks, Multi-Shape Profiling, and Cold/Warm Profiling (F7)
 
@@ -97,20 +97,20 @@ This report details the resolution of all findings raised during the hostile rev
 
 | Metric | ERC-1155 Baseline | ERC-1400 Partitioned | ERC-3643 (3643 style, simplified) | ERC-7518 (7518 style, simplified) |
 | :--- | :--- | :--- | :--- | :--- |
-| Deployed Bytecode (Bytes) | 12,757 | 12,657 | 15,008 | 18,176 |
-| EIP-170 Headroom (Bytes) | 11,819 | 11,919 | 9,568 | 6,400 |
-| Token Deployment Gas | 2,705,553 | 2,684,513 | 3,224,511 | 3,812,175 |
-| Full Stack Deployment Gas | 2,705,544 | 2,880,731 | 3,979,427 | 4,698,928 |
+| Deployed Bytecode (Bytes) | 12,757 | 12,657 | 15,069 | 18,176 |
+| EIP-170 Headroom (Bytes) | 11,819 | 11,919 | 9,507 | 6,400 |
+| Token Deployment Gas | 2,705,553 | 2,684,513 | 3,236,747 | 3,812,175 |
+| Full Stack Deployment Gas | 2,705,544 | 2,880,731 | 3,991,663 | 4,698,928 |
 | Participant Onboarding Gas | 0 | 26,663 | 467,360 | 26,665 |
-| Lines of Code (LOC) | 414 | 623 | 813 | 759 |
+| Lines of Code (LOC) | 414 | 623 | 815 | 759 |
 
 ### Operation Gas Consumption in Isolated Transactions (from results/gas.csv)
 
 | Operation | ERC-1155 Baseline | ERC-1400 Partitioned | ERC-3643 (3643 style, simplified) | ERC-7518 (7518 style, simplified) |
 | :--- | :--- | :--- | :--- | :--- |
 | mintLot (Shape 1: 1000 kg, cold) | 187,677 | 325,692 | 291,286 | 196,059 |
-| split (Shape 1: 1 into 3 lots: 400, 350, 250, cold) | 359,477 | 642,087 | 364,586 | 374,276 |
-| merge (Shape 1: 2 into 1 lot: 600 + 400 kg, cold) | 166,708 | 271,467 | 172,930 | 190,066 |
+| split (Shape 1: 1 into 3 lots: 400, 350, 250, cold) | 359,477 | 642,087 | 365,035 | 374,276 |
+| merge (Shape 1: 2 into 1 lot: 600 + 400 kg, cold) | 166,708 | 271,467 | 178,041 | 190,066 |
 | retire (Shape 1: 200 kg consumed, cold) | 70,529 | 82,712 | 99,539 | 85,327 |
 | freeze (lot immobilisation, cold) | 49,757 | 49,712 | 49,690 | 73,289 |
 | unfreeze (lot reactivation, cold) | 27,785 | 27,852 | 27,829 | 31,375 |
@@ -122,8 +122,8 @@ This report details the resolution of all findings raised during the hostile rev
 | Operation | Baseline Cold | Baseline Warm | ERC-3643 Cold | ERC-3643 Warm | ERC-7518 Cold | ERC-7518 Warm |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | mintLot | 187,677 | 146,971 | 291,286 | 173,988 | 196,059 | 155,353 |
-| split (Shape 1) | 359,477 | 359,462 | 364,586 | 364,571 | 374,276 | 374,261 |
-| merge (Shape 1) | 166,708 | 166,699 | 172,930 | 172,921 | 190,066 | 190,057 |
+| split (Shape 1) | 359,477 | 359,462 | 365,035 | 365,020 | 374,276 | 374,261 |
+| merge (Shape 1) | 166,708 | 166,699 | 178,041 | 178,032 | 190,066 | 190,057 |
 | retire | 70,529 | 53,429 | 99,539 | 82,439 | 85,327 | 68,227 |
 | transferLot | 67,800 | 48,697 | 149,429 | 85,720 | 89,969 | 70,866 |
 | acceptSignedClaim | 107,423 | 102,901 | 107,412 | 102,889 | 107,539 | 103,004 |
@@ -132,12 +132,12 @@ This report details the resolution of all findings raised during the hostile rev
 
 | Operation Profile | ERC-1155 Baseline | ERC-1400 Partitioned | ERC-3643 (3643 style, simplified) | ERC-7518 (7518 style, simplified) |
 | :--- | :--- | :--- | :--- | :--- |
-| Shape 1 Split (1 into 3 child lots) | 359,477 | 642,087 | 364,586 | 374,276 |
-| Shape 2 Split (1 into 5 child lots) | 567,042 | 1,026,721 | 568,894 | 581,841 |
-| Shape 3 Split (1 into 2 child lots) | 256,222 | 450,296 | 262,958 | 271,021 |
-| Shape 1 Merge (2 lots into 1) | 166,708 | 271,467 | 172,930 | 190,066 |
-| Shape 2 Merge (3 lots into 1) | 184,277 | 288,219 | 188,499 | 216,198 |
-| Shape 3 Merge (4 lots into 1) | 201,569 | 304,693 | 203,789 | 242,052 |
+| Shape 1 Split (1 into 3 child lots) | 359,477 | 642,087 | 365,035 | 374,276 |
+| Shape 2 Split (1 into 5 child lots) | 567,042 | 1,026,721 | 569,343 | 581,841 |
+| Shape 3 Split (1 into 2 child lots) | 256,222 | 450,296 | 263,407 | 271,021 |
+| Shape 1 Merge (2 lots into 1) | 166,708 | 271,467 | 178,041 | 190,066 |
+| Shape 2 Merge (3 lots into 1) | 184,277 | 288,219 | 196,150 | 216,198 |
+| Shape 3 Merge (4 lots into 1) | 201,569 | 304,693 | 213,980 | 242,052 |
 
 ## Verification Commands
 
@@ -147,10 +147,10 @@ To verify that all unit tests, regression suites, and benchmarks pass:
 # 1. Run unit test suite (38 tests)
 forge test --match-path "test/unit/*"
 
-# 2. Run evaluation regression test suite (40 tests)
+# 2. Run evaluation regression test suite (105 tests)
 FOUNDRY_CONFIG=eval/foundry.toml forge test
 
-# 3. Run invariant test suite (8 invariants, 640k calls per standard)
+# 3. Run invariant test suite (16 invariants, 320k calls per function)
 FOUNDRY_INVARIANT_RUNS=10000 forge test --match-path "test/invariant/*"
 
 # 4. Regenerate benchmark tables in isolated transactions
