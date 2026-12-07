@@ -83,7 +83,7 @@ def main() -> None:
             s.append(t(tx, y, head, BODY, True))
             for txt, kind in items:
                 y += 10
-                fill = "#737373" if kind == "g" else "#242424"
+                fill = "#595959" if kind == "g" else "#242424"
                 if kind == "m":
                     s.append(t(tx, y, "•", BODY, False, "start", fill))
                     s.append(t(tx + 7, y, txt, 7, False, "start", fill, True))
