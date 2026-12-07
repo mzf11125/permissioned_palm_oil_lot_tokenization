@@ -79,7 +79,7 @@ A lot is one batch of palm oil, and we use the two words interchangeably. An \te
 
 \subsection{Physical Supply Chain Mapping}
 
-Fig. \ref{fig:lifecycle} traces the process from harvest to export. Steps 1 to 3 belong to the geospatial layer, which is external to this paper. The claim gate (step 6) is where a transfer checks for an accepted verdict, and split and merge (steps 7 and 8) consult it too.
+Fig. \ref{fig:lifecycle} traces the process from harvest to export. Steps 1 to 3 are harvest, collection and milling, which happen on the land and at the mill. They belong to the geospatial layer, which is external to this paper. The external verifier's Pass or Fail verdict enters at the dashed arrow. A flagged batch needs a valid, unexpired Pass verdict before it can be transferred (step 6), split (step 7) or merged (step 8). Retiring a batch (step 10) is not checked.
 
 \subsection{Lot State Transitions}
 
@@ -88,7 +88,7 @@ Fig. \ref{fig:lifecycle} traces the process from harvest to export. Steps 1 to 3
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig-process-flow.pdf}
-\caption{Numbered palm oil process flow from harvest to export. Steps 1 to 3 (light) belong to the geospatial layer, outside token tracking. Steps 4 to 10 (shaded) are tracked on chain. The dashed arrow is the external signed verdict, which a flagged batch must carry to pass the claim gate (step 6). Split and merge (steps 7 and 8) are gated too, and retire (step 10) is not.}
+\caption{Palm oil process flow from harvest to export. Steps 1 to 3 (light) happen on the land and at the mill, the part of the chain that the geospatial layer checks outside the token. Steps 4 to 10 (shaded) are recorded on the blockchain. A flagged batch needs a valid, unexpired Pass verdict from the external verifier (dashed arrow) before it can be transferred, split or merged (steps 6 to 8). Retiring a batch (step 10) is not checked.}
 \label{fig:lifecycle}
 \end{figure*}
 
