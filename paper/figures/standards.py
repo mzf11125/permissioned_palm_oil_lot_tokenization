@@ -27,14 +27,14 @@ TOP = 22.0
 # Each item is (text, kind). kind: "t" normal, "g" gray (weak), "m" mono code.
 PANELS = [
     ("ERC-1155 Multi-Token", "Status: Final (2018)", [
-        ("State Architecture", [("Nested mapping by ID", "t"), ("id ⇒ (acct ⇒ bal)", "m")]),
+        ("State Architecture", [("Nested mapping by ID", "t"), ("batch number to owner to quantity", "m")]),
         ("Lot Representation", [("Native multi-lot support", "t"), ("Batch transfer interface", "t")]),
         ("Compliance & Identity", [("None native (app-level)", "g")]),
     ], ["+ No identity setup gas", "+ Lowest full-stack deploy gas", "- Unrestricted transfers"]),
     ("ERC-1400 Partitioned", "Status: Closed Issue (1411)", [
-        ("State Architecture", [("Partitioned ERC-20", "t"), ("bytes32 partition", "m")]),
+        ("State Architecture", [("Partitioned ERC-20", "t"), ("labelled partition", "m")]),
         ("Lot Representation", [("Lots as partition tranches", "t"), ("Document hashes (1643)", "t")]),
-        ("Compliance & Identity", [("canTransferByPartition", "m")]),
+        ("Compliance & Identity", [("partition transfer check", "m")]),
     ], ["+ Document attachment", "- Highest split gas (harness)", "- Unmerged EIP spec"]),
     ("ERC-3643 (T-REX)", "Status: Final (2021)", [
         ("State Architecture", [("ERC-20 permissioned", "t"), ("Modular multi-contract", "t")]),
@@ -84,7 +84,7 @@ def main() -> None:
             for txt, kind in items:
                 y += 10
                 fill = "#595959" if kind == "g" else "#242424"
-                s.append(t(tx, y, "• " + txt, BODY, False, "start", fill))
+                s.append(t(tx, y, "• " + txt, 7 if len(txt) > 30 else BODY, False, "start", fill))
             y += 14
         by = TOP + PH - 36
         s.append(f'<rect x="{x + 3}" y="{by}" width="{PANEL_W - 6}" height="33" rx="2" fill="#ffffff" stroke="#d3d3d3" stroke-width="0.8"/>')
