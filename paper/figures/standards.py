@@ -27,25 +27,25 @@ TOP = 22.0
 # Each item is (text, kind). kind: "t" normal, "g" gray (weak), "m" mono code.
 PANELS = [
     ("ERC-1155 Multi-Token", "Status: Final (2018)", [
-        ("State Architecture", [("Nested mapping by ID", "t"), ("batch number to owner to quantity", "m")]),
+        ("State Architecture", [("Nested mapping by ID", "t"), ("Batch to owner to quantity", "t")]),
         ("Lot Representation", [("Native multi-lot support", "t"), ("Batch transfer interface", "t")]),
         ("Compliance & Identity", [("None native (app-level)", "g")]),
-    ], ["+ No identity setup gas", "+ Lowest full-stack deploy gas", "- Unrestricted transfers"]),
+    ], ["No identity setup gas", "Lowest full stack deploy gas", "Unrestricted transfers"]),
     ("ERC-1400 Partitioned", "Status: Closed Issue (1411)", [
-        ("State Architecture", [("Partitioned ERC-20", "t"), ("labelled partition", "m")]),
+        ("State Architecture", [("Partitioned ERC-20", "t"), ("Labelled partition", "t")]),
         ("Lot Representation", [("Lots as partition tranches", "t"), ("Document hashes (1643)", "t")]),
-        ("Compliance & Identity", [("partition transfer check", "m")]),
-    ], ["+ Document attachment", "- Highest split gas (harness)", "- Unmerged EIP spec"]),
+        ("Compliance & Identity", [("Partition transfer check", "t")]),
+    ], ["Document attachment", "Highest split gas", "Unmerged EIP spec"]),
     ("ERC-3643 (T-REX)", "Status: Final (2021)", [
         ("State Architecture", [("ERC-20 permissioned", "t"), ("Modular multi-contract", "t")]),
         ("Lot Representation", [("Single fungible lot/token", "g"), ("Requires lot wrapper", "g")]),
         ("Compliance & Identity", [("ONCHAINID Registry", "t")]),
-    ], ["+ Institutional KYC/AML", "+ On-chain identity claims", "- Highest onboarding gas"]),
+    ], ["Institutional KYC and AML", "On chain identity claims", "Highest onboarding gas"]),
     ("ERC-7518 (DyCIST)", "Status: Review (2023)", [
         ("State Architecture", [("Extends ERC-1155", "t"), ("Partition IDs & vouchers", "t")]),
         ("Lot Representation", [("Native lot partitions", "t"), ("Token wrapping interop", "t")]),
         ("Compliance & Identity", [("Dynamic signed vouchers", "t")]),
-    ], ["+ Multi-lot + compliance", "+ Optional signed vouchers", "- Draft / Review status"]),
+    ], ["Multi lot plus compliance", "Optional signed vouchers", "Draft or review status"]),
 ]
 
 
@@ -61,7 +61,7 @@ def t(x, y, v, size=BODY, bold=False, anchor="start", fill="#000000", mono=False
 
 
 def main() -> None:
-    PH = 160.0
+    PH = 176.0
     H = TOP + PH + 0.5
     s = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}pt" height="{H}pt" viewBox="0 0 {W} {H}">',
@@ -77,19 +77,20 @@ def main() -> None:
         s.append(f'<rect x="{x}" y="{TOP}" width="{PANEL_W}" height="{PH}" rx="3" fill="#fafafa" stroke="#000000" stroke-width="1"/>')
         s.append(f'<rect x="{x}" y="{TOP}" width="{PANEL_W}" height="25" rx="3" fill="#ebebeb" stroke="#000000" stroke-width="1"/>')
         s.append(t(cx, TOP + 11, name, 8, True, "middle"))
-        s.append(t(cx, TOP + 21, status, 7.5, False, "middle", "#4f4f4f"))
+        s.append(t(cx, TOP + 21, status, 7.5, False, "middle", "#000000"))
         y = TOP + 37
         for head, items in sections:
             s.append(t(tx, y, head, BODY, True))
             for txt, kind in items:
                 y += 10
-                fill = "#595959" if kind == "g" else "#242424"
-                s.append(t(tx, y, "• " + txt, 7 if len(txt) > 30 else BODY, False, "start", fill))
+                fill = "#000000"
+                s.append(t(tx, y, "• " + txt, BODY, False, "start", fill))
             y += 14
-        by = TOP + PH - 36
-        s.append(f'<rect x="{x + 3}" y="{by}" width="{PANEL_W - 6}" height="33" rx="2" fill="#ffffff" stroke="#d3d3d3" stroke-width="0.8"/>')
+        by = TOP + PH - 47
+        s.append(f'<rect x="{x + 3}" y="{by}" width="{PANEL_W - 6}" height="44" rx="2" fill="#ffffff" stroke="#d3d3d3" stroke-width="0.8"/>')
+        s.append(t(tx, by + 10, "Harness observations", BODY, True))
         for k, v in enumerate(verdict):
-            s.append(t(tx, by + 11 + 10 * k, v, BODY, True))
+            s.append(t(tx, by + 20 + 10 * k, v, BODY, False))
     s.append("</svg>")
     SVG.write_text("\n".join(s) + "\n", encoding="utf-8")
     conv = "import cairosvg,sys;cairosvg.svg2pdf(url=sys.argv[1],write_to=sys.argv[2])"

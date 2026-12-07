@@ -51,12 +51,12 @@ STEPS = [
     (2, "Collection ramp", "aggregation", "outside", I.basket),
     (3, "Mill extraction", "to crude palm oil", "outside", I.mill),
     (4, "Lot mint", "with origin hash", "on chain", I.mint_tag),
-    (5, "Bulking and", "storage", "lot state", I.tank),
+    (5, "Bulking and", "storage", "no token operation", I.tank),
     (6, "Custody transfer", "with claim gate", "on chain", I.truck_lock),
     (7, "Split into", "child lots", "on chain", I.split_blocks),
-    (8, "Merge into", "certified blend", "on chain", I.merge_blocks),
+    (8, "Merge into", "blend lot", "on chain", I.merge_blocks),
     (9, "Administrative", "freeze and hold", "on chain", I.snowflake),
-    (10, "Retire or", "export", "retire on chain", I.ship),
+    (10, "Retire", "export or consume", "retire on chain", I.ship),
 ]
 
 BW, BH = 90.0, 67.0
@@ -111,6 +111,7 @@ def main():
     s.append(text(px + 89, py + 14, "External geospatial verifier,", 7.5, True, "middle"))
     s.append(text(px + 89, py + 24, "signed verdict", 7.5, False, "middle"))
     s.append(arrow(mid5, py - 1, mid5, bot_y + BH + 1, "4 2"))
+    s.append(text(mid5 - 4, bot_y + BH + 8.5, "also blocks split and merge", 7, False, "end"))
 
     # Legend
     ly = 170.0

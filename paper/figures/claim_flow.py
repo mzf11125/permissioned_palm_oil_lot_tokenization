@@ -57,7 +57,7 @@ def main():
 
     # ---------------- top band: geospatial layer (external)
     s.append(band(0.6, 0.6, W - 1.2, 85, BAND_OUT, I.OUT_ACC, 3))
-    s.append(text(7, 11, "Geospatial layer (external, outside this paper)", 7.5, True,
+    s.append(text(7, 11, "Geospatial layer (external, not done by this paper)", 7.5, True,
                   fill=I.OUT_TXT))
     s.append(I.icon(I.satellite(), 30, 29, 0.9))
     s.append(text(48, 27, "satellite", 7))
@@ -113,7 +113,7 @@ def main():
                         (218, I.merge_blocks, "merge")]:
         s.append(I.icon(ic(), cx, yc - 2, 0.8))
         s.append(text(cx, yc + 20, lab, 7, False, "middle"))
-    s.append(text(W / 2, H - 5, "No geometry is processed on chain", 7, False, "middle", GRAY))
+    s.append(text(W / 2, H - 5, "Coordinates are never stored on chain", 7, False, "middle", GRAY))
     s.append("</svg>")
     SVG.write_text("\n".join(s) + "\n", encoding="utf-8")
 
