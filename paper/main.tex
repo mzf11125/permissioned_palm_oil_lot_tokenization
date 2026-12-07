@@ -145,9 +145,9 @@ Foundry \cite{foundry}, a test framework for contracts, drives invariant fuzzing
 
 \subsection{Gas Measurement Methodology}
 
-Gas is the unit of computation cost on Ethereum. The fee is gas used times the price per unit, so lower gas is cheaper. Operation gas is measured in isolated transactions, meaning each operation runs alone as a real transaction. A cold call is the first access and a warm call is a repeat, and the first costs more, much like a cache miss. Cold and warm calls are measured across three lot shapes with 2 to 5 children. Deployment gas is the one time cost of publishing a contract, and onboarding means registering a participant. Deployment, full stack and onboarding figures are gas deltas measured inside one test, not isolated transactions. Binding gas counts only the gas used inside the called contract, excluding the 21,000 base transaction cost and the cost of the input data. A signed claim uses EIP-712, an agreed format for signing structured data so that a named issuer can approve a statement that anyone can check.
+Gas is the unit of computation cost on Ethereum, so lower gas is cheaper. Operation gas is measured in isolated transactions, meaning each operation runs alone as a real transaction. A cold call is the first access and a warm call is a repeat, and the first costs more, much like a cache miss. Cold and warm calls are measured across three lot shapes with 2 to 5 children. Deployment gas is the one time cost of publishing a contract, and onboarding means registering a participant. Deployment, full stack and onboarding figures are gas deltas measured inside one test, not isolated transactions. Binding gas counts only the gas used inside the called contract, excluding the 21,000 base transaction cost and the cost of the input data.
 
-For scale only, assume a gas price of 0.137 gwei and an ether price of \$1,722.68, the median base fee over 16 to 23 November 2026 and the ether price on 23 November \cite{gasprice2026}. The arithmetic is gas times 0.137 gwei times the ether price, so 100,000 gas is about 2.4 US cents. At the 22.45 gwei peak on 20 November the same work is about \$3.87. This is the base fee only, tips are extra, and prices vary by day and over time, so the point is the order of magnitude. On a quiet day the dollar cost is tiny, which means cost is not the barrier here. Relative differences, the 24,576 byte limit and registration cost still matter.
+For scale only, assume a gas price of 0.137 gwei and an ether price of \$1,722.68, the median base fee over 16 to 23 November 2026 and the ether price on 23 November \cite{gasprice2026}. Then 100,000 gas is about 2.4 US cents, and at the 22.45 gwei peak on 20 November the same work is about \$3.87. This is the base fee only, tips are extra, and prices vary, so the point is the order of magnitude: cost is not the barrier here, but relative differences, the 24,576 byte limit and registration cost still matter.
 
 \section{Benchmark Results}
 
@@ -176,7 +176,7 @@ Participant onboarding gas & 0 & 26,663 & 467,360 & 26,665 \\
 \end{tabular}
 \end{table}
 
-In practice ERC-1155 is cheapest to publish and needs no registration step, while ERC-7518 style has the largest contract and ERC-3643 style costs the most to register a participant.
+All backends stay below the limit. In practice ERC-1155 is cheapest to publish and needs no registration step, while ERC-7518 style has the largest contract and ERC-3643 style costs the most to register a participant.
 
 \begin{table}[htbp]
 \caption{Isolated operation gas (ERC-3643 and ERC-7518 columns represent simplified style backends)}
@@ -210,15 +210,11 @@ Lifecycle Operation & ERC-1155 & ERC-1400 & ERC-3643* & ERC-7518* \\
 
 For day to day use ERC-1155 is usually the cheapest transfer and split, while ERC-1400 is by far the most costly to split a lot into five.
 
-\subsection{Contract Footprint and Deployment Overhead}
-
-All backends stay below the limit. The largest footprints belong to ERC-7518 style and ERC-3643 style, and ERC-3643 style is the most costly to register.
-
 \subsection{Operation Gas Consumption Analysis}
 
-Mint and cold verified transfer are cheapest on ERC-1155 and most costly on ERC-1400 and ERC-3643 style respectively. These gaps may reflect extra ledger writes and rule checks, which we did not profile. Claim ingestion costs about the same on all four because they share the same code, so it says nothing about the standards. Split cost is most sensitive to partition data. ERC-1400 is far more costly to split into five lots than the other three, whose costs rise only modestly. Merge costs stay close across all four in the first shape.
+Mint and cold verified transfer are cheapest on ERC-1155 and most costly on ERC-1400 and ERC-3643 style respectively, which may reflect extra ledger writes and rule checks that we did not profile. Claim ingestion costs about the same on all four because they share the same code, so it says nothing about the standards. ERC-1400 is far more costly to split into five lots, while merge costs stay close in the first shape.
 
-Table \ref{tab:geo} reports the binding module. The transfer comparison toggles only the gate on one warmed lot, so enabling it has no measurable cost. The module adds 1,516 bytes to reach 16,585 bytes.
+Table \ref{tab:geo} reports the binding module. The transfer comparison toggles only the gate on one warmed lot, so enabling it has no measurable cost. The module adds 1,516 bytes.
 
 \begin{table}[htbp]
 \caption{Binding layer gas, counted inside the called contract only, excluding the 21,000 base fee and calldata, so not comparable with Tables \ref{tab:deploy} and \ref{tab:ops}}
@@ -241,17 +237,15 @@ Deployed bytecode & 16,585 bytes \\
 \end{tabular}
 \end{table}
 
-On one warm lot the gate is cheap to reuse, and toggling the flag on costs no measurable extra gas on a transfer.
-
 \subsection{Invariant Verification Outcomes}
 
-Invariant fuzzing checks rules that must always hold under random calls. Mass balance, holder balances and freeze immutability held on all four backends. Slither, a tool that scans for known bug patterns, was run \cite{feist2019}. Halmos, which reasons over all inputs up to a limit rather than sampling, checked mass and frozen lot properties within explicit bounds and passed all 47 checks, using 13 hand picked mutants and 22 deliberate breaks \cite{halmos}. A mutant is a bug injected on purpose to see whether the tests catch it, and a counterexample is an input that breaks the rule. Unit and regression suites cover 40 regression tests from recorded findings. One test shows that the ERC-3643 style holder cap never frees the slot of a past holder. Reentrancy, where a called contract calls back before the first call finishes, remains possible through ERC-1155 receiver hooks. This is test coverage and bounded verification, not an audit or a compliance claim, and it does not match the full scope of formal verification surveyed in \cite{tolmach2021}. It does not cover larger arrays, overflow, vouchers, arbitrary interleavings or geospatial correctness.
+Mass balance, holder balances and freeze immutability held on all four backends under fuzzing. Slither, a tool that scans for known bug patterns, was run \cite{feist2019}. Halmos, which reasons over all inputs up to a limit rather than sampling, passed all 47 checks on mass and frozen lot properties within explicit bounds, using 13 hand picked mutants (bugs injected on purpose to see whether tests catch them) and 22 deliberate breaks \cite{halmos}. Forty regression tests record earlier findings, and one shows that the ERC-3643 style holder cap never frees the slot of a past holder. Reentrancy, where a called contract calls back before the first call finishes, remains possible through ERC-1155 receiver hooks. This is bounded verification, not an audit, and does not match the full formal verification scope surveyed in \cite{tolmach2021}. It does not cover larger arrays, overflow, vouchers, or arbitrary interleavings.
 
 \section{Discussion}
 
 \subsection{Scalability Across Several Lots and Architectural Fit}
 
-ERC-1155, ERC-1400 and ERC-7518 style map discrete lots to one contract. ERC-3643 style uses an internal ledger over ERC-20 \cite{eip20} because the reference architecture has one asset per contract. A conformant deployment would need a contract per lot or a wrapper, whose cost we did not measure. Source lines are 414, 623, 759 and 815 for the four backends.
+ERC-1155, ERC-1400 and ERC-7518 style map discrete lots to one contract. ERC-3643 style uses an internal ledger over ERC-20 \cite{eip20} because the reference architecture has one asset per contract, so a conformant deployment would need a contract per lot or a wrapper, whose cost we did not measure. Source lines are 414, 623, 759 and 815 for the four backends.
 
 \subsection{Cost of Registering a Participant}
 
@@ -277,25 +271,25 @@ Identity claim & 119,950 & 119,950 \\
 \end{tabular}
 \end{table}
 
-Registration is free on ERC-1155, roughly the same on ERC-1400 and ERC-7518 style, and about 17 times as costly on ERC-3643 style (467,360 versus 26,665 gas).
+Registration is free on ERC-1155, similar on ERC-1400 and ERC-7518 style, and about 17 times as costly on ERC-3643 style.
 
 \subsection{Dynamic Vouchers versus Rule Engines on the Chain}
 
-A transfer on ERC-7518 style is cheaper than on ERC-3643 style. We did not measure the voucher path, so no saving is claimed. ERC-3643 style checks identity and compliance synchronously at higher gas.
+A transfer on ERC-7518 style is cheaper than on ERC-3643 style, which checks identity and compliance synchronously. We did not measure the voucher path, so no saving is claimed.
 
 \subsection{Ecosystem Maturity and Implementation Bounds}
 
-ERC-1155 \cite{erc1155} and ERC-3643 hold Final status, and a graph based analysis of ERC-1155 usage exists \cite{loporchio2026}. ERC-1400 stems from a closed issue \cite{erc1400}. ERC-7518 remains in Review. Upstream ERC-3643 audit status was only partly established and ERC-7518 audit status is unverified. We do not assess production readiness or Layer 2 cost.
+ERC-1155 \cite{erc1155} and ERC-3643 hold Final status, and a graph based analysis of ERC-1155 usage exists \cite{loporchio2026}. ERC-1400 stems from a closed issue \cite{erc1400}. ERC-7518 remains in Review. ERC-3643 audit status was only partly established and ERC-7518 audit status is unverified. We do not assess production readiness.
 
 \subsection{Threats to Validity}
 
-Several bounds apply to these numbers. The ERC-3643 style and ERC-7518 style backends are simplified prototypes written by us, and all four backends share one base we wrote, so part of the gas gap reflects our bookkeeping rather than the standards alone. ERC-1400 rests on published issue text rather than a specification we hold locally. We tested three lot shapes on one machine with one compiler setting, so the figures describe this setup and not every deployment. The runs are a local simulation, not the real network, so congestion and add on network prices are absent, and we did not run on Sepolia, a public test network. The token trusts the external verifier and does not check whether the signed verdict is true. The geospatial layer and its evaluation are outside this paper, so no plot level geospatial correctness is claimed. There is no third party audit here, and the binding module is test coverage and bounded verification, not an audit or a compliance claim.
+Several bounds apply. The ERC-3643 style and ERC-7518 style backends are simplified prototypes written by us on a base shared by all four, so part of the gas gap reflects our bookkeeping rather than the standards. ERC-1400 rests on published issue text rather than a specification we hold locally. We tested three lot shapes on one machine with one compiler setting, in a local simulation rather than on the real network or Sepolia, a public test network, so congestion and add on network prices are absent. The token trusts the external verifier and does not check whether a verdict is true, and no geospatial correctness is claimed.
 
 \section{Conclusion}
 
-This paper studied the permissioned token layer for palm oil lot traceability. A four standard comparison under one lifecycle and exact mass conservation motivated ERC-3643 style, which provides identity gating and transfer restrictions without one contract per lot. We added a module that binds signed external verdicts to lot identifiers and enforces them on transfer, split and merge. The measurements describe this harness and are not a ranking of the standards. The geospatial layer and its evaluation remain outside this paper, and we report no geospatial result and no audit.
+This paper compared four token designs for palm oil lot records and added a gate that binds signed external verdicts to lots and enforces them on transfer, split and merge. We chose the ERC-3643 style design provisionally for its identity gating, and the measurements describe this harness rather than rank the standards.
 
-One finding is that the chain can enforce an outside verdict without doing the geospatial work itself, at a gas cost that is small next to a split or a deployment. For a palm oil supplier this means a lot can be blocked from moving until an approved checker has signed off, while the check itself stays off the chain. A next step is to repeat the measurements on a public test network with independent verifiers and several participating parties.
+One finding is that the chain can enforce an external verdict without doing the geospatial work itself, at a gas cost that is small next to a split or a deployment. For a palm oil supplier this means a lot can be blocked from moving until an approved checker has signed off, while the check itself stays off the chain. A next step is to repeat the measurements on a public test network with independent verifiers and several participating parties.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs-A}
