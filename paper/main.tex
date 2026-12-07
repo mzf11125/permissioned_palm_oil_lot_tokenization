@@ -25,30 +25,35 @@
 \ExplSyntaxOff
 \begin{document}
 
-\title{Permissioned Tokenization of Palm Oil Supply Chain Assets Using ERC-3643 with Geospatial Traceability for EUDR Compliance}
+\title{Comparing Blockchain Token Designs for Palm Oil Batch Records Under the EU Deforestation Regulation}
 
 \author{\IEEEauthorblockN{Muhammad Zidan Fatonie}\IEEEauthorblockA{\textit{School of Computer Science, Computer Science}\\\textit{BINUS University}\\Jakarta, Indonesia\\muhammad.fatonie@binus.ac.id}}
 
 \maketitle
 
 \begin{abstract}
-Palm oil supply chains need auditable custody records for EUDR compliance, but the token layer and the geospatial verification layer carry different evidence and obligations. This paper studies the permissioned token layer only. External geospatial verification can produce signed EUDR verdicts from public forest, loss and age data. This paper studies the token layer and does not reproduce that geospatial work. We consume signed verdicts as EIP-712 claims bound to ERC-3643 lot identifiers. We first compare ERC-1155, ERC-1400, ERC-3643 style (simplified), and ERC-7518 style (simplified) under one lot lifecycle with exact mass conservation. The comparison motivates a permissioned ERC-3643 style backend because it provides identity gating and transfer restrictions without a separate contract per lot. We implement a binding module that accepts a signed claim containing a plot commitment computed from real corpus coordinates, a verdict, a ruleset epoch, an expiry, and a per lot nonce, then enforces the claim on transfer, split, and merge when required. Measured results: nine dedicated tests pass, claim registration costs 90,973 gas cold and 9,373 gas warm, transfer with the gate enabled costs 13,605 gas versus 13,620 gas with the gate disabled, split costs 332,221 gas, and merge costs 177,593 gas. The module adds 1,516 bytes to reach 16,585 bytes. These are bounded token layer results, not an audit and not new geospatial findings.
+Palm oil exporters to the European Union must keep auditable records of where each batch came from under the EU Deforestation Regulation (EUDR). Blockchain tokens, digital records standing for a batch, are often proposed for this, but we found no study comparing the competing token designs on palm oil batches. We compare four Ethereum token standards (ERC-1155, ERC-1400, and simplified ERC-3643 and ERC-7518 style versions) through one batch lifecycle in which splitting and merging must conserve mass exactly in the lossless case. We then add a module that stops a batch flagged as needing it from moving unless it carries a valid signed deforestation verdict from an outside verifier. We do no geospatial checking and trust that verifier. On six sample plots, registering a signed verdict costs 90,973 gas (the fee unit for computation, lower is cheaper), and checking it adds no measurable cost to a transfer. All four designs are simplified prototypes written by the author on a shared base, so these are bounded cost and correctness results, not an audit or a compliance claim.
 \end{abstract}
 
 \begin{IEEEkeywords}
-Permissioned tokenization, ERC-3643, palm oil, EUDR, geospatial claim binding, EIP-712, mass balance, gas measurement.
+Blockchain, tokenization, palm oil, EU Deforestation Regulation, ERC-3643, traceability, mass balance, gas cost.
 \end{IEEEkeywords}
 
 \section{Introduction}
 
-Palm oil moves from plantation parcels through mills, bulking terminals, and refiners before export, so aggregation across ramps and tanks obscures provenance. EUDR requires traceable plot coordinates, legal land use, and deforestation free production after 31 December 2020 \cite{eudr2023, pratamevia2025, palevi2026, kothke2023}. RSPO adds chain of custody models including Mass Balance \cite{rspo2020}. Lot level custody records are therefore useful, but they must not be confused with the geospatial evidence that establishes plot level compliance.
+Palm oil moves from plantations through mills, bulking terminals, and refiners before export, so mixing obscures where each batch came from. The EU Deforestation Regulation 2023/1115 (EUDR) requires traceable plot coordinates, legal land use, and deforestation free production after 31 December 2020 \cite{eudr2023, pratamevia2025, palevi2026, kothke2023}. The Roundtable on Sustainable Palm Oil (RSPO) certification scheme adds chain of custody models, including one called Mass Balance \cite{rspo2020}. Batch level custody records help, but they are not the geospatial (map and satellite) evidence that establishes plot level compliance.
 
-Blockchain traceability has been proposed for agri-food \cite{kamilaris2019, dossantos2021, salah2019, caro2018, yao2022, marchese2022}, with a recent systematic review for food supply chains \cite{astuti2023}. For palm oil it includes conceptual architectures \cite{adisetya2024}, permissioned prototypes \cite{falgenti2022}, and hardened networks \cite{afrianto2022}. Related palm oil work covers green bond financing \cite{tee2025}, greenhouse gas analysis \cite{elhathat2023}, and a stochastic supply chain model \cite{peterjohn2026}. A later palm oil performance assessment is \cite{afrianto2025}. A survey of permissioned token standards and real world asset tokenization is \cite{luo2026}, and a systematic review covers real estate tokenization in regulated markets \cite{alhumaimeedy2026}.
+Mills, traders, refiners, and the regulators and buyers who audit them all handle a batch. They do not fully trust one another's books, and any could edit a private spreadsheet later. A blockchain is a shared record that all parties can read and that cannot be quietly rewritten. A token is an entry on it that stands for one batch, so each transfer, split, and merge leaves a tamper evident trail. If one trusted operator could keep the records for everyone, a plain shared database would be enough. A token cannot detect fraud at harvest or data entry, because it only records what it is told. Here it does one thing: it refuses to move a batch whose required outside verdict is missing.
 
-Table \ref{tab:standards} summarizes the four state models. Our simplified backends isolate these gating semantics. ERC-3643 style provides identity gating and transfer restrictions without a separate contract per lot, which motivates its use as the binding base, at the cost of higher onboarding gas.
+Blockchain traceability has been proposed for agri food \cite{kamilaris2019, dossantos2021, salah2019, caro2018, yao2022, marchese2022}, with a systematic review for food supply chains \cite{astuti2023}. For palm oil it includes conceptual architectures \cite{adisetya2024}, permissioned prototypes \cite{falgenti2022}, hardened networks \cite{afrianto2022}, and related studies \cite{tee2025, elhathat2023, peterjohn2026, afrianto2025}. Surveys cover token standards \cite{luo2026} and real estate tokenization \cite{alhumaimeedy2026}.
+
+\noindent\fbox{\parbox{\dimexpr\columnwidth-2\fboxsep-2\fboxrule\relax}{\footnotesize\textbf{Glossary.} \textit{Blockchain}: a shared record many parties can read and none can quietly edit. \textit{Ethereum}: a widely used blockchain that runs small programs, called \textit{smart contracts}, which enforce their own rules. \textit{Token}: a blockchain entry standing for a real asset, here one palm oil batch. \textit{Permissioned}: only approved, identified parties may hold it. \textit{Token standard (ERC, EIP)}: an agreed technical template for how a token works. \textit{Gas}: the fee, in units of computation, for one operation (lower is cheaper). \textit{Digital signature}: proof an issuer approved a statement unaltered. \textit{Hash or commitment}: a short fingerprint of data. \textit{Nonce}: a one time counter that stops a signed statement being reused. \textit{Mass balance}: here a strict rule that outputs cannot exceed inputs (not the RSPO model of that name). \textit{On chain, off chain}: stored in the blockchain, or kept outside it.}}
+
+\medskip
+Table \ref{tab:standards} summarizes the four designs. We build the binding module on the ERC-3643 style design because it gives identity checks and transfer restrictions without a separate contract per batch, even though registering a participant costs more gas in it.
 
 \begin{table}[htbp]
-\caption{State model and gating of the four candidates}
+\caption{State model and gating of the four candidates. Lot state is how a design stores one batch. Native gating is its built in check on who may receive one.}
 \label{tab:standards}
 \centering
 \fontsize{8}{9}\selectfont
@@ -64,65 +69,67 @@ ERC-7518 & partition id & dynamic rules and vouchers \\
 \end{tabular}
 \end{table}
 
-We identify three gaps. Compliance oriented token standards have not been compared for physical commodity lots \cite{luo2026, erc3643, erc7518}. Traceability models rarely formalize conservation laws for split and merge operations inside the token contract. Execution gas, deployment cost, and footprint have not been measured for these standards under one commodity workload. A systematic search of OpenAlex and Crossref on 30 November 2026 screened 213 records across fourteen queries and found no empirical standard level comparison for palm oil lots.
+We see three gaps. Compliance oriented token standards have not been compared for physical commodity lots \cite{luo2026, erc3643, erc7518}. Traceability models rarely formalize conservation laws for split and merge inside the token contract. Gas, deployment cost, and footprint have not been measured for these standards under one commodity workload. A systematic search of OpenAlex and Crossref on 30 November 2026 (213 records, fourteen queries) found no empirical comparison of these standards for palm oil batches.
 
-This paper makes three contributions. First, a four standard comparison under one lifecycle and an exact mass invariant. Second, a permissioned ERC-3643 style binding module that consumes signed external geospatial verdicts. Third, measured gas, bytecode, and correctness results for that binding.
+We ask three research questions. \textbf{RQ1:} how do the four designs differ in storing batches, controlling who may receive them, and gas cost? \textbf{RQ2:} can split and merge conserve total mass in the lossless case, as the tests confirm? \textbf{RQ3:} what does requiring a signed external verdict before a batch moves cost, and does it stay correct?
 
-The geospatial verification layer and its evaluation are external to this paper. We use six real plot coordinate sets only as input for commitments. We do not reproduce its figures, tables, abstract wording, or geospatial measurements, and we claim no geospatial result. No on chain geometry, polygon processing, satellite sensing, or oracle is implemented here.
+This paper makes three contributions that answer them. First, a comparison of four standard inspired prototypes under one lifecycle and a mass rule that is exact in the lossless case (RQ1, RQ2). Second, a permissioned ERC-3643 style binding module that consumes signed external geospatial verdicts. Third, measured gas, contract size, and correctness results for that binding (RQ3). The ERC-3643 and ERC-7518 style backends are simplified prototypes written by the author, and all four share an author written base, so results describe this implementation and do not rank the standards.
+
+The geospatial verification layer and its evaluation are external to this paper, and the system trusts the external verifier. We use six sample plots only as input for commitments. We reproduce none of its results and claim no geospatial result. No on chain geometry, polygon processing, satellite sensing, or oracle is implemented here.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig-standards.pdf}
-\caption{Architectural comparison of four candidate Ethereum token standards evaluated for commodity lot traceability. Each panel highlights state architecture, lot representation, transfer compliance mechanisms, and administrative governance capabilities.}
+\caption{Four ways a blockchain token can represent palm oil batches. Each column gives the design, how it stores batches, and how it controls who may receive one. A plus marks a strength and a minus a weakness in our test implementations. Notation: id $\Rightarrow$ (acct $\Rightarrow$ bal) is a lookup from batch number to owner to quantity. A partition is a labelled sub account within one token. A voucher is a signed permission slip checked at transfer time. KYC/AML means know your customer and anti money laundering checks. ERC-20 is the basic fungible token template.}
 \label{fig:standards}
 \end{figure*}
 
 \section{Palm Oil Lot Lifecycle Model}
 
-To compare the four standards objectively, we formalize a lot lifecycle model reflecting physical palm oil operations.
+We model a lot lifecycle reflecting physical palm oil operations.
 
 \subsection{Physical Supply Chain Mapping}
 
-Fig. \ref{fig:lifecycle} traces the physical process from harvest through export and marks the stages tracked by this token layer. The prior geospatial layer supplies a signed verdict at the custody gate.
+Fig. \ref{fig:lifecycle} traces the process from harvest to export and marks the stages this token layer tracks. The claim gate is where a custody transfer checks the signed verdict.
 
 \subsection{Lot State Transitions}
 
-\textit{Mint} creates lot $L_k$ with mass $Q_k \in \mathbb{N}$ in kilograms, held by address $A$ and bound to origin hash $H_{\text{origin}}$. \textit{Split} divides parent mass $Q_{\text{parent}}$ among $N$ children with masses $\{q_1, \dots, q_N\}$ whose sum equals the parent. \textit{Merge} aggregates $M$ input masses into one blend lot. \textit{Retire} removes mass from circulation on consumption or export. \textit{Freeze} blocks transfer and lifecycle calls on a lot under investigation. Transitions preserve exact mass, except retire, which reduces active mass by the retired amount.
+\textit{Mint} (issue) creates lot $L_k$ with mass $Q_k \in \mathbb{N}$ in kilograms, held by address $A$ (an account on the blockchain) and bound to origin hash $H_{\text{origin}}$ (a fingerprint of the origin record). \textit{Split} divides parent mass $Q_{\text{parent}}$ among $N$ children with masses $\{q_1, \dots, q_N\}$ whose sum equals the parent. \textit{Merge} aggregates $M$ input masses into one blend lot. \textit{Retire} removes mass from circulation on consumption or export. \textit{Freeze} blocks transfer and lifecycle calls on a lot under investigation. In the lossless case, transitions preserve exact mass except retire, which reduces active mass by the retired amount.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig-process-flow.pdf}
-\caption{Numbered palm oil process flow from harvest to export. Light boxes are outside token tracking, gray boxes are tracked on chain, and the dashed arrow is the signed EUDR verdict from the prior geospatial layer consumed at the claim gate.}
+\caption{Ten steps from harvest to export. Steps 1 to 3 (light boxes) are outside token tracking and steps 4 to 10 (gray) are recorded on a blockchain. The dashed arrow is the signed deforestation verdict from an external verifier, which a flagged batch must carry at the claim gate (step 6) before it can change hands.}
 \label{fig:lifecycle}
 \end{figure*}
 
 \subsection{Mass Balance Conservation Invariant}
 
-Volume inflation is prevented by the following conservation rule for input masses $\mathcal{Q}_{\text{in}}$ and output masses $\mathcal{Q}_{\text{out}}$:
+Mass balance here is this strict arithmetic rule, not the RSPO model of the same name. Volume inflation is prevented by the following rule for input masses $\mathcal{Q}_{\text{in}}$ and output masses $\mathcal{Q}_{\text{out}}$:
 \begin{equation}
 \sum_{j=1}^{N} q_{\text{out}, j} \le \sum_{i=1}^{M} q_{\text{in}, i} \times (1-\lambda)
 \label{eq:mass_balance}
 \end{equation}
-Here $\lambda \in [0, 1)$ is certified processing loss. The harness implements only $\lambda = 0$, enforcing $\sum_{j=1}^{N} q_{\text{out}, j} = \sum_{i=1}^{M} q_{\text{in}, i}$ and reverting output mass above input mass. The $\lambda > 0$ case is not implemented.
+Here $\lambda \in [0, 1)$ is certified processing loss. Our test code implements only the lossless case $\lambda = 0$, enforcing $\sum_{j=1}^{N} q_{\text{out}, j} = \sum_{i=1}^{M} q_{\text{in}, i}$ and reverting output mass above input mass, so exact conservation is claimed for that case only. The $\lambda > 0$ case is not implemented.
 
 \subsection{Signed External Compliance Claims}
 
-A signed claim is the EIP-712 \cite{eip712} struct $\mathcal{C} = \langle \text{lotId}, \text{claimType}, \text{value}, \text{validUntil}, \text{nonce} \rangle$ with an issuer ECDSA signature. \texttt{claimType} names the regulatory scope, \texttt{value} is an opaque payload, and \texttt{nonce} is a per lot counter that must match the stored counter and then increments. The domain binds token address and chain id. Acceptance stores the digest and expiry on the lot. A lot that requires a claim cannot move without an unexpired accepted claim, and children inherit the flag. The contract does not interpret claim payloads. Polygon verification and satellite sensing remain external.
+A signed claim is a statement about a batch that an issuer approves with a digital signature. It is an EIP-712 \cite{eip712} (Ethereum Improvement Proposal 712, a standard format for signing structured data) record $\mathcal{C} = \langle \text{lotId}, \text{claimType}, \text{value}, \text{validUntil}, \text{nonce} \rangle$ signed with ECDSA (the Elliptic Curve Digital Signature Algorithm). Field \texttt{claimType} names the regulatory scope, \texttt{value} is an opaque payload, and \texttt{nonce} is a one time counter kept per batch that must match the stored counter and then increments, so a signed claim cannot be replayed. The signing domain binds the token address and chain id (the network identifier), so signatures cannot be reused elsewhere. The claim gate is the check that a lot flagged as requiring a claim cannot move without an unexpired accepted claim, and children inherit the flag. The contract does not interpret claim payloads.
 
 \subsection{Geospatial Verdict Binding}
-An external verifier signs a verdict off chain. Claim $C_g$ carries \texttt{lotId}, \texttt{plotCommitment}, \texttt{verdict}, \texttt{rulesetEpoch}, \texttt{validUntil}, and \texttt{nonce} under its own EIP-712 typehash. The commitment is keccak256 over canonicalized corpus coordinates for six real plots. \texttt{bindPlot} stores the agent supplied plot binding. \texttt{acceptGeospatialClaim} checks lot id, plot binding, verdict Pass, expiry, nonce, and issuer signature, then writes the digest and expiry into the claim gate. No geometry is processed on chain. Transfer already calls the gate. We add the gate to split and merge, inert when \texttt{claimRequired} is false. Children inherit the flag, and the nonce makes each claim single use. Figures \ref{fig:data-model} and \ref{fig:claim-flow} show the structures and flow.
+An external verifier, which we trust and do not check, signs a verdict off chain. Claim $C_g$ carries \texttt{lotId}, \texttt{plotCommitment}, \texttt{verdict}, \texttt{rulesetEpoch} (the version of the verifier's rules), \texttt{validUntil}, and \texttt{nonce} under its own EIP-712 type. The commitment is a keccak256 hash (a standard fingerprint function) over canonicalized coordinates of six sample plots, so coordinates are never stored. Two contract functions do the work. A binding function (\texttt{bindPlot}) lets an agent record which commitment belongs to a lot. A claim acceptance function (\texttt{acceptGeospatialClaim}) checks the lot id, plot binding, verdict Pass, expiry, nonce, and issuer signature, then writes the digest and expiry into the claim gate. No geometry is processed on chain, and the contract cannot tell whether the verdict itself is correct. Transfer already calls the gate. We add the gate to split and merge, where it does nothing when the flag \texttt{claimRequired} is false. The nonce makes each claim single use. Figures \ref{fig:data-model} and \ref{fig:claim-flow} show the structures and flow.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig-data-model.pdf}
-\caption{Class style view of the Solidity lot and claim structures. Signed compliance and geospatial claims feed the on chain lot record, the plot commitment is nested under the geospatial claim, and Lot fields are held on chain.}
+\caption{Data structures in the prototype. Centre: the batch record (Lot), held on chain. Sides: two signed statements created off chain, a compliance claim (left) and a geospatial verdict claim (right). Plot coordinates enter only as a commitment, a hash fingerprint.}
 \label{fig:data-model}
 \end{figure}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig-claim-flow.pdf}
-\caption{Signed geospatial claim path from the external verifier and commitment script to the bound lot and the three gated lifecycle calls.}
+\caption{How a signed deforestation verdict reaches a batch. An outside verifier signs a verdict. An agent binds a hash of the plot coordinates to the batch. The contract checks the signature, batch id, binding, verdict, expiry, and nonce, then writes the result into the claim gate that transfer, split, and merge consult. Coordinates are never stored on chain.}
 \label{fig:claim-flow}
 \end{figure}
 
