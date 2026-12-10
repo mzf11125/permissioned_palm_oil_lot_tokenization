@@ -1,0 +1,144 @@
+{
+  "network": "anvil",
+  "chain_id": 31337,
+  "rpc": "http://127.0.0.1:8545",
+  "token": "0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9",
+  "domain": {
+    "name": "ERC3643LotToken",
+    "version": "1",
+    "chainId": 31337,
+    "verifyingContract": "0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9"
+  },
+  "dataset_epoch": 1,
+  "ruleset_id": "EUDR-ID-HONESTY-1.0.0+YIELD:0xa57f5d7e91b8722bd6f149cc39bd4e4ea3c37096e4b8ba18df6d6adf8e6a3856+FOREST:0x05ceef04554c5b5ae381a0d8edd96eded223fe1551a3f0a052a86593811d6126+LOSS:0xb82a28a376ee9bbc0dadbd4635ec75572928f3c2f71555d2e57f1913b72266a0",
+  "results": [
+    {
+      "plot_id": "compliant-000",
+      "verdict": "Review",
+      "reason": "Overlaps a protected area or forest baseline (JRC GFC2020 v4 forest (Riau)).",
+      "gate_outcome": "blocked",
+      "invalid_geometry": false,
+      "claimed_lot_ids": [
+        1,
+        2
+      ],
+      "claim_statuses": {
+        "1": "reverted",
+        "2": "reverted"
+      },
+      "ruleset_id": "EUDR-ID-HONESTY-1.0.0+YIELD:0xa57f5d7e91b8722bd6f149cc39bd4e4ea3c37096e4b8ba18df6d6adf8e6a3856+FOREST:0x05ceef04554c5b5ae381a0d8edd96eded223fe1551a3f0a052a86593811d6126+LOSS:0xb82a28a376ee9bbc0dadbd4635ec75572928f3c2f71555d2e57f1913b72266a0"
+    },
+    {
+      "plot_id": "non_compliant-012",
+      "verdict": "Fail",
+      "reason": "Overlaps an area of post-2020 forest loss (Tree-cover loss 2021).",
+      "gate_outcome": "blocked",
+      "invalid_geometry": false,
+      "claimed_lot_ids": [
+        3,
+        4
+      ],
+      "claim_statuses": {
+        "3": "reverted",
+        "4": "reverted"
+      },
+      "ruleset_id": "EUDR-ID-HONESTY-1.0.0+YIELD:0xa57f5d7e91b8722bd6f149cc39bd4e4ea3c37096e4b8ba18df6d6adf8e6a3856+FOREST:0x05ceef04554c5b5ae381a0d8edd96eded223fe1551a3f0a052a86593811d6126+LOSS:0xb82a28a376ee9bbc0dadbd4635ec75572928f3c2f71555d2e57f1913b72266a0"
+    },
+    {
+      "plot_id": "boundary_overlap-024",
+      "verdict": "Fail",
+      "reason": "Overlaps an area of post-2020 forest loss (Tree-cover loss 2023).",
+      "gate_outcome": "blocked",
+      "invalid_geometry": false,
+      "claimed_lot_ids": [
+        5,
+        6
+      ],
+      "claim_statuses": {
+        "5": "reverted",
+        "6": "reverted"
+      },
+      "ruleset_id": "EUDR-ID-HONESTY-1.0.0+YIELD:0xa57f5d7e91b8722bd6f149cc39bd4e4ea3c37096e4b8ba18df6d6adf8e6a3856+FOREST:0x05ceef04554c5b5ae381a0d8edd96eded223fe1551a3f0a052a86593811d6126+LOSS:0xb82a28a376ee9bbc0dadbd4635ec75572928f3c2f71555d2e57f1913b72266a0"
+    },
+    {
+      "plot_id": "adjacent_to_loss-040",
+      "verdict": "Pass",
+      "reason": "no failing check",
+      "gate_outcome": "opened",
+      "invalid_geometry": false,
+      "claimed_lot_ids": [
+        7,
+        8
+      ],
+      "claim_statuses": {
+        "7": "success",
+        "8": "success"
+      },
+      "ruleset_id": "EUDR-ID-HONESTY-1.0.0+YIELD:0xa57f5d7e91b8722bd6f149cc39bd4e4ea3c37096e4b8ba18df6d6adf8e6a3856+FOREST:0x05ceef04554c5b5ae381a0d8edd96eded223fe1551a3f0a052a86593811d6126+LOSS:0xb82a28a376ee9bbc0dadbd4635ec75572928f3c2f71555d2e57f1913b72266a0"
+    },
+    {
+      "plot_id": "invalid_geometry-052",
+      "verdict": "Fail",
+      "reason": "The boundary crosses itself (1 crossing point(s)), like a bow-tie.",
+      "gate_outcome": "blocked",
+      "invalid_geometry": true,
+      "claimed_lot_ids": [
+        12,
+        13
+      ],
+      "claim_statuses": {
+        "12": "not signed",
+        "13": "not signed"
+      },
+      "ruleset_id": "EUDR-ID-HONESTY-1.0.0+YIELD:0xa57f5d7e91b8722bd6f149cc39bd4e4ea3c37096e4b8ba18df6d6adf8e6a3856+FOREST:0x05ceef04554c5b5ae381a0d8edd96eded223fe1551a3f0a052a86593811d6126+LOSS:0xb82a28a376ee9bbc0dadbd4635ec75572928f3c2f71555d2e57f1913b72266a0"
+    },
+    {
+      "plot_id": "protected_or_baseline-061",
+      "verdict": "Review",
+      "reason": "Overlaps a protected area or forest baseline (JRC GFC2020 v4 forest (Riau)).",
+      "gate_outcome": "blocked",
+      "invalid_geometry": false,
+      "claimed_lot_ids": [
+        14,
+        15
+      ],
+      "claim_statuses": {
+        "14": "reverted",
+        "15": "reverted"
+      },
+      "ruleset_id": "EUDR-ID-HONESTY-1.0.0+YIELD:0xa57f5d7e91b8722bd6f149cc39bd4e4ea3c37096e4b8ba18df6d6adf8e6a3856+FOREST:0x05ceef04554c5b5ae381a0d8edd96eded223fe1551a3f0a052a86593811d6126+LOSS:0xb82a28a376ee9bbc0dadbd4635ec75572928f3c2f71555d2e57f1913b72266a0"
+    }
+  ],
+  "findings": [
+    {
+      "probe": "a_non_geospatial_generic_claim",
+      "plot_id": "non_compliant-012",
+      "verdict": "Fail",
+      "lot_id": 3,
+      "description": "generic ComplianceClaim signed by the same verifier key on a flagged lot",
+      "gate_outcome": "opened",
+      "status": "success",
+      "tx_hash": "dbd8a1d3c19b2dcd55755d1cce0ff146e129e03a29fdbc9ffac686a09da1db83",
+      "gas_used": 101994,
+      "revert_reason": "",
+      "transfer_tx": "84c4492cf0fe9b17de5445ceb237766fe739f2caef90e68401d5d6f5c9ded39d",
+      "transfer_gas_used": 104617,
+      "claim_digest": "0xc1e75a127b7acd614aa166c9b1688949fa825945ee56030213b56d43b6446624"
+    },
+    {
+      "probe": "b_retire_flagged_lot",
+      "plot_id": "compliant-000",
+      "verdict": "Review",
+      "lot_id": 1,
+      "description": "retire 10 units from a flagged lot with no accepted geospatial claim",
+      "gate_outcome": "n/a (retire has no claim gate)",
+      "status": "success",
+      "tx_hash": "96833a04f3169adf34cc4316c53e59f97c09469e394091ddf02576e0f1340667",
+      "gas_used": 99051,
+      "revert_reason": "",
+      "transfer_tx": "",
+      "transfer_gas_used": 0,
+      "claim_digest": ""
+    }
+  ]
+}

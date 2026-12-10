@@ -10,6 +10,8 @@ paper/*.blg
 paper/*.bbl
 results/eval/out-iso/
 results/eval/cache-iso/
+__pycache__/
+
 paper/main.bbl
 paper/main.log
 paper/main.blg
