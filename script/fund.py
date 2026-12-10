@@ -15,6 +15,7 @@ import argparse
 import os
 import subprocess
 import sys
+from decimal import Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -23,7 +24,10 @@ ROOT = Path(__file__).resolve().parent.parent
 # Source: https://docs.arbitrum.io/arbitrum-essentials/reference/contract-addresses
 # Table "Cross-chain messaging contracts", column "Arbitrum Sepolia", row "Delayed Inbox".
 INBOX_ADDRESS = "0xaAe29B0366299461418F5324a79Afc425BE5ae21"
-INBOX_SIGNATURE = "depositEth(address)"
+INBOX_SIGNATURE = "depositEth()"
+MAINNET_CHAIN_IDS = {1, 42161}
+SEPOLIA_CHAIN_ID = 11155111
+ARBITRUM_SEPOLIA_CHAIN_ID = 421614
 
 ENV_KEY_FOR_ROLE = {
     "admin": "PRIVATE_KEY_ADMIN",
@@ -34,8 +38,8 @@ ENV_KEY_FOR_ROLE = {
     "investor_b": "PRIVATE_KEY_INVESTOR_B",
 }
 
-L1_RPC = os.environ.get("SEPOLIA_RPC_URL", "https://rpc.sepolia.org")
-L2_RPC = os.environ.get("ARBITRUM_SEPOLIA_RPC_URL", "https://sepolia-rollup.arbitrum.io/rpc")
+DEFAULT_L1_RPC = "https://ethereum-sepolia-rpc.publicnode.com"
+DEFAULT_L2_RPC = "https://sepolia-rollup.arbitrum.io/rpc"
 
 
 def run(cmd):
@@ -58,7 +62,28 @@ def load_env():
 
 
 def wei(amount):
-    return str(int(float(amount) * 10**18))
+    return str(int(Decimal(str(amount)) * Decimal(10**18)))
+
+
+def resolve_rpcs(env):
+    l1_rpc = os.environ.get("SEPOLIA_RPC_URL") or env.get("SEPOLIA_RPC_URL") or DEFAULT_L1_RPC
+    l2_rpc = (
+        os.environ.get("ARBITRUM_SEPOLIA_RPC_URL")
+        or env.get("ARBITRUM_SEPOLIA_RPC_URL")
+        or DEFAULT_L2_RPC
+    )
+    return l1_rpc, l2_rpc
+
+
+def assert_testnet_chain(rpc, expected_chain_id, label):
+    chain_id = int(run(["cast", "chain-id", "--rpc-url", rpc]), 10)
+    if chain_id in MAINNET_CHAIN_IDS:
+        raise SystemExit(f"[fund] refusing mainnet chainId {chain_id} on {label}")
+    if chain_id != expected_chain_id:
+        raise SystemExit(
+            f"[fund] unexpected chainId {chain_id} on {label}, expected {expected_chain_id}"
+        )
+    return chain_id
 
 
 def balance(rpc, address):
@@ -69,10 +94,10 @@ def balance(rpc, address):
         return 0.0
 
 
-def print_balances(phase, addresses):
+def print_balances(phase, addresses, l1_rpc, l2_rpc):
     for role, address in addresses.items():
-        l1 = balance(L1_RPC, address)
-        l2 = balance(L2_RPC, address)
+        l1 = balance(l1_rpc, address)
+        l2 = balance(l2_rpc, address)
         print(f"[fund] {phase} {role} {address} sepolia={l1:.6f} arbitrumSepolia={l2:.6f}")
 
 
@@ -88,6 +113,7 @@ def main():
         raise SystemExit("[fund] pass --dry-run or --live, this script never sends by default")
 
     env = load_env()
+    l1_rpc, l2_rpc = resolve_rpcs(env)
     keys = {}
     addresses = {}
     for role, env_name in ENV_KEY_FOR_ROLE.items():
@@ -107,13 +133,16 @@ def main():
     )
     print(
         f"[fund] plan: each role calls {INBOX_SIGNATURE} with {args.bridge_amount} ETH "
-        "to bridge to Arbitrum Sepolia"
+        "to bridge to Arbitrum Sepolia (credited to caller on L2)"
     )
 
     if args.dry_run:
         return
 
-    print_balances("before", addresses)
+    assert_testnet_chain(l1_rpc, SEPOLIA_CHAIN_ID, "Ethereum Sepolia")
+    assert_testnet_chain(l2_rpc, ARBITRUM_SEPOLIA_CHAIN_ID, "Arbitrum Sepolia")
+
+    print_balances("before", addresses, l1_rpc, l2_rpc)
     fund_wei = wei(args.fund_amount)
     bridge_wei = wei(args.bridge_amount)
 
@@ -125,7 +154,7 @@ def main():
                 "cast",
                 "send",
                 "--rpc-url",
-                L1_RPC,
+                l1_rpc,
                 "--private-key",
                 keys["admin"],
                 address,
@@ -142,12 +171,11 @@ def main():
                 "cast",
                 "send",
                 "--rpc-url",
-                L1_RPC,
+                l1_rpc,
                 "--private-key",
                 keys[role],
                 INBOX_ADDRESS,
                 INBOX_SIGNATURE,
-                address,
                 "--value",
                 bridge_wei,
                 "--json",
@@ -155,7 +183,7 @@ def main():
         )
         print(f"[fund] bridge {role} tx={tx}")
 
-    print_balances("after", addresses)
+    print_balances("after", addresses, l1_rpc, l2_rpc)
 
 
 if __name__ == "__main__":
