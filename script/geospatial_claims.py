@@ -100,14 +100,30 @@ def claim_policy(result: dict) -> dict:
     if verdict not in ("Pass", "Review", "Fail"):
         raise ValueError(f"unsupported verdict: {verdict}")
     invalid = bool(result.get("invalid_geometry"))
+    if invalid:
+        claim_status = "not signed"
+        gate = "blocked"
+        note = "rejected before signing: invalid geometry"
+    elif verdict == "Pass":
+        claim_status = "success"
+        gate = "opened"
+        note = "Pass opens the claim gate"
+    elif verdict == "Fail":
+        claim_status = "success"
+        gate = "blocked"
+        note = "Fail is recorded, freezes the lot and keeps the gate closed"
+    else:
+        claim_status = "reverted"
+        gate = "blocked"
+        note = "Review is rejected by VerdictNotPass"
     return {
         "sign": not invalid,
         "verdict": verdict,
-        "expected_claim_status": "not signed" if invalid else ("success" if verdict == "Pass" else "reverted"),
-        "expected_gate_outcome": "blocked" if invalid or verdict != "Pass" else "opened",
-        "note": "rejected before signing: invalid geometry" if invalid else (
-            "Pass opens the claim gate" if verdict == "Pass" else f"{verdict} is rejected by VerdictNotPass"
-        ),
+        "expected_claim_status": claim_status,
+        "expected_gate_outcome": gate,
+        "expected_frozen": verdict == "Fail" and not invalid,
+        "expected_flag_clear_blocked": verdict == "Fail" and not invalid,
+        "note": note,
     }
 
 

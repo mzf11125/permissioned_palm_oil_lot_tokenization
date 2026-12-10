@@ -7,14 +7,15 @@ For each of the six real corpus plots in script/geospatial_commit.py:
   2. mint two lots per plot, bind each lot to the plot commitment, require a claim,
   3. build and sign the exact GeospatialClaim EIP-712 payload the token verifies, using a fresh
      testnet verifier key stored only in .env and ~/.config/tawf-secrets/palm-oil-testnet.env,
-  4. submit the claim (non-Pass verdicts are signed but rejected by the token; invalid geometry
-     is rejected off chain before any signature is made),
-  5. attempt transferLot, split and merge, and record for every operation the verdict, gate
-     outcome, tx hash, gasUsed and revert reason.
+  4. submit the claim (Review is rejected by the token, Fail is recorded and freezes the lot,
+     Pass opens the gate, invalid geometry is rejected off chain before any signature is made),
+  5. attempt transferLot, split, merge and retire, plus the generic claim, flagged retire,
+     Fail freeze and flag clearing probes, and record the verdict, gate outcome, tx hash,
+     gasUsed and revert reason for every operation.
 
 Run on local anvil:
   anvil & forge build
-  python3 script/geospatial_e2e.py --network anvil
+  python3 script/geospatial_e2e.py --network anvil --out-dir results/geospatial-e2e/anvil-gatefix
 Run on Arbitrum Sepolia after deploy (one command, Etherscan key pending in this session):
   python3 script/geospatial_e2e.py --network arbitrum-sepolia
 
@@ -232,6 +233,8 @@ def main() -> int:
     parser.add_argument("--deployment", default=None, help="existing deployments/<name>.json to reuse")
     parser.add_argument("--ttl-seconds", type=int, default=3600)
     parser.add_argument("--verdicts", default=None, help="precomputed verdict JSON from geospatial_verdicts.mjs")
+    parser.add_argument("--out-dir", default=None,
+                        help="output directory relative to the repo root, default results/geospatial-e2e/<network>")
     args = parser.parse_args()
 
     load_env_into_environment()
@@ -250,7 +253,7 @@ def main() -> int:
         w3.middleware_onion.inject(ExtraDataToPOAMiddleware, layer=0)
     chain_id = w3.eth.chain_id
 
-    out_dir = ROOT / "results/geospatial-e2e" / args.network
+    out_dir = ROOT / args.out_dir if args.out_dir else ROOT / "results/geospatial-e2e" / args.network
     out_dir.mkdir(parents=True, exist_ok=True)
     verdicts_file = Path(args.verdicts) if args.verdicts else out_dir / "verdicts.json"
     if args.verdicts:
@@ -353,7 +356,8 @@ def main() -> int:
 
         claim_results = {}
         for lot_id in lot_ids:
-            nonce = int(token.functions.claimNonces(lot_id).call())
+            # The gate fix separates the geospatial nonce stream from the generic one.
+            nonce = int(token.functions.geospatialClaimNonces(lot_id).call())
             if invalid:
                 # Off chain refusal before signing: no signature, no claim tx, no nonce use.
                 claim_results[lot_id] = {
@@ -391,6 +395,7 @@ def main() -> int:
         operations = [
             ("transferLot", token.functions.transferLot(recipient, lot_a, TRANSFER_AMOUNT), lot_a),
             ("split", token.functions.split(lot_b, [MASS_B // 2, MASS_B - MASS_B // 2]), lot_b),
+            ("retire", token.functions.retire(lot_a, 10), lot_a),
         ]
         opened = True
         child_ids = None
@@ -429,12 +434,16 @@ def main() -> int:
             raise RuntimeError(f"unexpected gate outcome for {plot_id}: {gate_outcome}")
         if verdict != "Pass":
             flagged[plot_id] = {"verdict": verdict, "lot_ids": lot_ids, "reason": reason}
+        retire_row = next(r for r in gates if r["plot_id"] == plot_id and r["operation"] == "retire")
+        frozen = bool(token.functions.isLotFrozen(lot_a).call())
         claimed.append({
             "plot_id": plot_id, "verdict": verdict, "reason": reason,
             "gate_outcome": gate_outcome,
             "invalid_geometry": invalid,
             "claimed_lot_ids": lot_ids,
             "claim_statuses": {str(lot): (claim_results[lot]["tx"]["status"] if claim_results[lot]["tx"] else "not signed") for lot in lot_ids},
+            "frozen": frozen,
+            "retire_status": retire_row["status"],
             "ruleset_id": ruleset_id,
         })
         summary.append({
@@ -443,12 +452,14 @@ def main() -> int:
             "invalid_geometry": "yes" if invalid else "no",
             "gate_outcome": gate_outcome,
             "claim_status": "not signed" if invalid else claim_results[lot_a]["tx"]["status"],
+            "retire_status": retire_row["status"],
+            "frozen": "yes" if frozen else "no",
         })
 
-    # --- Reviewer findings: two extra measurements on flagged lots, no contract changes. ---
+    # --- Reviewer findings and gate fix behaviour, measured on flagged lots. ---
     findings = []
     if not flagged:
-        raise RuntimeError("no flagged lot available for the two finding probes")
+        raise RuntimeError("no flagged lot available for the finding probes")
     generic_plot = next((p for p, v in flagged.items() if v["verdict"] == "Fail"), next(iter(flagged)))
     generic_info = flagged[generic_plot]
     generic_lot = generic_info["lot_ids"][0]
@@ -461,8 +472,7 @@ def main() -> int:
     if recover_generic_claim_signer(domain, generic_claim, generic_signature).lower() != verifier_address.lower():
         raise RuntimeError("generic claim verifier key self-check failed")
     generic_digest = generic_claim_digest(domain, generic_claim)
-    # Observation only, never asserted: this PR measures current main. The same command is rerun
-    # after fix/claim-gate merges, when these two calls are expected to be refused.
+    # Observation only, never asserted. On the merged gate fix both calls are expected to be refused.
     accept_tx = send(
         w3,
         token.functions.acceptSignedClaim(generic_lot, tuple(generic_claim.values()), generic_signature),
@@ -526,7 +536,7 @@ def main() -> int:
         "verdict": retire_info["verdict"],
         "lot_id": retire_lot,
         "description": "retire 10 units from a flagged lot with no accepted geospatial claim",
-        "gate_outcome": "n/a (retire has no claim gate)",
+        "gate_outcome": "opened" if retire_succeeded else "blocked",
         "status": retire_tx["status"],
         "tx_hash": retire_tx["tx_hash"],
         "gas_used": retire_tx["gas_used"],
@@ -544,6 +554,46 @@ def main() -> int:
         "revert_reason": retire_tx["revert_reason"] or "",
     })
     log(f"finding b: retire on {retire_plot} ({retire_info['verdict']}) status={retire_tx['status']}")
+
+    fail_plot = next((p for p, v in flagged.items() if v["verdict"] == "Fail"), None)
+    if fail_plot is None:
+        raise RuntimeError("no Fail plot available for freeze and flag clearing probes")
+    fail_lot = flagged[fail_plot]["lot_ids"][0]
+    frozen = bool(token.functions.isLotFrozen(fail_lot).call())
+    unfreeze_tx = send(w3, token.functions.unfreeze(fail_lot), deployer, expect_success=False)
+    clear_tx = send(w3, token.functions.setClaimRequired(fail_lot, False), deployer, expect_success=False)
+    for probe, description, tx in (
+        ("c_fail_freezes_lot", "Fail verdict freezes the lot", unfreeze_tx),
+        ("d_fail_blocks_flag_clearing", "agent cannot clear the flag on a Fail lot", clear_tx),
+    ):
+        outcome = "opened" if tx["status"] == "success" else "blocked"
+        findings.append({
+            "probe": probe,
+            "plot_id": fail_plot,
+            "verdict": "Fail",
+            "lot_id": fail_lot,
+            "description": description,
+            "gate_outcome": outcome,
+            "status": tx["status"],
+            "tx_hash": tx["tx_hash"],
+            "gas_used": tx["gas_used"],
+            "revert_reason": tx["revert_reason"] or "",
+            "transfer_tx": "",
+            "transfer_gas_used": 0,
+            "claim_digest": "",
+            "frozen": "yes" if frozen else "no",
+        })
+        gates.append({
+            "plot_id": fail_plot, "verdict": "Fail",
+            "operation": "unfreezeProbe" if probe.startswith("c_") else "clearFlagProbe",
+            "lot_id": fail_lot,
+            "gate_outcome": outcome,
+            "status": tx["status"], "tx_hash": tx["tx_hash"],
+            "gas_used": tx["gas_used"], "block_number": tx["block_number"],
+            "revert_reason": tx["revert_reason"] or "",
+        })
+    log(f"finding c and d: Fail lot frozen={frozen}, unfreeze={unfreeze_tx['status']}, "
+        f"clear flag={clear_tx['status']}")
 
     verdict_rows = [{
         "plot_id": r["plot_id"], "category": r["category"], "verdict": r["verdict"],
@@ -563,11 +613,11 @@ def main() -> int:
                "tx_hash", "gas_used", "block_number", "revert_reason"], gates)
     write_csv(out_dir / "summary.csv",
               ["plot_id", "category", "verdict", "reason_codes", "reason", "invalid_geometry",
-               "claim_status", "gate_outcome"], summary)
+               "claim_status", "retire_status", "frozen", "gate_outcome"], summary)
     write_csv(out_dir / "findings.csv",
               ["probe", "plot_id", "verdict", "lot_id", "description", "gate_outcome", "status",
                "tx_hash", "gas_used", "revert_reason", "transfer_tx", "transfer_gas_used",
-               "claim_digest"], findings)
+               "claim_digest", "frozen"], findings)
     (out_dir / "run.json").write_text(json.dumps({
         "network": args.network, "chain_id": chain_id, "rpc": rpc,
         "token": token_address, "domain": domain,
