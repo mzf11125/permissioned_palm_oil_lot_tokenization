@@ -1,131 +1,154 @@
 #!/usr/bin/env python3
-"""Illustrated two layer signed claim flow (Fig. 4, one IEEE column, 252 pt).
+"""Two layer signed claim flow (Fig. 4, one IEEE column, 252 pt).
 
-Top band: external geospatial layer. Bottom band: token layer of this paper.
-All artwork is original vector art from icons.py. SVG via pure Python, PDF via
-cairosvg, then Ghostscript rewrite to drop the cairo transparency page group.
+Top band: external geospatial layer (light gray dashed).
+Bottom band: token layer of this paper (white solid).
+Uses the shared grayscale serif style from style.py (no hand-drawn icons).
 
 Run:
   /usr/bin/python3 paper/figures/claim_flow.py
 """
 
-from pathlib import Path
-import html
-import subprocess
+from __future__ import annotations
+
 import sys
+from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import icons as I  # noqa: E402
+import style as S  # noqa: E402
 
 SVG = HERE / "fig-claim-flow.svg"
 PDF = HERE / "fig-claim-flow.pdf"
-W, H = 252.0, 250.0
-GRAY = "#444444"
-BAND_OUT = "#fbf4e4"
-BAND_ON = "#c3dedd"
+W = 252.0
 
 
-def text(x, y, value, size=7, bold=False, anchor="start", fill=I.INK):
-    wt = ' font-weight="bold"' if bold else ""
-    return (f'<text x="{x}" y="{y}" text-anchor="{anchor}" font-family="Helvetica" '
-            f'font-size="{size}"{wt} fill="{fill}">{html.escape(value, quote=False)}</text>')
+def badge(x: float, y: float, n: int) -> str:
+    return (
+        f'<circle cx="{x}" cy="{y}" r="6.0" fill="{S.INK}"/>'
+        + S.text(x, y + 2.8, str(n), 8.5, bold=True, anchor="middle", fill=S.FILL_WHITE)
+    )
 
 
-def band(x, y, w, h, fill, stroke, seed):
-    d = I.wob(I.rrect_pts(x, y, w, h, 6), True, fill, 0.3, seed, 1.2)
-    return d.replace(f'stroke="{I.INK}"', f'stroke="{stroke}"')
+def main() -> None:
+    top_h = 58.0
+    by = 1.0 + top_h + 8.0
+    top2 = by + 23.0
+    bot_h = 134.0
+    h = top2 + bot_h + 1.0
 
-
-def arrow(x1, y1, x2, y2, dash=""):
-    da = f' stroke-dasharray="{dash}"' if dash else ""
-    return (f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{GRAY}" '
-            f'stroke-width="1"{da} marker-end="url(#head)"/>')
-
-
-def badge(x, y, n):
-    return (f'<circle cx="{x}" cy="{y}" r="5.5" fill="{I.INK}"/>'
-            + text(x, y + 2.5, str(n), 7, True, "middle", "white"))
-
-
-def main():
-    s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}pt" height="{H}pt" '
-         f'viewBox="0 0 {W} {H}">',
-         '<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" '
-         f'markerHeight="5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="{GRAY}"/>'
-         '</marker></defs>']
+    s = S.svg_open(W, h)
 
     # ---------------- top band: geospatial layer (external)
-    s.append(band(0.6, 0.6, W - 1.2, 85, BAND_OUT, I.OUT_ACC, 3))
-    s.append(text(7, 11, "Geospatial layer (external, not done by this paper)", 7.5, True,
-                  fill=I.OUT_TXT))
-    s.append(I.icon(I.satellite(), 30, 29, 0.9))
-    s.append(text(48, 27, "satellite", 7))
-    for (cx, cy, sc, rot), fill in zip(
-            [(20, 56, 1.15, 0), (46, 60, 1.0, 0), (70, 55, 1.1, 0)],
-            ["#e8d5a0", "#f0e2bb", "#e8d5a0"]):
-        s.append(I.icon(I.plot_polygon(fill, True, int(cx)), cx, cy, sc))
-    s.append(text(45, 80, "oil palm plots", 7, False, "middle"))
-    s.append(I.icon(I.magnifier(), 104, 52, 1.3))
-    s.append(text(104, 80, "verifier", 7, False, "middle"))
-    s.append(arrow(120, 54, 146, 54))
-    s.append(I.icon(I.stamp(), 163, 52, 1.5))
-    s.append(text(180, 50, "signed verdict:", 7, False))
-    s.append(text(180, 60, "Pass", 7.5, True))
+    s.append(S.rrect(1.0, 1.0, W - 2.0, top_h, S.FILL_GRAY, S.INK, S.STROKE_W, S.CORNER_R, S.DASH_PATTERN))
+    s.append(
+        S.text(
+            8.0,
+            14.5,
+            "Geospatial layer (external, not done by this paper)",
+            S.TITLE_PT,
+            bold=True,
+        )
+    )
 
-    # ---------------- boundary and the signed claim crossing it
-    by = 96.0
-    s.append(f'<line x1="0" y1="{by}" x2="{W}" y2="{by}" stroke="{I.INK}" '
-             'stroke-width="1.2" stroke-dasharray="5 3"/>')
-    s.append(f'<rect x="12" y="{by - 12}" width="44" height="24" fill="white"/>')
-    s.append(I.icon(I.envelope(), 34, by, 1.2))
-    s.append(arrow(34, by + 11, 34, 122))
-    s.append(text(62, by + 9, "signed claim: lot id, plot fingerprint,", 7, True))
-    s.append(text(62, by + 18, "verdict, expiry, one time counter", 7, True))
+    # Three plain white rounded boxes in top band
+    bw1, bh1 = 68.0, 36.0
+    bw2, bh2 = 54.0, 36.0
+    bw3, bh3 = 72.0, 36.0
+    y_box = 19.5
+    x1 = 8.0
+    x2 = x1 + bw1 + 20.0
+    x3 = x2 + bw2 + 22.0
 
-    # ---------------- bottom band: token layer
-    top2 = 123.0
-    s.append(band(0.6, top2, W - 1.2, H - top2 - 0.6, BAND_ON, I.ON_ACC, 5))
-    s.append(text(7, top2 + 11, "Token layer (this paper, on chain)", 7.5, True, fill=I.ON_TXT))
+    s.append(S.rrect(x1, y_box, bw1, bh1, S.FILL_WHITE, S.INK, 1.2, 4.0))
+    s.append(S.text(x1 + bw1 / 2, y_box + 14.5, "Satellite &", S.BODY_PT, anchor="middle"))
+    s.append(S.text(x1 + bw1 / 2, y_box + 26.5, "oil palm plots", S.BODY_PT, anchor="middle"))
 
-    ya = top2 + 27       # row 1 centre
-    s.append(badge(10, ya, 1))
-    s.append(I.icon(I.plot_polygon("#e8d5a0", False, 7), 28, ya, 0.9))
-    s.append(arrow(40, ya, 50, ya))
-    s.append(I.icon(I.mint_tag(), 66, ya, 0.75))
-    s.append(text(86, ya - 2, "Only a fingerprint (hash) of the plot is", 7))
-    s.append(text(86, ya + 7, "stored, no map data on chain", 7))
+    s.append(S.arrow(x1 + bw1 + 1.0, y_box + bh1 / 2, x2 - 1.5, y_box + bh1 / 2))
 
-    yb = ya + 29
-    s.append(badge(10, yb, 2))
-    s.append(I.icon(I.checklist(), 34, yb, 0.95))
-    s.append(text(86, yb - 2, "Contract checks signature, lot, plot", 7))
-    s.append(text(86, yb + 7, "fingerprint, expiry and one time counter", 7))
+    s.append(S.rrect(x2, y_box, bw2, bh2, S.FILL_WHITE, S.INK, 1.2, 4.0))
+    s.append(S.text(x2 + bw2 / 2, y_box + 21.0, "Verifier", S.BODY_PT, bold=True, anchor="middle"))
 
-    yc = yb + 32
-    s.append(badge(10, yc, 3))
-    s.append(I.icon(I.padlock(), 30, yc - 2, 0.95))
-    s.append(text(30, yc + 20, "claim gate", 7, True, "middle"))
-    s.append(badge(102, yc - 15, 4))
-    s.append(arrow(46, yc - 2, 100, yc - 2))
-    s.append(text(73, yc - 5, "open", 7, False, "middle"))
-    for cx, ic, lab in [(122, I.truck_lock, "transfer"), (170, I.split_blocks, "split"),
-                        (218, I.merge_blocks, "merge")]:
-        s.append(I.icon(ic(), cx, yc - 2, 0.8))
-        s.append(text(cx, yc + 20, lab, 7, False, "middle"))
-    s.append(text(W / 2, H - 5, "Coordinates are never stored on chain", 7, False, "middle", GRAY))
+    s.append(S.arrow(x2 + bw2 + 1.0, y_box + bh2 / 2, x3 - 1.5, y_box + bh2 / 2))
+
+    s.append(S.rrect(x3, y_box, bw3, bh3, S.FILL_WHITE, S.INK, 1.2, 4.0))
+    s.append(S.text(x3 + bw3 / 2, y_box + 14.5, "Signed verdict:", S.BODY_PT, anchor="middle"))
+    s.append(S.text(x3 + bw3 / 2, y_box + 26.5, "Pass", S.TITLE_PT, bold=True, anchor="middle"))
+
+    # ---------------- boundary and signed claim crossing it
+    s.append(S.hline(1.0, W - 1.0, by, S.INK, 1.0, S.DASH_PATTERN))
+    s.append(S.arrow(24.0, 1.0 + top_h, 24.0, top2 - 1.5, S.DASH_PATTERN))
+    s.append(
+        S.text(
+            34.0,
+            by + 11.0,
+            "signed claim: lot id, plot fingerprint,",
+            S.EDGE_PT,
+            italic=True,
+        )
+    )
+    s.append(
+        S.text(
+            34.0,
+            by + 21.0,
+            "verdict, expiry, one time counter",
+            S.EDGE_PT,
+            italic=True,
+        )
+    )
+
+    # ---------------- bottom band: token layer (on chain)
+    s.append(S.rrect(1.0, top2, W - 2.0, bot_h, S.FILL_WHITE, S.INK, S.STROKE_W, S.CORNER_R))
+    s.append(S.text(8.0, top2 + 14.5, "Token layer (this paper, on chain)", S.TITLE_PT, bold=True))
+
+    # Step 1
+    ya = top2 + 27.5
+    s.append(badge(13.0, ya, 1))
+    s.append(S.rrect(24.0, ya - 11.0, 28.0, 22.0, S.FILL_GRAY, S.INK, 1.1, 3.0, S.DASH_PATTERN))
+    s.append(S.text(38.0, ya + 3.0, "Plot", S.BODY_PT, anchor="middle"))
+    s.append(S.arrow(53.0, ya, 65.0, ya))
+    s.append(S.rrect(66.0, ya - 11.0, 30.0, 22.0, S.FILL_WHITE, S.INK, 1.1, 3.0))
+    s.append(S.text(81.0, ya + 3.0, "Hash", S.BODY_PT, bold=True, anchor="middle"))
+    s.append(S.text(102.0, ya - 2.0, "Only a fingerprint (hash) of the", S.BODY_PT))
+    s.append(S.text(102.0, ya + 9.0, "plot is stored, no map data on chain", S.BODY_PT))
+
+    # Step 2
+    yb = ya + 29.0
+    s.append(badge(13.0, yb, 2))
+    s.append(S.rrect(24.0, yb - 12.0, 72.0, 24.0, S.FILL_WHITE, S.INK, 1.1, 3.0))
+    s.append(S.text(60.0, yb + 3.0, "Contract checks", S.BODY_PT, bold=True, anchor="middle"))
+    s.append(S.text(102.0, yb - 2.0, "Signature, lot, plot fingerprint,", S.BODY_PT))
+    s.append(S.text(102.0, yb + 9.0, "expiry, and one time counter", S.BODY_PT))
+
+    # Step 3 & 4
+    yc = yb + 42.0
+    s.append(badge(13.0, yc, 3))
+    s.append(S.rrect(24.0, yc - 14.0, 56.0, 28.0, S.FILL_GRAY, S.INK, 1.2, 4.0))
+    s.append(S.text(52.0, yc + 3.0, "Claim gate", S.BODY_PT, bold=True, anchor="middle"))
+
+    s.append(S.arrow(81.0, yc, 108.0, yc))
+    s.append(S.text(94.5, yc - 5.0, "open", S.EDGE_PT, anchor="middle", italic=True))
+
+    s.append(badge(133.0, yc - 20.0, 4))
+    op_w, op_h = 42.0, 26.0
+    for idx, lab in enumerate(["transfer", "split", "merge"]):
+        ox = 112.0 + idx * (op_w + 5.0)
+        s.append(S.rrect(ox, yc - 13.0, op_w, op_h, S.FILL_WHITE, S.INK, 1.2, 4.0))
+        s.append(S.text(ox + op_w / 2, yc + 3.0, lab, S.BODY_PT, anchor="middle"))
+
+    s.append(
+        S.text(
+            W / 2,
+            top2 + bot_h - 8.0,
+            "Coordinates are never stored on chain",
+            S.EDGE_PT,
+            anchor="middle",
+            italic=True,
+        )
+    )
+
     s.append("</svg>")
-    SVG.write_text("\n".join(s) + "\n", encoding="utf-8")
-
-    conv = "import cairosvg,sys;cairosvg.svg2pdf(url=sys.argv[1],write_to=sys.argv[2])"
-    raw = PDF.with_suffix(".raw.pdf")
-    subprocess.run(["/usr/bin/python3", "-c", conv, str(SVG), str(raw)], check=True)
-    subprocess.run(["gs", "-q", "-dNOPAUSE", "-dBATCH", "-sDEVICE=pdfwrite",
-                    "-dCompatibilityLevel=1.4", "-dEmbedAllFonts=true",
-                    "-dSubsetFonts=true", f"-sOutputFile={PDF}", str(raw)], check=True)
-    raw.unlink()
-    print("wrote", SVG)
-    print("wrote", PDF)
+    S.write_svg_and_pdf(SVG, PDF, s)
 
 
 if __name__ == "__main__":
