@@ -129,7 +129,7 @@ For gas conventions, Tables~\ref{tab:deploy} and~\ref{tab:ops} report in test \t
 
 \section{Results}
 
-The shipped suite passes 110 tests across 11 suites (45 unit, 16 invariant, 49 benchmark), and the evaluation suite passes 114 tests across 12 suites (including 9 tests in \texttt{GeospatialClaimTest} and 9 gap-closure tests in \texttt{GeospatialGateFixTest}). Under EIP-170 \cite{eip170} (which caps deployed bytecode at 24,576 bytes), all contracts stay below the limit (Table~\ref{tab:deploy}). Full stack deployment (token plus registry, compliance, or validator contracts) on ERC-1155 (2,875,415 gas) is 9 gas below standalone token deployment (2,875,424) since the standalone token already constitutes the full stack.
+The shipped suite passes 110 tests across 11 suites (45 unit, 16 invariant, 49 benchmark), and the evaluation suite passes 114 tests across 12 suites (including 9 tests in \texttt{GeospatialClaimTest} and 9 gap-closure tests in \texttt{GeospatialGateFixTest}). Under EIP-170 \cite{eip170} (which caps deployed bytecode at 24,576 bytes), all contracts stay below the limit (Table~\ref{tab:deploy}). Full stack deployment (token plus registry, compliance, or validator contracts) on ERC-1155 (2,875,415 gas) is 9 gas below standalone token deployment (2,875,424) due to the single contract harness setup.
 
 \begin{table}[htbp]
 \caption{Footprint and setup cost (in-test \texttt{gasleft()} deltas)}
