@@ -1,0 +1,188 @@
+{
+  "network": "anvil",
+  "chain_id": 31337,
+  "rpc": "http://127.0.0.1:8545",
+  "token": "0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9",
+  "domain": {
+    "name": "ERC3643LotToken",
+    "version": "1",
+    "chainId": 31337,
+    "verifyingContract": "0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9"
+  },
+  "dataset_epoch": 1,
+  "ruleset_id": "EUDR-ID-HONESTY-1.0.0+YIELD:0xa57f5d7e91b8722bd6f149cc39bd4e4ea3c37096e4b8ba18df6d6adf8e6a3856+FOREST:0x05ceef04554c5b5ae381a0d8edd96eded223fe1551a3f0a052a86593811d6126+LOSS:0xb82a28a376ee9bbc0dadbd4635ec75572928f3c2f71555d2e57f1913b72266a0",
+  "results": [
+    {
+      "plot_id": "compliant-000",
+      "verdict": "Review",
+      "reason": "Overlaps a protected area or forest baseline (JRC GFC2020 v4 forest (Riau)).",
+      "gate_outcome": "blocked",
+      "invalid_geometry": false,
+      "claimed_lot_ids": [
+        1,
+        2
+      ],
+      "claim_statuses": {
+        "1": "reverted",
+        "2": "reverted"
+      },
+      "frozen": false,
+      "retire_status": "reverted",
+      "ruleset_id": "EUDR-ID-HONESTY-1.0.0+YIELD:0xa57f5d7e91b8722bd6f149cc39bd4e4ea3c37096e4b8ba18df6d6adf8e6a3856+FOREST:0x05ceef04554c5b5ae381a0d8edd96eded223fe1551a3f0a052a86593811d6126+LOSS:0xb82a28a376ee9bbc0dadbd4635ec75572928f3c2f71555d2e57f1913b72266a0"
+    },
+    {
+      "plot_id": "non_compliant-012",
+      "verdict": "Fail",
+      "reason": "Overlaps an area of post-2020 forest loss (Tree-cover loss 2021).",
+      "gate_outcome": "blocked",
+      "invalid_geometry": false,
+      "claimed_lot_ids": [
+        3,
+        4
+      ],
+      "claim_statuses": {
+        "3": "success",
+        "4": "success"
+      },
+      "frozen": true,
+      "retire_status": "reverted",
+      "ruleset_id": "EUDR-ID-HONESTY-1.0.0+YIELD:0xa57f5d7e91b8722bd6f149cc39bd4e4ea3c37096e4b8ba18df6d6adf8e6a3856+FOREST:0x05ceef04554c5b5ae381a0d8edd96eded223fe1551a3f0a052a86593811d6126+LOSS:0xb82a28a376ee9bbc0dadbd4635ec75572928f3c2f71555d2e57f1913b72266a0"
+    },
+    {
+      "plot_id": "boundary_overlap-024",
+      "verdict": "Fail",
+      "reason": "Overlaps an area of post-2020 forest loss (Tree-cover loss 2023).",
+      "gate_outcome": "blocked",
+      "invalid_geometry": false,
+      "claimed_lot_ids": [
+        5,
+        6
+      ],
+      "claim_statuses": {
+        "5": "success",
+        "6": "success"
+      },
+      "frozen": true,
+      "retire_status": "reverted",
+      "ruleset_id": "EUDR-ID-HONESTY-1.0.0+YIELD:0xa57f5d7e91b8722bd6f149cc39bd4e4ea3c37096e4b8ba18df6d6adf8e6a3856+FOREST:0x05ceef04554c5b5ae381a0d8edd96eded223fe1551a3f0a052a86593811d6126+LOSS:0xb82a28a376ee9bbc0dadbd4635ec75572928f3c2f71555d2e57f1913b72266a0"
+    },
+    {
+      "plot_id": "adjacent_to_loss-040",
+      "verdict": "Pass",
+      "reason": "no failing check",
+      "gate_outcome": "opened",
+      "invalid_geometry": false,
+      "claimed_lot_ids": [
+        7,
+        8
+      ],
+      "claim_statuses": {
+        "7": "success",
+        "8": "success"
+      },
+      "frozen": false,
+      "retire_status": "success",
+      "ruleset_id": "EUDR-ID-HONESTY-1.0.0+YIELD:0xa57f5d7e91b8722bd6f149cc39bd4e4ea3c37096e4b8ba18df6d6adf8e6a3856+FOREST:0x05ceef04554c5b5ae381a0d8edd96eded223fe1551a3f0a052a86593811d6126+LOSS:0xb82a28a376ee9bbc0dadbd4635ec75572928f3c2f71555d2e57f1913b72266a0"
+    },
+    {
+      "plot_id": "invalid_geometry-052",
+      "verdict": "Fail",
+      "reason": "The boundary crosses itself (1 crossing point(s)), like a bow-tie.",
+      "gate_outcome": "blocked",
+      "invalid_geometry": true,
+      "claimed_lot_ids": [
+        12,
+        13
+      ],
+      "claim_statuses": {
+        "12": "not signed",
+        "13": "not signed"
+      },
+      "frozen": false,
+      "retire_status": "reverted",
+      "ruleset_id": "EUDR-ID-HONESTY-1.0.0+YIELD:0xa57f5d7e91b8722bd6f149cc39bd4e4ea3c37096e4b8ba18df6d6adf8e6a3856+FOREST:0x05ceef04554c5b5ae381a0d8edd96eded223fe1551a3f0a052a86593811d6126+LOSS:0xb82a28a376ee9bbc0dadbd4635ec75572928f3c2f71555d2e57f1913b72266a0"
+    },
+    {
+      "plot_id": "protected_or_baseline-061",
+      "verdict": "Review",
+      "reason": "Overlaps a protected area or forest baseline (JRC GFC2020 v4 forest (Riau)).",
+      "gate_outcome": "blocked",
+      "invalid_geometry": false,
+      "claimed_lot_ids": [
+        14,
+        15
+      ],
+      "claim_statuses": {
+        "14": "reverted",
+        "15": "reverted"
+      },
+      "frozen": false,
+      "retire_status": "reverted",
+      "ruleset_id": "EUDR-ID-HONESTY-1.0.0+YIELD:0xa57f5d7e91b8722bd6f149cc39bd4e4ea3c37096e4b8ba18df6d6adf8e6a3856+FOREST:0x05ceef04554c5b5ae381a0d8edd96eded223fe1551a3f0a052a86593811d6126+LOSS:0xb82a28a376ee9bbc0dadbd4635ec75572928f3c2f71555d2e57f1913b72266a0"
+    }
+  ],
+  "findings": [
+    {
+      "probe": "a_non_geospatial_generic_claim",
+      "plot_id": "non_compliant-012",
+      "verdict": "Fail",
+      "lot_id": 3,
+      "description": "generic ComplianceClaim signed by the same verifier key on a flagged lot",
+      "gate_outcome": "blocked",
+      "status": "reverted",
+      "tx_hash": "af3ae344b90f865a365b180c64966853a4bf8ef2d5aa361707db7cf9b9f84771",
+      "gas_used": 31032,
+      "revert_reason": "GenericClaimNotAllowed(3)",
+      "transfer_tx": "c93153c9d0d0cd9b8783b6d545853b28f7754d7e2b1faa488b43b6c567f4977b",
+      "transfer_gas_used": 28721,
+      "claim_digest": "0x47525a4f0f24835d7424e74524a0ef4bf39dec2bb78c8bef334d74c89a0acf82"
+    },
+    {
+      "probe": "b_retire_flagged_lot",
+      "plot_id": "compliant-000",
+      "verdict": "Review",
+      "lot_id": 1,
+      "description": "retire 10 units from a flagged lot with no accepted geospatial claim",
+      "gate_outcome": "blocked",
+      "status": "reverted",
+      "tx_hash": "fa924d5a6336a07a3a0049c86215d9214647ec66a8a64ffffa6fff6e06c9bde5",
+      "gas_used": 47187,
+      "revert_reason": "GeospatialClaimRequired(1)",
+      "transfer_tx": "",
+      "transfer_gas_used": 0,
+      "claim_digest": ""
+    },
+    {
+      "probe": "c_fail_freezes_lot",
+      "plot_id": "non_compliant-012",
+      "verdict": "Fail",
+      "lot_id": 3,
+      "description": "Fail verdict freezes the lot",
+      "gate_outcome": "blocked",
+      "status": "reverted",
+      "tx_hash": "df47b65f1e11eb590b8384e0c279084efe880306ab23030ce43e8c159790a459",
+      "gas_used": 23761,
+      "revert_reason": "FailVerdictActive(3)",
+      "transfer_tx": "",
+      "transfer_gas_used": 0,
+      "claim_digest": "",
+      "frozen": "yes"
+    },
+    {
+      "probe": "d_fail_blocks_flag_clearing",
+      "plot_id": "non_compliant-012",
+      "verdict": "Fail",
+      "lot_id": 3,
+      "description": "agent cannot clear the flag on a Fail lot",
+      "gate_outcome": "blocked",
+      "status": "reverted",
+      "tx_hash": "8b03ae8561b42501d9e5f6d110bbd09134e1065608b3f857ea20fa2a9beb1756",
+      "gas_used": 28411,
+      "revert_reason": "FailVerdictActive(3)",
+      "transfer_tx": "",
+      "transfer_gas_used": 0,
+      "claim_digest": "",
+      "frozen": "yes"
+    }
+  ]
+}

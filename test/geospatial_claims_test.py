@@ -132,13 +132,18 @@ class ExpectedOutcomeTest(unittest.TestCase):
         self.assertEqual(claim_policy(result)["expected_gate_outcome"], "opened")
 
     def test_non_pass_stays_blocked(self):
-        for verdict in ("Review", "Fail"):
-            with self.subTest(verdict=verdict):
-                result = {"verdict": verdict, "invalid_geometry": False}
-                policy = claim_policy(result)
-                self.assertTrue(policy["sign"])
-                self.assertEqual(policy["expected_claim_status"], "reverted")
-                self.assertEqual(policy["expected_gate_outcome"], "blocked")
+        review = claim_policy({"verdict": "Review", "invalid_geometry": False})
+        self.assertTrue(review["sign"])
+        self.assertEqual(review["expected_claim_status"], "reverted")
+        self.assertEqual(review["expected_gate_outcome"], "blocked")
+        self.assertFalse(review["expected_frozen"])
+
+        fail = claim_policy({"verdict": "Fail", "invalid_geometry": False})
+        self.assertTrue(fail["sign"])
+        self.assertEqual(fail["expected_claim_status"], "success")
+        self.assertEqual(fail["expected_gate_outcome"], "blocked")
+        self.assertTrue(fail["expected_frozen"])
+        self.assertTrue(fail["expected_flag_clear_blocked"])
 
     def test_invalid_geometry_refused_before_signing(self):
         policy = claim_policy({"verdict": "Fail", "invalid_geometry": True})
