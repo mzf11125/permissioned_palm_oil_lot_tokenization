@@ -121,7 +121,7 @@ def main() -> None:
     s.append(S.text(102.0, yb + 9.0, "expiry, and one time counter", S.BODY_PT))
 
     # Step 3 & 4
-    yc = yb + 34.0
+    yc = yb + 42.0
     s.append(badge(13.0, yc, 3))
     s.append(S.rrect(24.0, yc - 14.0, 56.0, 28.0, S.FILL_GRAY, S.INK, 1.2, 4.0))
     s.append(S.text(52.0, yc + 3.0, "Claim gate", S.BODY_PT, bold=True, anchor="middle"))
@@ -129,7 +129,7 @@ def main() -> None:
     s.append(S.arrow(81.0, yc, 108.0, yc))
     s.append(S.text(94.5, yc - 5.0, "open", S.EDGE_PT, anchor="middle", italic=True))
 
-    s.append(badge(110.0, yc - 18.0, 4))
+    s.append(badge(133.0, yc - 20.0, 4))
     op_w, op_h = 42.0, 26.0
     for idx, lab in enumerate(["transfer", "split", "merge"]):
         ox = 112.0 + idx * (op_w + 5.0)

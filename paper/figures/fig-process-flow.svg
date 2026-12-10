@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="516.0pt" height="206.0pt" viewBox="0 0 516.0 206.0">
+<svg xmlns="http://www.w3.org/2000/svg" width="516.0pt" height="210.0pt" viewBox="0 0 516.0 210.0">
 <defs>
 <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
 <path d="M 0 0 L 10 5 L 0 10 z" fill="#000000"/>
 </marker>
 </defs>
-<rect width="516.0" height="206.0" fill="#ffffff"/>
+<rect width="516.0" height="210.0" fill="#ffffff"/>
 <text x="258.0" y="11.0" text-anchor="middle" font-family="TeX Gyre Termes, Nimbus Roman, Liberation Serif, Times New Roman, serif" font-size="10.0" font-weight="bold" fill="#000000">Palm oil process flow and token layer coverage</text>
 <rect x="1.0" y="14.0" width="93.0" height="68.0" rx="5.0" fill="#e6e6e6" stroke="#000000" stroke-width="1.5" stroke-dasharray="4 3"/>
 <circle cx="11.0" cy="23.5" r="6.0" fill="#000000"/>
@@ -86,7 +86,7 @@
 <text x="47.5" y="109.0" text-anchor="middle" font-family="TeX Gyre Termes, Nimbus Roman, Liberation Serif, Times New Roman, serif" font-size="10.0" font-weight="bold" fill="#000000">Retire</text>
 <text x="47.5" y="120.5" text-anchor="middle" font-family="TeX Gyre Termes, Nimbus Roman, Liberation Serif, Times New Roman, serif" font-size="8.5" font-style="italic" fill="#000000">export or consume,</text>
 <text x="47.5" y="129.3" text-anchor="middle" font-family="TeX Gyre Termes, Nimbus Roman, Liberation Serif, Times New Roman, serif" font-size="8.5" font-style="italic" fill="#000000">no verdict needed</text>
-<rect x="265.0" y="172.0" width="250.0" height="32.0" rx="5.0" fill="#e6e6e6" stroke="#000000" stroke-width="1.5" stroke-dasharray="4 3"/>
+<rect x="265.0" y="172.0" width="250.0" height="36.0" rx="5.0" fill="#e6e6e6" stroke="#000000" stroke-width="1.5" stroke-dasharray="4 3"/>
 <text x="390.0" y="183.0" text-anchor="middle" font-family="TeX Gyre Termes, Nimbus Roman, Liberation Serif, Times New Roman, serif" font-size="10.0" font-weight="bold" fill="#000000">Geospatial layer: an external verifier</text>
 <text x="390.0" y="193.0" text-anchor="middle" font-family="TeX Gyre Termes, Nimbus Roman, Liberation Serif, Times New Roman, serif" font-size="9.0" fill="#000000">checks the plots and signs a Pass or Fail verdict</text>
 <text x="390.0" y="202.0" text-anchor="middle" font-family="TeX Gyre Termes, Nimbus Roman, Liberation Serif, Times New Roman, serif" font-size="8.5" font-style="italic" fill="#000000">not done by this paper</text>

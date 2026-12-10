@@ -88,7 +88,7 @@ def main() -> None:
     top_y = 14.0
     bot_y = top_y + BH + 8.0
     py = bot_y + BH + 14.0
-    ph = 32.0
+    ph = 36.0
     h = py + ph + 2.0
 
     s = S.svg_open(W, h)
