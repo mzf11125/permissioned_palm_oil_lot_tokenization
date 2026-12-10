@@ -1,0 +1,10 @@
+step,expected,observed,pass,tx_hash,gas_used,confirm_seconds,explorer_url
+mintLot,1000 kg lot minted to verified investor A,lot=1,true,0x1106d5820213e32a344678f9156f6770d9adcdcf9159c93d99343d77a61cae42,284288,0.009695,
+setClaimRequired,claim gate enabled on lot,lot=1,true,0x35a8629fa1fe91b9ee384078b7fdaf6c501481c2ac6a2bf5f96f8d1f2c8339f6,49811,0.008158,
+acceptSignedClaim,EIP-712 EUDR claim accepted,lot=1,true,0xb8f99ffd65d25c1656aaf5013740ecad7350edaf6ed234c18381de2ac2daa2db,101859,0.009641,
+split,"parent split into 400, 350 and 250 kg children","children=2,3,4",true,0x3f63d3132196de0b2b36044e8aa29febc1a1c9029631801672a20de09d5b0d3a,542780,0.008830,
+merge,400 and 350 kg lots blended into 750 kg,lot=5,true,0x97ec83510b11111a10ed869231177c44f0e9bee0170327dc42187d8009a3b481,238539,0.010670,
+retire,200 kg retired from 250 kg child,lot=4,true,0xd5f3adeced826df8511ba535854a68577a091a323f4dac1631e7e00c2650d1dd,99051,0.010015,
+freeze,remaining 50 kg child frozen,lot=4,true,0x1a0e1e4c09e37eacfea1fe847501112bb98f30b91e033e48a967906795fbcb93,49217,0.009804,
+unfreeze,child lot reactivated,lot=4,true,0x48201f0fd9b10d1843ee09e62e878a06de5550df8f8b1f2c7adbf747adf48fca,27356,0.007694,
+transferLot,100 kg transferred to verified investor B,lot=5 dest=0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc,true,0x9a5ca393ad571c803a5de74821d71f88252f02e6d4b021973560035507d0b58d,149136,0.008829,

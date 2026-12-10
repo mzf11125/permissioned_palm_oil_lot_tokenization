@@ -137,6 +137,78 @@ FOUNDRY_CONFIG=eval/foundry.toml forge test --match-contract GeospatialClaimTest
 
 11. Verify the paper. Both PDFs must be six pages. There must be no undefined references. The anonymized PDF must contain no identifying strings.
 
+## Reproduce on testnet
+
+TESTNET ONLY. Never use mainnet keys and never send real funds to any address in this section. Wallets are created fresh by `script/gen-wallets.sh`. Keys are written only to `.env` and to a backup under `~/.config/tawf-secrets/palm-oil-testnet.env` with permission 600. The scripts never print a key.
+
+Supported networks are Arbitrum Sepolia (chain 421614) as the main testnet and Ethereum Sepolia (chain 11155111) as the second testnet. `ETHERSCAN_API_KEY` is a single Etherscan API v2 key and works for both Sepolia and Arbiscan Sepolia. The Arbitrum Sepolia RPC defaults to `https://sepolia-rollup.arbitrum.io/rpc` and can be overridden with `ARBITRUM_SEPOLIA_RPC_URL`.
+
+### Wallets
+
+```bash
+chmod +x script/*.sh
+bash script/gen-wallets.sh                         # prints six addresses only, refuses to overwrite existing keys
+python3 script/fund.py --dry-run                   # prints the funding plan only, sends nothing
+```
+
+The six roles are admin, agent, issuer, compliance, investor A and investor B. Admin is the deployer. Compliance owns the identity registry, compliance contract and validators. Agent is an authorized operator. Issuer signs EIP-712 compliance claims. The two investors are verified holders. `script/fund.py --live` sends ETH from admin to the other roles on Ethereum Sepolia and bridges ETH for all roles through the official Arbitrum Delayed Inbox at `0xaAe29B0366299461418F5324a79Afc425BE5ae21`. The address comes from <https://docs.arbitrum.io/arbitrum-essentials/reference/contract-addresses>. Do not run the live command until admin holds testnet ETH.
+
+The palm deployer is funded from the zakat-water-ledger admin wallet after this change merges. That source holds about 0.9 Sepolia ETH and sends about 0.6 ETH to the palm deployer. The default helper amounts send 0.01 ETH to each of the five other roles and bridge 0.005 ETH for each of the six roles. That spends 0.08 ETH and leaves about 0.52 ETH for deployments on both networks. Both amounts are configurable with `SEPOLIA_FUND_AMOUNT` and `ARBITRUM_BRIDGE_AMOUNT`. Keep the total inside 0.6 ETH.
+
+### Local dry run on anvil
+
+```bash
+bash script/dry-run-local.sh
+```
+
+This starts anvil, builds with warnings denied, runs the tests, deploys the full system, writes `deployments/local/anvil.json` with addresses, tx hashes, block, compiler and commit, then writes `results/local/anvil/scenarios.csv` and `results/local/anvil/gas-timing.csv`. It uses only the public deterministic development keys of anvil.
+
+### Arbitrum Sepolia, chain 421614
+
+```bash
+set -a; . ./.env; set +a
+export DEPLOYER_PRIVATE_KEY="$PRIVATE_KEY_ADMIN"
+export DEPLOYER_COMPLIANCE_KEY="$PRIVATE_KEY_COMPLIANCE"
+export TESTNET_ISSUER="$(cast wallet address --private-key "$PRIVATE_KEY_ISSUER")"
+export TESTNET_AGENT="$(cast wallet address --private-key "$PRIVATE_KEY_AGENT")"
+export TESTNET_INVESTOR_A="$(cast wallet address --private-key "$PRIVATE_KEY_INVESTOR_A")"
+export TESTNET_INVESTOR_B="$(cast wallet address --private-key "$PRIVATE_KEY_INVESTOR_B")"
+export DEPLOYMENT_NETWORK=arbitrumSepolia
+export DEPLOYMENT_OUTPUT=deployments/testnet/arbitrumSepolia.json
+export COMPILER_VERSION=0.8.24
+export GIT_COMMIT="$(git rev-parse HEAD)"
+mkdir -p deployments/testnet results/testnet/arbitrumSepolia
+forge script script/Deploy.s.sol:Deploy --rpc-url "${ARBITRUM_SEPOLIA_RPC_URL:-https://sepolia-rollup.arbitrum.io/rpc}" --broadcast --verify -vvv
+python3 script/finalize_deployment.py broadcast/Deploy.s.sol/421614/run-latest.json deployments/testnet/arbitrumSepolia.json
+python3 script/run_testnet_scenarios.py --network arbitrumSepolia
+```
+
+Results are written to `results/testnet/arbitrumSepolia/scenarios.csv` and `results/testnet/arbitrumSepolia/gas-timing.csv`. Explorer links use `https://sepolia.arbiscan.io/tx/`.
+
+### Ethereum Sepolia, chain 11155111
+
+```bash
+set -a; . ./.env; set +a
+export DEPLOYER_PRIVATE_KEY="$PRIVATE_KEY_ADMIN"
+export DEPLOYER_COMPLIANCE_KEY="$PRIVATE_KEY_COMPLIANCE"
+export TESTNET_ISSUER="$(cast wallet address --private-key "$PRIVATE_KEY_ISSUER")"
+export TESTNET_AGENT="$(cast wallet address --private-key "$PRIVATE_KEY_AGENT")"
+export TESTNET_INVESTOR_A="$(cast wallet address --private-key "$PRIVATE_KEY_INVESTOR_A")"
+export TESTNET_INVESTOR_B="$(cast wallet address --private-key "$PRIVATE_KEY_INVESTOR_B")"
+export DEPLOYMENT_NETWORK=sepolia
+export DEPLOYMENT_OUTPUT=deployments/testnet/sepolia.json
+export COMPILER_VERSION=0.8.24
+export GIT_COMMIT="$(git rev-parse HEAD)"
+mkdir -p deployments/testnet results/testnet/sepolia
+forge script script/Deploy.s.sol:Deploy --rpc-url "${SEPOLIA_RPC_URL:-https://rpc.sepolia.org}" --broadcast --verify -vvv
+python3 script/finalize_deployment.py broadcast/Deploy.s.sol/11155111/run-latest.json deployments/testnet/sepolia.json
+python3 script/run_testnet_scenarios.py --network sepolia
+```
+
+Results are written to `results/testnet/sepolia/scenarios.csv` and `results/testnet/sepolia/gas-timing.csv`. Explorer links use `https://sepolia.etherscan.io/tx/`.
+
+The scenario runner uses the ERC-3643 lot token because it is the main standard in the paper. It records mint, claim gating, claim acceptance, split, merge, retire, freeze, unfreeze and transfer. `gas-timing.csv` has one row per key function with ten runs, median gas, gas range, median seconds and seconds range. Seconds are measured from before send until the receipt with one confirmation.
+
 ## Summary of Measured Results
 
 ### Contract Size and Deployment (from results/size.csv)
