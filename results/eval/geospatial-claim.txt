@@ -67,7 +67,8 @@ Tests
     verdict, stale plot claim refused before a verdict, flagged retire needs a Pass,
     split children inherit the binding, unflagged lots keep the legacy behaviour
   Eval suite                 114 passed, 0 failed (12 suites, was 105 before this fix)
-  Shipped suite              103 passed, 0 failed (unchanged)
+  Shipped suite              110 passed, 0 failed (103 before the merged geospatial e2e suite)
+    The seven merged GeospatialE2ETest cases were updated for the fixed gate and all pass.
   Invariants                 16 passed per profile, 10,000 runs and 320,000 calls per property,
                              0 reverted calls in both default and strict fail_on_revert profiles
   Halmos                     47 backend checks plus 4 base checks passed, 0 failed

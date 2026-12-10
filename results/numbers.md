@@ -1,11 +1,15 @@
 # Number provenance for paper/main.tex after the claim gate fix
 
-Scope: every empirical or derived number printed in `paper/main.tex`. Paper text was not edited. The
-current branch is `fix/claim-gate` at the contract fix. `OLD` is the value printed in the paper,
-`NOW` is the value in the regenerated artifact. `SAME` means the artifact literal is unchanged.
-`CHANGED` means the paper number is stale. `DERIVED` means no artifact contains the literal, the
-value is computed from cited artifact lines. `NOT REPRODUCED` means the historical artifact exists
-but this rerun did not repeat the manual experiment.
+Scope: every empirical or derived number printed in `paper/main.tex` at the merged PR base. Paper
+text was not edited by this branch. `OLD` is the value printed in the paper, `NOW` is the value in
+the regenerated artifact. `SAME` means the artifact literal is unchanged. `CHANGED` means the paper
+number is stale. `DERIVED` means no artifact contains the literal, the value is computed from cited
+artifact lines. `NOT REPRODUCED` means the historical artifact exists but this rerun did not repeat
+the manual experiment.
+
+The paper base changed during this work through the other agent's commits. Line numbers below are
+from the merged `origin/main` used by this PR. The paper owner replaced the dollar examples in the
+abstract and methodology, so those figures no longer appear and are not mapped here.
 
 Regeneration commands (from repo root, one forge command at a time):
 
@@ -23,10 +27,12 @@ FOUNDRY_CONFIG=eval/foundry.toml halmos --root . --forge-build-out results/eval/
 bash script/dry-run-local.sh
 ```
 
-## 1. Numbers named in the task
+## 1. Numbers named in the task, plus the new abstract numbers
 
 | Paper line | Number as printed | Exact artifact file and line | NOW | Status |
 |---|---|---|---|---|
+| main.tex:27 | about 91,000 gas cold verdict | `results/eval/geospatial-claim.txt:39`, logged by `eval/test/GeospatialClaim.t.sol:359` | 178,528 | CHANGED |
+| main.tex:27 | 9,400 gas warm verdict | `results/eval/geospatial-claim.txt:40`, `eval/test/GeospatialClaim.t.sol:360` | 11,186 | CHANGED |
 | main.tex:161, 238, 240 | 467,360 onboarding gas, ERC-3643 | `results/size.csv:4` field 7; emitted by `test/benchmark/DeploymentGas.t.sol:159-168`, parsed by `script/run_benchmarks.py:84,88,108-121` | 467360 | SAME |
 | main.tex:240 | 573,656 isolated onboarding gas | `results/eval/onboarding-gas.txt:23,28` (496471 + 77185), parsed copies `:44-45`; emitted by `eval/test/Onboarding.t.sol:13-14` | 573656 | DERIVED, SAME |
 | main.tex:240 | 52,554 isolated onboarding gas, ERC-7518 | `results/eval/onboarding-gas.txt:20`, parsed copy `:43`; emitted by `eval/test/Onboarding.t.sol:12` | 52554 | SAME |
@@ -34,10 +40,12 @@ bash script/dry-run-local.sh
 | main.tex:161, 240 | 26,665 onboarding gas, ERC-7518 | `results/size.csv:5` field 7 | 26665 | SAME |
 | main.tex:238 | 119,950 gas per identity claim | `results/eval/onboarding-gas.txt:32`, parsed copy `:46`; emitted by `eval/test/Onboarding.t.sol:15` | 119950 | SAME |
 | main.tex:27, 240, 258 | 11 to 17 times registration cost | `results/eval/onboarding-gas.txt:44-46` gives 573656 / 52554 = 10.92 and `results/size.csv:4-5` gives 467360 / 26665 = 17.53 | 10.92 to 17.53 | DERIVED, SAME |
+| main.tex:61 | 17.5 times onboarding cost | `results/size.csv:4-5`, 467360 / 26665 = 17.53 | 17.5 | DERIVED, SAME |
 | main.tex:145, 244 | 24,576 byte EIP-170 limit | `script/run_benchmarks.py:17` (`EIP170_LIMIT = 24576`), `results/eval/geospatial-claim.txt:56` | 24576 | SAME |
 | main.tex:203, 244 | 1,516 bytes added by the binding module | `results/eval/geospatial-claim.txt:55` delta 2506, computed from `:53-54` 18427 - 15921; bytecode from `results/eval/out/GeospatialClaimToken.sol/GeospatialClaimToken.json` and `results/eval/out/ERC3643LotToken.sol/ERC3643LotToken.json` | 2506 | CHANGED |
 | main.tex:220 | 16,585 bytes deployed geospatial bytecode | `results/eval/geospatial-claim.txt:53`, build artifact above | 18427 | CHANGED |
 | main.tex:214 | 90,973 gas claim registration cold | `results/eval/geospatial-claim.txt:39`, logged by `eval/test/GeospatialClaim.t.sol:359` | 178528 | CHANGED |
+| main.tex:215 | 9,373 gas claim registration warm | `results/eval/geospatial-claim.txt:40`, `eval/test/GeospatialClaim.t.sol:360` | 11186 | CHANGED |
 | main.tex:190 | 107,423 gas accept signed claim cold, ERC-1155 | `results/gas.csv:9`, also `results/eval/gas-isolated.csv:9` | 109646 | CHANGED |
 | main.tex:228 | 47 Halmos checks | `results/eval/halmos.txt:199,207-210` (11+11+14+11); rerun `results/eval/halmos-fix-claim-gate.txt:1099,2198,3300,4399` (11+11+14+11) | 47 | SAME, all pass |
 | main.tex:228 | 13 hand picked mutants | `results/eval/halmos.txt:97`, list at `:68-81` | 13 | NOT REPRODUCED, historical manual experiment |
@@ -107,50 +115,47 @@ separate lot with no plot binding. The enabled minus disabled difference is now 
 
 | Paper line | Number | Artifact file and line | NOW | Status |
 |---|---|---|---|---|
-| main.tex:143 | 103 shipped tests | `results/eval/geospatial-claim.txt:70`, `forge test` final line | 103 | SAME |
-| main.tex:143 | 38 unit, 16 invariant, 49 benchmark | `test/unit/*.sol` test functions (7+9+10+12), `test/invariant/LotTokenInvariant.t.sol`, `test/benchmark/*.t.sol` (17+32); `paper/REPORT-paper.md:59` | 38 / 16 / 49 | SAME |
-| main.tex:143 | 105 eval tests, 96 plus 9 binding, 11 suites | `eval/REPORT.md:14,109`, `results/eval/geospatial-claim.txt:54` in the old commit; current `results/eval/geospatial-claim.txt:69` and `FOUNDRY_CONFIG=eval/foundry.toml forge test` final line | 114, 12 suites | CHANGED, 9 new gap tests added |
+| main.tex:143 | 103 shipped tests | `results/eval/geospatial-claim.txt:70`, `forge test` final line | 110 shipped tests after merging the geospatial end to end suite | CHANGED by merge from main, 103 was correct before that merge |
+| main.tex:143 | 38 unit, 16 invariant, 49 benchmark | `test/unit/*.sol` test functions (7+9+10+12+7), `test/invariant/LotTokenInvariant.t.sol`, `test/benchmark/*.t.sol` (17+32); `paper/REPORT-paper.md:59` | 45 / 16 / 49 | CHANGED by merge, 7 end to end unit tests added |
+| main.tex:143 | 105 eval tests, 96 plus 9 binding, 11 suites | `eval/REPORT.md:14,109`; current `results/eval/geospatial-claim.txt:69` and `FOUNDRY_CONFIG=eval/foundry.toml forge test` final line | 114, 12 suites | CHANGED, 9 new gap tests added |
 | main.tex:65 | nine binding tests | `eval/test/GeospatialClaim.t.sol` (9 test functions) plus `eval/test/GeospatialGateFix.t.sol` (9 new test functions) | 18 | CHANGED |
 | main.tex:133 | 10,000 runs, depth 32, 16 functions, five properties | `foundry.toml:12-14`, `test/invariant/LotTokenInvariant.t.sol` invariant functions, `paper/REPORT-paper.md:63-65` | 10000 / 32 / 16 / 5 | SAME |
 | main.tex:228 | Halmos 47 checks plus 13 mutants and 22 breaks | see section 1 | 47 pass, 0 fail | SAME for checks, NOT REPRODUCED for mutants and breaks |
 | main.tex:228 | Slither run | `results/eval/slither-fix-claim-gate/*.txt` final line, JSON impact counts in same folder | 156 results across 10 entry contracts, 0 High (44 Medium, 73 Low, 23 Informational, 16 Optimization) | NEW rerun, no paper number changed |
 
-## 6. Derived economics and ratios (main.tex:27, 139, 238, 240, 244)
-
-Inputs: `paper/refs-A.bib:373-380` records median base fee 0.137 gwei, ETH USD 1,722.68 on 23
-November 2026, peak 22.45 gwei on 20 November, sampled 16 to 23 November 2026. No script computes
-the dollar figures; they are hand derived from the cited rates.
+## 6. Derived ratios remaining in the current paper
 
 | Paper line | Number | Derivation from artifacts | NOW | Status |
 |---|---|---|---|---|
-| main.tex:139 | 100,000 gas is about 2.4 US cents | 100000 x 0.137e-9 x 1722.68 = USD 0.0236 | 2.36 cents | DERIVED, SAME |
-| main.tex:139 | 100,000 gas at peak is about $3.87 | 100000 x 22.45e-9 x 1722.68 = USD 3.866 | $3.87 | DERIVED, SAME |
-| main.tex:27, 244 | verdict costs about 2 US cents | old: 90973 x 0.137e-9 x 1722.68 = USD 0.0215; new: 178528 x 0.137e-9 x 1722.68 = USD 0.0421 (`results/eval/geospatial-claim.txt:39`) | about 4 cents | CHANGED |
-| main.tex:27, 240 | registration about 11 US cents | 467360 x 0.137e-9 x 1722.68 = USD 0.1103 (`results/size.csv:4`) | 11 cents | DERIVED, SAME |
-| main.tex:240 | registration about $18 at peak | 467360 x 22.45e-9 x 1722.68 = USD 18.07 | $18 | DERIVED, SAME |
-| main.tex:244 | peak is about 160 times higher | 22.45 / 0.137 = 163.9 | 164 | DERIVED, SAME |
-| main.tex:244 | 22.45 gwei peak, 20 November | `paper/refs-A.bib:380` | 22.45 | SAME, external source not regenerated |
+| main.tex:27, 240, 258 | 11 to 17 times | see section 1 | 10.92 to 17.53 | DERIVED, SAME |
+| main.tex:61 | 17.5 times | see section 1 | 17.53 | DERIVED, SAME |
+| main.tex:137 | 21,000 base transaction cost | EVM protocol constant, reflected in `results/eval/geospatial-claim.txt:37` | 21000 | SAME, external protocol constant |
+
+The former dollar examples at 0.137 gwei and USD 1,722.68 were removed from the paper by the other
+agent, together with the 2.4 cent, $3.87, 11 cent, $18 and 160 times figures. `paper/refs-A.bib`
+still contains a gas price citation, but no paper number now depends on it.
 
 ## 7. Other numbers in main.tex that are not artifact backed
 
 | Paper line | Number | Source | Status |
 |---|---|---|---|
-| main.tex:36 | EUDR 2023/1115, 31 December 2020 cutoff | external regulation, cites `eudr2023`, `kothke2023` in `paper/refs-A.bib` | NOT REPRODUCIBLE from repo artifacts |
+| main.tex:36 | EUDR 2023/1115, 31 December 2020, Article 2(28), plots above 4~ha with at least six decimal digits | external regulation, cites `eudr2023` | NOT REPRODUCIBLE from repo artifacts |
+| main.tex:36 | Regulation 2025/2650, 30 December 2026 and 30 June 2027, Article 38(2) and (3) | external regulation, cites `reg20252650` | NOT REPRODUCIBLE from repo artifacts |
 | main.tex:61, 238, 244 | 41% Indonesian smallholder share | external cite `ostfeld2024`, traced in `paper/REPORT-paper.md:41` | NOT REPRODUCIBLE from repo artifacts |
-| main.tex:63 | 30 November 2026, 213 records, fourteen queries | `paper/REPORT-paper.md:44-50` names a `search-log.md` that is absent from this worktree | NOT REPRODUCIBLE |
-| main.tex:67, 111 | six sample plots | `script/geospatial_commit.py:17-37` needs external corpus `/home/zidan/Documents/Github/thesis-paper/prototype/data/corpus/corpus.geojson`; commitments in `results/eval/geospatial-plots.json` | PARTIAL, input corpus not in repo |
+| main.tex:63 | 30 November 2026, 14 queries, 213 peer-reviewed records | `paper/REPORT-paper.md:44-50` names a `search-log.md` that is absent from this worktree | NOT REPRODUCIBLE |
+| main.tex:111 | Hansen GFC-2025 v1.13, 2021 to 2025, JRC GFC2020 v4, 2020 forest baseline, ODbL 1.0, Descals et al. 2024 | external datasets cited in the paper, six plot commitments in `results/eval/geospatial-plots.json` | PARTIAL, external data not in repo |
 | main.tex:129 | Solidity 0.8.24, 200 optimizer runs, Cancun | `foundry.toml:5-8` | SAME |
-| main.tex:137 | 21,000 base transaction cost | EVM protocol constant, reflected in `results/eval/geospatial-claim.txt:37` | SAME, external protocol constant |
 | main.tex:137 | three lot shapes, 2 to 5 children | `script/run_benchmarks.py:184-187`, `test/benchmark/GasBenchmark.t.sol:693-860` | SAME |
 | main.tex:82, 91 | steps 1 to 10 in the process figures | `paper/figures/fig-lifecycle.pdf` caption and `paper/main.tex:91` | SAME, descriptive |
-| main.tex:248 | ERC Final and Review statuses, closed issue | cached web extracts in `results/eval/web/*.json`; `paper/REPORT-paper.md:64` marks the issue number unverified | NOT REPRODUCIBLE from a script |
+| main.tex:248 | ERC Final and Review statuses | cached web extracts in `results/eval/web/*.json`; issue 1411 claim was removed from the current paper | NOT REPRODUCIBLE from a script |
 
 ## 8. Paper statements made stale by the contract change, not edited here
 
-These are not numbers but the paper owner should know that the text no longer matches the contract:
-`main.tex:27, 82, 108, 111, 203, 252, 258, 260` say retirement is ungated, an agent can clear the
-flag freely, a generic claim satisfies the gate, and gate setting adds no measurable gas. The fix
-gates retirement of flagged lots, blocks flag clearing while a verdict stands, refuses generic
-claims on flagged geospatial lots, and the enabled transfer path now costs 597 gas more than the
-ungated baseline. `main.tex:50` also says both claim kinds share a nonce; they now have separate
-nonce streams.
+The paper owner should reconcile these lines. They are not number mappings, but the fix changes their
+meaning. `main.tex:27, 82, 108, 111, 203, 244, 252, 258` say retirement is ungated, an agent can
+clear the flag freely, acceptance rejects Fail, and gate setting adds no measurable gas. The fix
+gates retirement of flagged lots, blocks flag clearing while a verdict stands, records Fail and
+freezes the lot, and the enabled transfer path now costs 597 gas more than the ungated baseline.
+`main.tex:50` also says both claim kinds share a nonce; they now have separate nonce streams.
+`main.tex:108` says a child needs its own plot link; split children now inherit the binding and the
+signed verdict. Blend behaviour is unchanged.
