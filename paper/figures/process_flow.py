@@ -88,7 +88,7 @@ def main() -> None:
         ("Transfer", ["flagged lot", "needs Pass"]),
         ("Split", ["flagged lot", "needs Pass"]),
         ("Merge", ["flagged lot", "needs Pass"]),
-        ("Retire", ["export or consume,", "needs Pass"]),
+        ("Retire", ["flagged lot", "needs Pass"]),
     ]
     bxs = [2.0 + i * (bw + bgap) for i in range(5)]
     for i, (title, lines) in enumerate(lane_b):
@@ -164,7 +164,7 @@ def main() -> None:
         S.text(
             vcx,
             ry + 13.0,
-            "External geospatial verifier (outside this paper)",
+            "EUDR geospatial verifier (outside this paper)",
             S.TITLE_PT,
             bold=True,
             anchor="middle",
@@ -204,7 +204,7 @@ def main() -> None:
     s.append(S.text(90.0, ly + 7.5, "off chain physical", S.BODY_PT))
 
     s.append(S.rrect(176.0, ly, 12.0, 9.0, S.FILL_GRAY, S.INK, 1.2, 2.5, S.DASH_PATTERN))
-    s.append(S.text(192.0, ly + 7.5, "external verifier", S.BODY_PT))
+    s.append(S.text(192.0, ly + 7.5, "EUDR verifier", S.BODY_PT))
 
     s.append(S.arrow(276.0, ly + 4.5, 294.0, ly + 4.5, S.DASH_PATTERN))
     s.append(S.text(299.0, ly + 7.5, "signed claim", S.BODY_PT))
