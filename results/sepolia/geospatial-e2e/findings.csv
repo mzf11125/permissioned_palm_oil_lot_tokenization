@@ -1,0 +1,5 @@
+probe,plot_id,verdict,lot_id,description,gate_outcome,status,tx_hash,gas_used,revert_reason,transfer_tx,transfer_gas_used,claim_digest,frozen
+a_non_geospatial_generic_claim,invalid_geometry-052,Fail,21,generic ComplianceClaim signed by the same verifier key on a flagged lot,blocked,reverted,0xfe47da157df421f79d4a17214e2600eb0d63428cdd4e52372b03939918e42699,37784,GenericClaimNotAllowed(21),0x354e87a833ad697f006319c406c04a8696c303471466c9fb5fa12c7753e3b190,62873,0xf3d7497b18c2400f844a4c13cf49a6e01893381bdbb206b588955014a8603500,
+b_retire_flagged_lot,protected_or_baseline-061,Review,23,retire 10 units from a flagged lot with no accepted geospatial claim,blocked,reverted,0x06cdfab37af3ae74846c274d988a3214181eb347c048a734a272235331b449d1,41587,GeospatialClaimRequired(23),,0,,
+c_fail_freezes_lot,none,n/a,,Fail verdict freezes the lot,not_triggered,not_triggered,,0,,,0,,n/a
+d_fail_blocks_flag_clearing,none,n/a,,agent cannot clear the flag on a Fail lot,not_triggered,not_triggered,,0,,,0,,n/a

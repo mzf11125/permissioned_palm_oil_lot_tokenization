@@ -1,0 +1,188 @@
+{
+  "network": "sepolia",
+  "chain_id": 11155111,
+  "rpc": "https://ethereum-sepolia-rpc.publicnode.com",
+  "token": "0x4367F4164e3EF335eA73ED8FC56f6C23a3470Edd",
+  "domain": {
+    "name": "ERC3643LotToken",
+    "version": "1",
+    "chainId": 11155111,
+    "verifyingContract": "0x4367F4164e3EF335eA73ED8FC56f6C23a3470Edd"
+  },
+  "dataset_epoch": 1,
+  "ruleset_id": "EUDR-2023-1115-ART2-ART9-V2+JRC:GFC2020-V4(doi:10.2905/JRC.3KATEH8)+HANSEN:GFC-2025-v1.13(lossyear>=2021)+OSM:PROTECTED(ODbL-1.0)",
+  "results": [
+    {
+      "plot_id": "compliant-000",
+      "verdict": "Pass",
+      "reason": "No EUDR deforestation: 2.758 ha JRC 2020 forest with 0.000 ha Hansen post-2020 loss.",
+      "gate_outcome": "opened",
+      "invalid_geometry": false,
+      "claimed_lot_ids": [
+        1,
+        2
+      ],
+      "claim_statuses": {
+        "1": "success",
+        "2": "success"
+      },
+      "frozen": false,
+      "retire_status": "success",
+      "ruleset_id": "EUDR-2023-1115-ART2-ART9-V2+JRC:GFC2020-V4(doi:10.2905/JRC.3KATEH8)+HANSEN:GFC-2025-v1.13(lossyear>=2021)+OSM:PROTECTED(ODbL-1.0)"
+    },
+    {
+      "plot_id": "non_compliant-012",
+      "verdict": "Pass",
+      "reason": "No EUDR deforestation: 0.000 ha JRC 2020 forest; Hansen loss (2.220 ha in [2021]) is outside 2020 forest baseline.",
+      "gate_outcome": "opened",
+      "invalid_geometry": false,
+      "claimed_lot_ids": [
+        6,
+        7
+      ],
+      "claim_statuses": {
+        "6": "success",
+        "7": "success"
+      },
+      "frozen": false,
+      "retire_status": "success",
+      "ruleset_id": "EUDR-2023-1115-ART2-ART9-V2+JRC:GFC2020-V4(doi:10.2905/JRC.3KATEH8)+HANSEN:GFC-2025-v1.13(lossyear>=2021)+OSM:PROTECTED(ODbL-1.0)"
+    },
+    {
+      "plot_id": "boundary_overlap-024",
+      "verdict": "Pass",
+      "reason": "No EUDR deforestation: 0.000 ha JRC 2020 forest; Hansen loss (4.500 ha in [2023]) is outside 2020 forest baseline.",
+      "gate_outcome": "opened",
+      "invalid_geometry": false,
+      "claimed_lot_ids": [
+        11,
+        12
+      ],
+      "claim_statuses": {
+        "11": "success",
+        "12": "success"
+      },
+      "frozen": false,
+      "retire_status": "success",
+      "ruleset_id": "EUDR-2023-1115-ART2-ART9-V2+JRC:GFC2020-V4(doi:10.2905/JRC.3KATEH8)+HANSEN:GFC-2025-v1.13(lossyear>=2021)+OSM:PROTECTED(ODbL-1.0)"
+    },
+    {
+      "plot_id": "adjacent_to_loss-040",
+      "verdict": "Pass",
+      "reason": "No EUDR deforestation: 0.000 ha JRC 2020 forest; Hansen loss (0.100 ha in [2022]) is outside 2020 forest baseline.",
+      "gate_outcome": "opened",
+      "invalid_geometry": false,
+      "claimed_lot_ids": [
+        16,
+        17
+      ],
+      "claim_statuses": {
+        "16": "success",
+        "17": "success"
+      },
+      "frozen": false,
+      "retire_status": "success",
+      "ruleset_id": "EUDR-2023-1115-ART2-ART9-V2+JRC:GFC2020-V4(doi:10.2905/JRC.3KATEH8)+HANSEN:GFC-2025-v1.13(lossyear>=2021)+OSM:PROTECTED(ODbL-1.0)"
+    },
+    {
+      "plot_id": "invalid_geometry-052",
+      "verdict": "Fail",
+      "reason": "Article 9 geometry invalid (Self-intersection[101.9860005 0.5289755]).",
+      "gate_outcome": "blocked",
+      "invalid_geometry": true,
+      "claimed_lot_ids": [
+        21,
+        22
+      ],
+      "claim_statuses": {
+        "21": "not signed",
+        "22": "not signed"
+      },
+      "frozen": false,
+      "retire_status": "reverted",
+      "ruleset_id": "EUDR-2023-1115-ART2-ART9-V2+JRC:GFC2020-V4(doi:10.2905/JRC.3KATEH8)+HANSEN:GFC-2025-v1.13(lossyear>=2021)+OSM:PROTECTED(ODbL-1.0)"
+    },
+    {
+      "plot_id": "protected_or_baseline-061",
+      "verdict": "Review",
+      "reason": "Overlaps OpenStreetMap protected area (Hutan Rizab Bukit Hantu).",
+      "gate_outcome": "blocked",
+      "invalid_geometry": false,
+      "claimed_lot_ids": [
+        23,
+        24
+      ],
+      "claim_statuses": {
+        "23": "reverted",
+        "24": "reverted"
+      },
+      "frozen": false,
+      "retire_status": "reverted",
+      "ruleset_id": "EUDR-2023-1115-ART2-ART9-V2+JRC:GFC2020-V4(doi:10.2905/JRC.3KATEH8)+HANSEN:GFC-2025-v1.13(lossyear>=2021)+OSM:PROTECTED(ODbL-1.0)"
+    }
+  ],
+  "findings": [
+    {
+      "probe": "a_non_geospatial_generic_claim",
+      "plot_id": "invalid_geometry-052",
+      "verdict": "Fail",
+      "lot_id": 21,
+      "description": "generic ComplianceClaim signed by the same verifier key on a flagged lot",
+      "gate_outcome": "blocked",
+      "status": "reverted",
+      "tx_hash": "0xfe47da157df421f79d4a17214e2600eb0d63428cdd4e52372b03939918e42699",
+      "gas_used": 37784,
+      "revert_reason": "GenericClaimNotAllowed(21)",
+      "transfer_tx": "0x354e87a833ad697f006319c406c04a8696c303471466c9fb5fa12c7753e3b190",
+      "transfer_gas_used": 62873,
+      "claim_digest": "0xf3d7497b18c2400f844a4c13cf49a6e01893381bdbb206b588955014a8603500"
+    },
+    {
+      "probe": "b_retire_flagged_lot",
+      "plot_id": "protected_or_baseline-061",
+      "verdict": "Review",
+      "lot_id": 23,
+      "description": "retire 10 units from a flagged lot with no accepted geospatial claim",
+      "gate_outcome": "blocked",
+      "status": "reverted",
+      "tx_hash": "0x06cdfab37af3ae74846c274d988a3214181eb347c048a734a272235331b449d1",
+      "gas_used": 41587,
+      "revert_reason": "GeospatialClaimRequired(23)",
+      "transfer_tx": "",
+      "transfer_gas_used": 0,
+      "claim_digest": ""
+    },
+    {
+      "probe": "c_fail_freezes_lot",
+      "plot_id": "none",
+      "verdict": "n/a",
+      "lot_id": "",
+      "description": "Fail verdict freezes the lot",
+      "gate_outcome": "not_triggered",
+      "status": "not_triggered",
+      "tx_hash": "",
+      "gas_used": 0,
+      "revert_reason": "",
+      "transfer_tx": "",
+      "transfer_gas_used": 0,
+      "claim_digest": "",
+      "frozen": "n/a"
+    },
+    {
+      "probe": "d_fail_blocks_flag_clearing",
+      "plot_id": "none",
+      "verdict": "n/a",
+      "lot_id": "",
+      "description": "agent cannot clear the flag on a Fail lot",
+      "gate_outcome": "not_triggered",
+      "status": "not_triggered",
+      "tx_hash": "",
+      "gas_used": 0,
+      "revert_reason": "",
+      "transfer_tx": "",
+      "transfer_gas_used": 0,
+      "claim_digest": "",
+      "frozen": "n/a"
+    }
+  ]
+}
