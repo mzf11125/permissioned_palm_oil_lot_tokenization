@@ -1,55 +1,74 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 252 190" width="252" height="190">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 504 205" width="504" height="205">
   <defs>
-    <marker id="arr-h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M 0 1 L 10 5 L 0 9 z" fill="#000000"/>
     </marker>
   </defs>
-  <rect width="252" height="190" fill="#ffffff"/>
 
-  <!-- Top: Invariant Test Suite -->
-  <rect x="8" y="5" width="236" height="38" rx="2" fill="#f9f9f9" stroke="#000000" stroke-width="1"/>
-  <rect x="8" y="5" width="236" height="13" rx="2" fill="#242424" stroke="#000000" stroke-width="1"/>
-  <text x="126" y="14" font-family="Helvetica, Arial, sans-serif" font-size="6.5" font-weight="bold" text-anchor="middle" fill="#ffffff">Foundry Invariant Harness (10,000 Runs)</text>
-  <text x="12" y="26" font-family="Helvetica, Arial, sans-serif" font-size="5" fill="#242424">1. Mass Conservation: &#8721; Q_active + Q_retired = Q_minted</text>
-  <text x="12" y="33" font-family="Helvetica, Arial, sans-serif" font-size="5" fill="#242424">2. Unauthorized Rejection: Revert on bad signature / actor</text>
-  <text x="12" y="40" font-family="Helvetica, Arial, sans-serif" font-size="5" fill="#242424">3. Freeze Immutability: Frozen lots strictly immovable</text>
+  <!-- Background -->
+  <rect width="504" height="205" fill="#ffffff"/>
 
-  <!-- Arrow down -->
-  <line x1="126" y1="43" x2="126" y2="50" stroke="#000000" stroke-width="1" marker-end="url(#arr-h)"/>
+  <!-- Top Tier: Unified Invariant Test Suite -->
+  <rect x="10" y="8" width="484" height="48" rx="3" fill="#f9f9f9" stroke="#000000" stroke-width="1.2"/>
+  <rect x="10" y="8" width="484" height="18" rx="3" fill="#242424" stroke="#000000" stroke-width="1.2"/>
+  <text x="252" y="20" font-family="TeX Gyre Termes, Nimbus Roman, Liberation Serif, Times New Roman, serif" font-size="8.5" font-weight="bold" text-anchor="middle" fill="#ffffff">Foundry Unified Test Suite &amp; Invariant Fuzzing Harness (10,000 Runs)</text>
 
-  <!-- Middle: ILotToken Wrapper & Test Vectors -->
-  <rect x="8" y="52" width="236" height="28" rx="2" fill="#ebebeb" stroke="#000000" stroke-width="0.9"/>
-  <text x="126" y="61" font-family="Helvetica, Arial, sans-serif" font-size="6.5" font-weight="bold" text-anchor="middle" fill="#000000">Fairness: ILotToken Shared Interface</text>
-  <text x="126" y="69" font-family="Courier, monospace" font-size="5" text-anchor="middle" fill="#242424">mintLot | splitLot | mergeLots | retireLot | freezeLot | transfer</text>
-  <text x="126" y="76" font-family="Helvetica, Arial, sans-serif" font-size="4.8" font-style="italic" text-anchor="middle" fill="#4f4f4f">Identical test vectors: 1000 kg lots, same actors &amp; EIP-712 claims</text>
+  <!-- 3 Invariant Badges -->
+  <rect x="18" y="30" width="148" height="20" rx="2" fill="#ffffff" stroke="#737373" stroke-width="0.8"/>
+  <text x="92" y="43" font-family="TeX Gyre Termes, Nimbus Roman, Liberation Serif, Times New Roman, serif" font-size="6.5" font-weight="bold" text-anchor="middle" fill="#000000">1. Mass Conservation Invariant</text>
 
-  <!-- 4 Backends (2x2 Grid) -->
-  <rect x="8" y="84" width="114" height="32" rx="2" fill="#fafafa" stroke="#000000" stroke-width="0.8"/>
-  <text x="65" y="93" font-family="Helvetica, Arial, sans-serif" font-size="6" font-weight="bold" text-anchor="middle" fill="#000000">ERC-1155 Baseline</text>
-  <text x="65" y="101" font-family="Courier, monospace" font-size="5" text-anchor="middle" fill="#4f4f4f">ERC1155LotToken.sol</text>
-  <text x="65" y="110" font-family="Helvetica, Arial, sans-serif" font-size="5" text-anchor="middle" fill="#242424">11,258 B | 2.38M gas</text>
+  <rect x="178" y="30" width="148" height="20" rx="2" fill="#ffffff" stroke="#737373" stroke-width="0.8"/>
+  <text x="252" y="43" font-family="TeX Gyre Termes, Nimbus Roman, Liberation Serif, Times New Roman, serif" font-size="6.5" font-weight="bold" text-anchor="middle" fill="#000000">2. Unauthorized Rejection Invariant</text>
 
-  <rect x="130" y="84" width="114" height="32" rx="2" fill="#fafafa" stroke="#000000" stroke-width="0.8"/>
-  <text x="187" y="93" font-family="Helvetica, Arial, sans-serif" font-size="6" font-weight="bold" text-anchor="middle" fill="#000000">ERC-1400 Partitioned</text>
-  <text x="187" y="101" font-family="Courier, monospace" font-size="5" text-anchor="middle" fill="#4f4f4f">ERC1400LotToken.sol</text>
-  <text x="187" y="110" font-family="Helvetica, Arial, sans-serif" font-size="5" text-anchor="middle" fill="#242424">10,341 B | 2.20M gas</text>
+  <rect x="338" y="30" width="148" height="20" rx="2" fill="#ffffff" stroke="#737373" stroke-width="0.8"/>
+  <text x="412" y="43" font-family="TeX Gyre Termes, Nimbus Roman, Liberation Serif, Times New Roman, serif" font-size="6.5" font-weight="bold" text-anchor="middle" fill="#000000">3. Freeze Immutability Invariant</text>
 
-  <rect x="8" y="120" width="114" height="32" rx="2" fill="#fafafa" stroke="#000000" stroke-width="0.8"/>
-  <text x="65" y="129" font-family="Helvetica, Arial, sans-serif" font-size="6" font-weight="bold" text-anchor="middle" fill="#000000">ERC-3643 (T-REX)</text>
-  <text x="65" y="137" font-family="Courier, monospace" font-size="5" text-anchor="middle" fill="#4f4f4f">ERC3643LotToken.sol</text>
-  <text x="65" y="146" font-family="Helvetica, Arial, sans-serif" font-size="5" text-anchor="middle" fill="#242424">14,922 B | 3.21M gas</text>
+  <!-- Arrow down from Test Suite -->
+  <line x1="252" y1="56" x2="252" y2="68" stroke="#000000" stroke-width="1.2" marker-end="url(#arr2)"/>
 
-  <rect x="130" y="120" width="114" height="32" rx="2" fill="#fafafa" stroke="#000000" stroke-width="0.8"/>
-  <text x="187" y="129" font-family="Helvetica, Arial, sans-serif" font-size="6" font-weight="bold" text-anchor="middle" fill="#000000">ERC-7518 (DyCIST)</text>
-  <text x="187" y="137" font-family="Courier, monospace" font-size="5" text-anchor="middle" fill="#4f4f4f">ERC7518LotToken.sol</text>
-  <text x="187" y="146" font-family="Helvetica, Arial, sans-serif" font-size="5" text-anchor="middle" fill="#242424">14,704 B | 3.09M gas</text>
+  <!-- Middle Tier: ILotToken Wrapper & Inputs -->
+  <rect x="10" y="70" width="484" height="34" rx="3" fill="#ebebeb" stroke="#000000" stroke-width="1.2"/>
+  <text x="252" y="83" font-family="TeX Gyre Termes, Nimbus Roman, Liberation Serif, Times New Roman, serif" font-size="8" font-weight="bold" text-anchor="middle" fill="#000000">Fairness Abstraction Layer: Common ILotToken Interface &amp; Standardized Inputs</text>
+  <text x="252" y="96" font-family="TeX Gyre Termes, Nimbus Roman, Liberation Serif, Times New Roman, serif" font-size="6.5" text-anchor="middle" fill="#242424">mintLot()  |  splitLot()  |  mergeLots()  |  retireLot()  |  freezeLot()  |  transferLotWithClaim()</text>
 
-  <!-- Arrow down to outputs -->
-  <line x1="126" y1="152" x2="126" y2="159" stroke="#000000" stroke-width="0.9" marker-end="url(#arr-h)"/>
+  <!-- 4 Arrows down to Backends -->
+  <line x1="68" y1="104" x2="68" y2="114" stroke="#000000" stroke-width="1" marker-end="url(#arr2)"/>
+  <line x1="190" y1="104" x2="190" y2="114" stroke="#000000" stroke-width="1" marker-end="url(#arr2)"/>
+  <line x1="314" y1="104" x2="314" y2="114" stroke="#000000" stroke-width="1" marker-end="url(#arr2)"/>
+  <line x1="436" y1="104" x2="436" y2="114" stroke="#000000" stroke-width="1" marker-end="url(#arr2)"/>
 
-  <!-- Bottom: Metric Receipts -->
-  <rect x="8" y="161" width="236" height="25" rx="2" fill="#f3f3f3" stroke="#000000" stroke-width="0.9"/>
-  <text x="126" y="170" font-family="Helvetica, Arial, sans-serif" font-size="6" font-weight="bold" text-anchor="middle" fill="#000000">Standardized Empirical Output Artifacts</text>
-  <text x="12" y="178" font-family="Helvetica, Arial, sans-serif" font-size="5" fill="#242424">&#8226; <tspan font-family="Courier, monospace" font-weight="bold">results/gas.csv</tspan>: Execution gas per lifecycle operation</text>
-  <text x="12" y="184" font-family="Helvetica, Arial, sans-serif" font-size="5" fill="#242424">&#8226; <tspan font-family="Courier, monospace" font-weight="bold">results/size.csv</tspan> &amp; <tspan font-family="Courier, monospace" font-weight="bold">REPORT.md</tspan>: Bytecode size &amp; invariant logs</text>
+  <!-- Concrete Backends (4 side by side) -->
+  <rect x="10" y="116" width="116" height="36" rx="3" fill="#fafafa" stroke="#000000" stroke-width="1.1"/>
+  <text x="68" y="128" font-family="TeX Gyre Termes, Nimbus Roman, Liberation Serif, Times New Roman, serif" font-size="7.5" font-weight="bold" text-anchor="middle" fill="#000000">ERC-1155 Baseline</text>
+  <text x="68" y="139" font-family="TeX Gyre Termes, Nimbus Roman, Liberation Serif, Times New Roman, serif" font-size="6" text-anchor="middle" fill="#4f4f4f">ERC1155LotToken.sol</text>
+  <text x="68" y="148" font-family="TeX Gyre Termes, Nimbus Roman, Liberation Serif, Times New Roman, serif" font-size="5.5" text-anchor="middle" fill="#242424">11,258 B | 2.38M gas</text>
+
+  <rect x="132" y="116" width="116" height="36" rx="3" fill="#fafafa" stroke="#000000" stroke-width="1.1"/>
+  <text x="190" y="128" font-family="TeX Gyre Termes, Nimbus Roman, Liberation Serif, Times New Roman, serif" font-size="7.5" font-weight="bold" text-anchor="middle" fill="#000000">ERC-1400 Partitioned</text>
+  <text x="190" y="139" font-family="TeX Gyre Termes, Nimbus Roman, Liberation Serif, Times New Roman, serif" font-size="6" text-anchor="middle" fill="#4f4f4f">ERC1400LotToken.sol</text>
+  <text x="190" y="148" font-family="TeX Gyre Termes, Nimbus Roman, Liberation Serif, Times New Roman, serif" font-size="5.5" text-anchor="middle" fill="#242424">10,341 B | 2.20M gas</text>
+
+  <rect x="254" y="116" width="116" height="36" rx="3" fill="#fafafa" stroke="#000000" stroke-width="1.1"/>
+  <text x="312" y="128" font-family="TeX Gyre Termes, Nimbus Roman, Liberation Serif, Times New Roman, serif" font-size="7.5" font-weight="bold" text-anchor="middle" fill="#000000">ERC-3643 (T-REX)</text>
+  <text x="312" y="139" font-family="TeX Gyre Termes, Nimbus Roman, Liberation Serif, Times New Roman, serif" font-size="6" text-anchor="middle" fill="#4f4f4f">ERC3643LotToken.sol</text>
+  <text x="312" y="148" font-family="TeX Gyre Termes, Nimbus Roman, Liberation Serif, Times New Roman, serif" font-size="5.5" text-anchor="middle" fill="#242424">14,922 B | 3.21M gas</text>
+
+  <rect x="376" y="116" width="118" height="36" rx="3" fill="#fafafa" stroke="#000000" stroke-width="1.1"/>
+  <text x="435" y="128" font-family="TeX Gyre Termes, Nimbus Roman, Liberation Serif, Times New Roman, serif" font-size="7.5" font-weight="bold" text-anchor="middle" fill="#000000">ERC-7518 (DyCIST)</text>
+  <text x="435" y="139" font-family="TeX Gyre Termes, Nimbus Roman, Liberation Serif, Times New Roman, serif" font-size="6" text-anchor="middle" fill="#4f4f4f">ERC7518LotToken.sol</text>
+  <text x="435" y="148" font-family="TeX Gyre Termes, Nimbus Roman, Liberation Serif, Times New Roman, serif" font-size="5.5" text-anchor="middle" fill="#242424">14,704 B | 3.09M gas</text>
+
+  <!-- 4 Arrows down to Output Metrics -->
+  <line x1="68" y1="152" x2="68" y2="162" stroke="#000000" stroke-width="1" marker-end="url(#arr2)"/>
+  <line x1="190" y1="152" x2="190" y2="162" stroke="#000000" stroke-width="1" marker-end="url(#arr2)"/>
+  <line x1="314" y1="152" x2="314" y2="162" stroke="#000000" stroke-width="1" marker-end="url(#arr2)"/>
+  <line x1="436" y1="152" x2="436" y2="162" stroke="#000000" stroke-width="1" marker-end="url(#arr2)"/>
+
+  <!-- Bottom Tier: Uniform Metric Receipts -->
+  <rect x="10" y="164" width="484" height="34" rx="3" fill="#f3f3f3" stroke="#000000" stroke-width="1.2"/>
+  <text x="252" y="176" font-family="TeX Gyre Termes, Nimbus Roman, Liberation Serif, Times New Roman, serif" font-size="7.5" font-weight="bold" text-anchor="middle" fill="#000000">Standardized Empirical Benchmark Outputs</text>
+
+  <text x="90" y="190" font-family="TeX Gyre Termes, Nimbus Roman, Liberation Serif, Times New Roman, serif" font-size="6.5" text-anchor="middle" fill="#242424">&#8226; <tspan font-family="TeX Gyre Termes, Nimbus Roman, Liberation Serif, Times New Roman, serif" font-weight="bold">results/gas.csv</tspan> (Gas per op)</text>
+  <text x="252" y="190" font-family="TeX Gyre Termes, Nimbus Roman, Liberation Serif, Times New Roman, serif" font-size="6.5" text-anchor="middle" fill="#242424">&#8226; <tspan font-family="TeX Gyre Termes, Nimbus Roman, Liberation Serif, Times New Roman, serif" font-weight="bold">results/size.csv</tspan> (Bytecode &amp; EIP-170)</text>
+  <text x="414" y="190" font-family="TeX Gyre Termes, Nimbus Roman, Liberation Serif, Times New Roman, serif" font-size="6.5" text-anchor="middle" fill="#242424">&#8226; <tspan font-family="TeX Gyre Termes, Nimbus Roman, Liberation Serif, Times New Roman, serif" font-weight="bold">REPORT.md</tspan> (Invariant test logs)</text>
 </svg>
