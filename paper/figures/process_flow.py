@@ -1,7 +1,13 @@
 #!/usr/bin/env python3
-"""Palm oil process flow with token layer coverage (Fig. 2).
+"""Palm oil process flow and token lifecycle (Fig. 2, full text width 516 pt).
 
-Uses the shared grayscale serif style from style.py (no hand-drawn icons).
+Two lanes plus exception state and external geospatial verifier:
+  - Lane A: Physical supply chain (off chain, grey solid boxes)
+  - Lane B: Token lifecycle (on chain, white solid boxes)
+  - Freeze: Side exception state below Lane B
+  - External geospatial verifier: Grey dashed box with one dashed arrow to Lane B gate
+
+Uses the shared grayscale serif style from style.py (no hyphens, dashes, or semicolons).
 
 Run:
   /usr/bin/python3 paper/figures/process_flow.py
@@ -20,114 +26,145 @@ SVG = HERE / "fig-process-flow.svg"
 PDF = HERE / "fig-process-flow.pdf"
 W = 516.0
 
-# (number, title lines, detail lines, tag lines, outside the token?)
-STEPS = [
-    (1, ["Harvest", "fresh"], ["fruit bunches"], ["geospatial layer"], True),
-    (2, ["Collection", "ramp"], ["aggregation"], ["geospatial layer"], True),
-    (3, ["Mill", "extraction"], ["to crude palm oil"], ["geospatial layer"], True),
-    (4, ["Mint a lot"], ["creates the token", "and its origin", "fingerprint"], ["on chain"], False),
-    (5, ["Bulking and", "storage"], [], ["storage only,", "no token action"], False),
-    (6, ["Transfer to a", "new holder"], [], ["needs a Pass", "verdict if flagged"], False),
-    (7, ["Split into", "child lots"], [], ["needs a Pass", "verdict if flagged"], False),
-    (8, ["Merge into", "a blend lot"], [], ["needs a Pass", "verdict if flagged"], False),
-    (9, ["Freeze"], ["stop movement", "during an", "investigation"], ["on chain"], False),
-    (10, ["Retire"], [], ["export or consume,", "needs Pass if flagged"], False),
-]
 
-BW, BH = 93.0, 68.0
-GAP = (W - 2.0 - 5 * BW) / 4.0
-X0 = 1.0
-
-
-def block(
-    lines: list[str],
-    size: float,
-    bold: bool,
-    italic: bool,
-    adv: float,
+def card(
+    x: float,
     y: float,
-    cx: float,
-    out: list[str],
-) -> float:
+    w: float,
+    h: float,
+    title: str,
+    lines: list[str],
+    fill: str,
+    dash: str = "",
+    sw: float = S.STROKE_W,
+) -> list[str]:
+    cx = x + w / 2
+    res = [S.rrect(x, y, w, h, fill, S.INK, sw, S.CORNER_R, dash)]
+    res.append(S.text(cx, y + 13.5, title, S.TITLE_PT, bold=True, anchor="middle"))
+    yy = y + 24.5
     for ln in lines:
-        out.append(S.text(cx, round(y, 2), ln, size, bold=bold, anchor="middle", italic=italic))
-        y += adv
-    return y
-
-
-def step_card(x: float, y: float, step: tuple) -> list[str]:
-    n, title, detail, tag, out = step
-    fill = S.FILL_GRAY if out else S.FILL_WHITE
-    dash = S.DASH_PATTERN if out else ""
-    cx = x + BW / 2
-    res = [S.rrect(x, y, BW, BH, fill, S.INK, S.STROKE_W, S.CORNER_R, dash)]
-
-    # Step number badge in top-left corner.
-    bx, by = x + 10.0, y + 9.5
-    res.append(f'<circle cx="{bx}" cy="{by}" r="6.0" fill="{S.INK}"/>')
-    res.append(S.text(bx, by + 2.8, str(n), 8.5, bold=True, anchor="middle", fill=S.FILL_WHITE))
-
-    yy = y + 19.0
-    blocks = [
-        (title, S.TITLE_PT, True, False, 10.0),
-        (detail, S.BODY_PT, False, False, 9.0),
-        (tag, S.EDGE_PT, False, True, 8.8),
-    ]
-    first = True
-    for lines, size, bold, italic, adv in blocks:
-        if not lines:
-            continue
-        if not first:
-            yy += 1.5
-        yy = block(lines, size, bold, italic, adv, yy, cx, res)
-        first = False
+        res.append(S.text(cx, yy, ln, S.BODY_PT, anchor="middle", italic=True))
+        yy += 10.0
     return res
 
 
 def main() -> None:
-    top_y = 14.0
-    bot_y = top_y + BH + 8.0
-    py = bot_y + BH + 22.0
-    ph = 36.0
-    h = py + ph + 2.0
+    s = S.svg_open(W, 270.0)
 
-    s = S.svg_open(W, h)
+    # Figure title
     s.append(
         S.text(
             W / 2,
             11.0,
-            "Palm oil process flow and token layer coverage",
+            "Palm oil process flow and token lifecycle",
             S.TITLE_PT,
             bold=True,
             anchor="middle",
         )
     )
 
-    xs = [X0 + i * (BW + GAP) for i in range(5)]
-    for i, x in enumerate(xs):
-        s += step_card(x, top_y, STEPS[i])
+    # ---------------- Lane A: Physical supply chain (off chain)
+    s.append(S.text(4.0, 23.0, "Lane A: Physical supply chain (off chain)", S.BODY_PT, bold=True))
+    ay = 28.0
+    aw, ah, agap = 110.0, 38.0, 24.0
+    lane_a = [
+        ("Harvest FFB", ["fresh fruit bunches"]),
+        ("Collection ramp", ["aggregation"]),
+        ("Mill to CPO", ["crude palm oil"]),
+        ("Bulking and storage", ["off chain, no token action"]),
+    ]
+    axs = [2.0 + i * (aw + agap) for i in range(4)]
+    for i, (title, lines) in enumerate(lane_a):
+        s += card(axs[i], ay, aw, ah, title, lines, S.FILL_GRAY, sw=1.2)
+        if i < 3:
+            s.append(S.arrow(axs[i] + aw + 1.0, ay + ah / 2, axs[i + 1] - 1.5, ay + ah / 2))
+
+    # ---------------- Lane B: Token lifecycle (on chain)
+    s.append(S.text(62.0, 86.0, "Lane B: Token lifecycle (on chain)", S.BODY_PT, bold=True))
+    by = 92.0
+    bw, bh, bgap = 88.0, 44.0, 18.0
+    lane_b = [
+        ("Mint lot", ["origin hash,", "plot bound"]),
+        ("Transfer", ["flagged lot", "needs Pass"]),
+        ("Split", ["flagged lot", "needs Pass"]),
+        ("Merge", ["flagged lot", "needs Pass"]),
+        ("Retire", ["flagged lot", "needs Pass"]),
+    ]
+    bxs = [2.0 + i * (bw + bgap) for i in range(5)]
+    for i, (title, lines) in enumerate(lane_b):
+        s += card(bxs[i], by, bw, bh, title, lines, S.FILL_WHITE)
         if i < 4:
-            s.append(S.arrow(x + BW + 1.0, top_y + BH / 2, xs[i + 1] - 1.5, top_y + BH / 2))
+            s.append(S.arrow(bxs[i] + bw + 1.0, by + bh / 2, bxs[i + 1] - 1.5, by + bh / 2))
 
-    bxs = xs[::-1]
-    mid5 = xs[4] + BW / 2
-    s.append(S.arrow(mid5, top_y + BH + 1.0, mid5, bot_y - 1.5))
+    # Arrow from Lane A Mill to CPO (axs[2]) down into Lane B Mint lot (bxs[0])
+    mill_cx = axs[2] + aw / 2
+    mint_cx = bxs[0] + bw / 2
+    elbow_y = ay + ah + 7.0
+    s.append(f'<line x1="{mill_cx}" y1="{ay + ah + 0.5}" x2="{mill_cx}" y2="{elbow_y}" stroke="{S.INK}" stroke-width="1.2"/>')
+    s.append(S.hline(mint_cx, mill_cx, elbow_y, S.INK, 1.2))
+    s.append(S.arrow(mint_cx, elbow_y, mint_cx, by - 1.5))
 
-    for i, x in enumerate(bxs):
-        s += step_card(x, bot_y, STEPS[5 + i])
-        if i < 4:
-            s.append(S.arrow(x - 1.0, bot_y + BH / 2, bxs[i + 1] + BW + 1.5, bot_y + BH / 2))
-
-    # Verifier box in the geospatial layer, dashed arrow up into step 6.
-    pw = 250.0
-    px = W - 1.0 - pw
-    pcx = px + pw / 2
-    s.append(S.rrect(px, py, pw, ph, S.FILL_GRAY, S.INK, S.STROKE_W, S.CORNER_R, S.DASH_PATTERN))
+    # ---------------- Gate rule banner under Transfer, Split, Merge, Retire
+    gy = by + bh + 6.0
+    gx = bxs[1]
+    gw = bxs[4] + bw - gx
+    gh = 24.0
+    s.append(S.rrect(gx, gy, gw, gh, S.FILL_WHITE, S.INK, 1.0, 3.0))
+    gcx = gx + gw / 2
     s.append(
         S.text(
-            pcx,
-            py + 11.0,
-            "Geospatial layer: external verifier",
+            gcx,
+            gy + 10.0,
+            "Flagged lot: Transfer, Split, Merge and Retire need an unexpired Pass.",
+            S.EDGE_PT,
+            bold=True,
+            anchor="middle",
+        )
+    )
+    s.append(
+        S.text(
+            gcx,
+            gy + 20.0,
+            "Fail freezes the lot. Review is not accepted on chain.",
+            S.EDGE_PT,
+            anchor="middle",
+            italic=True,
+        )
+    )
+    # Short vertical ticks linking gate banner up to the 4 gated boxes
+    for idx in (1, 2, 3, 4):
+        tx = bxs[idx] + bw / 2
+        s.append(S.vline(tx, by + bh + 0.5, gy - 0.5, S.INK, 0.9))
+
+    # ---------------- Bottom row: Freeze side state (left) & External verifier (right)
+    ry = gy + gh + 16.0
+    rh = 48.0
+
+    # Freeze side state box
+    fw = 196.0
+    fx = 2.0
+    fcx = fx + fw / 2
+    s.append(S.rrect(fx, ry, fw, rh, S.FILL_WHITE, S.INK, S.STROKE_W, S.CORNER_R))
+    s.append(S.text(fcx, ry + 13.0, "Freeze (exception state)", S.TITLE_PT, bold=True, anchor="middle"))
+    s.append(S.text(fcx, ry + 24.5, "Investigation or stored Fail verdict,", S.BODY_PT, anchor="middle"))
+    s.append(S.text(fcx, ry + 35.0, "blocks Transfer, Split, Merge and Retire", S.BODY_PT, anchor="middle"))
+    # Link Freeze box up to the gated operations banner
+    freeze_link_x = gx + 36.0
+    s.append(S.hline(fcx, freeze_link_x, ry - 7.0, S.INK, 1.1))
+    s.append(f'<line x1="{fcx}" y1="{ry - 0.5}" x2="{fcx}" y2="{ry - 7.0}" stroke="{S.INK}" stroke-width="1.1"/>')
+    s.append(S.arrow(freeze_link_x, ry - 7.0, freeze_link_x, gy + gh + 1.5))
+    s.append(S.text(fcx - 4.0, ry - 9.0, "blocks", S.EDGE_PT, anchor="end", italic=True))
+
+    # External geospatial verifier box
+    vx = 212.0
+    vw = W - 2.0 - vx
+    vcx = vx + vw / 2
+    s.append(S.rrect(vx, ry, vw, rh, S.FILL_GRAY, S.INK, S.STROKE_W, S.CORNER_R, S.DASH_PATTERN))
+    s.append(
+        S.text(
+            vcx,
+            ry + 13.0,
+            "EUDR geospatial verifier (in repo, off chain)",
             S.TITLE_PT,
             bold=True,
             anchor="middle",
@@ -135,64 +172,41 @@ def main() -> None:
     )
     s.append(
         S.text(
-            pcx,
-            py + 21.0,
-            "checks the plots and signs a Pass or Fail verdict",
+            vcx,
+            ry + 24.5,
+            "Checks plots: JRC GFC2020, Hansen GFC, OSM",
             S.BODY_PT,
             anchor="middle",
         )
     )
     s.append(
         S.text(
-            pcx,
-            py + 30.0,
-            "Hansen GFC, JRC GFC2020, OSM, Descals 2024",
-            S.EDGE_PT,
-            anchor="middle",
-            italic=True,
-        )
-    )
-    # Dashed bus from verifier box up to all four gated steps: 6 (bxs[0]), 7 (bxs[1]), 8 (bxs[2]), 10 (bxs[4]).
-    bus_y = bot_y + BH + 7.5
-    s.append(S.hline(mid5, mid5, py, S.INK, 1.2, S.DASH_PATTERN))
-    s.append(f'<line x1="{mid5}" y1="{py - 1.0}" x2="{mid5}" y2="{bus_y}" stroke="{S.INK}" stroke-width="1.2" stroke-dasharray="{S.DASH_PATTERN}"/>')
-    target_xs = [bxs[i] + BW / 2 for i in (0, 1, 2, 4)]
-    s.append(S.hline(min(target_xs), max(target_xs), bus_y, S.INK, 1.2, S.DASH_PATTERN))
-    for tx in target_xs:
-        s.append(S.arrow(tx, bus_y, tx, bot_y + BH + 1.5, S.DASH_PATTERN))
-    s.append(
-        S.text(
-            pcx,
-            bus_y + 10.5,
-            "Pass verdict needed for steps 6, 7, 8, 10",
-            S.EDGE_PT,
+            vcx,
+            ry + 35.5,
+            "Issues Pass, Review or Fail. Signed Pass or Fail goes on chain",
+            S.BODY_PT,
             anchor="middle",
             italic=True,
         )
     )
 
-    # Legend, left of the verifier box.
-    ly = py - 1.0
-    s.append(S.rrect(1.0, ly, 16.0, 10.0, S.FILL_GRAY, S.INK, 1.2, 3.0, S.DASH_PATTERN))
-    s.append(
-        S.text(
-            22.0,
-            ly + 8.0,
-            "geospatial layer: plots, harvest and mill, outside the token",
-            S.BODY_PT,
-        )
-    )
-    s.append(S.rrect(1.0, ly + 13.5, 16.0, 10.0, S.FILL_WHITE, S.INK, 1.2, 3.0))
-    s.append(S.text(22.0, ly + 21.5, "recorded on the blockchain", S.BODY_PT))
-    s.append(S.arrow(1.0, ly + 32.0, 20.0, ly + 32.0, S.DASH_PATTERN))
-    s.append(
-        S.text(
-            25.0,
-            ly + 35.0,
-            "dashed arrow: signed verdict from external verifier",
-            S.BODY_PT,
-        )
-    )
+    # One clean dashed arrow from verifier box up to the gate banner
+    s.append(S.arrow(vcx, ry - 0.5, vcx, gy + gh + 1.5, S.DASH_PATTERN))
+    s.append(S.text(vcx + 5.0, ry - 5.0, "signed Pass or Fail claim", S.EDGE_PT, italic=True))
+
+    # ---------------- Legend (single bottom row)
+    ly = ry + rh + 10.0
+    s.append(S.rrect(2.0, ly, 12.0, 9.0, S.FILL_WHITE, S.INK, 1.2, 2.5))
+    s.append(S.text(18.0, ly + 7.5, "on chain", S.BODY_PT))
+
+    s.append(S.rrect(74.0, ly, 12.0, 9.0, S.FILL_GRAY, S.INK, 1.2, 2.5))
+    s.append(S.text(90.0, ly + 7.5, "off chain physical", S.BODY_PT))
+
+    s.append(S.rrect(176.0, ly, 12.0, 9.0, S.FILL_GRAY, S.INK, 1.2, 2.5, S.DASH_PATTERN))
+    s.append(S.text(192.0, ly + 7.5, "EUDR verifier", S.BODY_PT))
+
+    s.append(S.arrow(276.0, ly + 4.5, 294.0, ly + 4.5, S.DASH_PATTERN))
+    s.append(S.text(299.0, ly + 7.5, "signed claim", S.BODY_PT))
 
     s.append("</svg>")
     S.write_svg_and_pdf(SVG, PDF, s)

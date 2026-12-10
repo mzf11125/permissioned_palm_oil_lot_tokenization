@@ -10,8 +10,8 @@ import {Compliance} from "src/standards/erc3643/Compliance.sol";
 import {OnchainID} from "src/standards/erc3643/OnchainID.sol";
 
 /// Token side of the six-plot end to end run. Plot commitments come from script/geospatial_commit.py;
-/// verdicts come from the companion verifier on the committed real layers (JRC forest baseline,
-/// Hansen loss, OSM protected). The verifier results are data here, not a new geospatial evaluation.
+/// verdicts come from script/eudr_verifier.py on JRC GFC2020 v4, Hansen GFC-2025-v1.13, and OSM
+/// protected areas. The verifier results are data here, not a new geospatial evaluation.
 contract GeospatialE2ETest is Test {
     uint256 internal constant ISSUER_KEY = 0xA11CE;
     address internal issuer;
@@ -144,7 +144,7 @@ contract GeospatialE2ETest is Test {
         assertEq(token.getLot(merged).mass, 100);
     }
 
-    /// Two Review plots: the verifier signs Review, the token rejects it, the gate stays closed.
+    /// Two Review-capable plots: when the verifier signs Review, the token rejects it and the gate stays closed.
     function test_real_review_stays_blocked() public {
         bytes32[2] memory plots = [PLOT_COMPLIANT, PLOT_PROTECTED];
         for (uint256 i = 0; i < plots.length; i++) {
@@ -166,7 +166,7 @@ contract GeospatialE2ETest is Test {
         }
     }
 
-    /// Two Fail plots: the verdict is recorded, the lot freezes, all four operations stay blocked.
+    /// Two Fail-capable plots: when a Fail verdict is recorded, the lot freezes and all four operations stay blocked.
     function test_real_fail_stays_blocked() public {
         bytes32[2] memory plots = [PLOT_NON_COMPLIANT, PLOT_BOUNDARY];
         for (uint256 i = 0; i < plots.length; i++) {

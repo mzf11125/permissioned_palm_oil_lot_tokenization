@@ -1,0 +1,215 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "compliant-000",
+      "properties": {
+        "id": "compliant-000",
+        "category": "compliant"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              101.985252,
+              0.528227
+            ],
+            [
+              101.986749,
+              0.528227
+            ],
+            [
+              101.986749,
+              0.529724
+            ],
+            [
+              101.985252,
+              0.529724
+            ],
+            [
+              101.985252,
+              0.528227
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "non_compliant-012",
+      "properties": {
+        "id": "non_compliant-012",
+        "category": "non_compliant"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              101.451353,
+              -1.02612
+            ],
+            [
+              101.452696,
+              -1.02612
+            ],
+            [
+              101.452696,
+              -1.024777
+            ],
+            [
+              101.451353,
+              -1.024777
+            ],
+            [
+              101.451353,
+              -1.02612
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "boundary_overlap-024",
+      "properties": {
+        "id": "boundary_overlap-024",
+        "category": "boundary_overlap"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              101.076544,
+              0.206401
+            ],
+            [
+              101.078456,
+              0.206401
+            ],
+            [
+              101.078456,
+              0.208313
+            ],
+            [
+              101.076544,
+              0.208313
+            ],
+            [
+              101.076544,
+              0.206401
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "adjacent_to_loss-040",
+      "properties": {
+        "id": "adjacent_to_loss-040",
+        "category": "adjacent_to_loss"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              103.612327,
+              1.455008
+            ],
+            [
+              103.613561,
+              1.455008
+            ],
+            [
+              103.613561,
+              1.456242
+            ],
+            [
+              103.612327,
+              1.456242
+            ],
+            [
+              103.612327,
+              1.455008
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "invalid_geometry-052",
+      "properties": {
+        "id": "invalid_geometry-052",
+        "category": "invalid_geometry"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              101.985252,
+              0.528227
+            ],
+            [
+              101.986749,
+              0.529724
+            ],
+            [
+              101.986749,
+              0.528227
+            ],
+            [
+              101.985252,
+              0.529724
+            ],
+            [
+              101.985252,
+              0.528227
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "protected_or_baseline-061",
+      "properties": {
+        "id": "protected_or_baseline-061",
+        "category": "protected_or_baseline"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              103.466399,
+              1.731316
+            ],
+            [
+              103.467452,
+              1.731316
+            ],
+            [
+              103.467452,
+              1.732369
+            ],
+            [
+              103.466399,
+              1.732369
+            ],
+            [
+              103.466399,
+              1.731316
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}
