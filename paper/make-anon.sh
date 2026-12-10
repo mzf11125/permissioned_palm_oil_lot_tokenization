@@ -21,11 +21,12 @@ t = "\n".join(out)
 t = re.sub(r"https?://github\.com/mzf11125[^\s}\\]*", "[anonymized repository]", t)
 t = t.replace("@geotrace/zk", "[anonymized package]")
 t = re.sub(r"(?i)sawitai[-_ ]?geotrace|geotrace", "[anonymized]", t)
+t = re.sub(r"0x(?:[0-9a-fA-F]|\\allowbreak\s*){40}", "[anonymized Sepolia address]", t)
 open("main-anon.tex", "w", encoding="utf-8").write(t)
 PY
 
 # fail if identifying strings survive in the generated source
-if grep -n -i -E "zidan|fatonie|binus|mzf11125|sawitai|geotrace" main-anon.tex; then
+if grep -n -i -E "zidan|fatonie|binus|mzf11125|sawitai|geotrace" main-anon.tex || grep -n -E "0x[0-9a-fA-F]{40}" main-anon.tex; then
   echo "make-anon: identifying string left in main-anon.tex" >&2; exit 1
 fi
 echo "wrote main-anon.tex"

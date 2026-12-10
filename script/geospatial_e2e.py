@@ -35,8 +35,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from eth_abi import decode as abi_decode
+from eth_account import Account
 from web3 import Web3
-from web3.middleware import ExtraDataToPOAMiddleware
+from web3.middleware import ExtraDataToPOAMiddleware, SignAndSendRawMiddlewareBuilder
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from geospatial_claims import (  # noqa: E402
@@ -62,7 +63,7 @@ from geospatial_claims import (  # noqa: E402
 ANVIL_KEY = "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80"
 PLOTS = ROOT / "results/eval/geospatial-plots.json"
 DEFAULT_ANVIL_RPC = "http://127.0.0.1:8545"
-GAS_LIMIT = 1_000_000
+GAS_LIMIT = 4_000_000
 TRANSFER_AMOUNT = 10
 MASS_A = 1000
 MASS_B = 500
@@ -83,12 +84,25 @@ def rpc_url_for(network: str, explicit: str | None) -> str:
         return explicit
     if network == "anvil":
         return DEFAULT_ANVIL_RPC
+    if network == "sepolia":
+        return os.environ.get("SEPOLIA_RPC_URL") or "https://ethereum-sepolia-rpc.publicnode.com"
     if network == "arbitrum-sepolia":
         url = os.environ.get("ARBITRUM_SEPOLIA_RPC_URL", "")
         if not url:
             raise RuntimeError("ARBITRUM_SEPOLIA_RPC_URL is empty")
         return url
     raise RuntimeError(f"unsupported network: {network}")
+
+
+def explorer_tx_url(network: str, tx_hash: str) -> str:
+    if not tx_hash:
+        return ""
+    h = tx_hash if tx_hash.startswith("0x") else f"0x{tx_hash}"
+    if network == "sepolia":
+        return f"https://sepolia.etherscan.io/tx/{h}"
+    if network == "arbitrum-sepolia":
+        return f"https://sepolia.arbiscan.io/tx/{h}"
+    return ""
 
 
 def deployer_key_for(network: str) -> str:
@@ -181,12 +195,15 @@ def send(w3: Web3, function, sender: str, *, expect_success: bool) -> dict:
         call_error = decode_revert(function, exc)
 
     tx_hash = function.transact({"from": sender, "gas": GAS_LIMIT})
-    receipt = w3.eth.wait_for_transaction_receipt(tx_hash)
+    receipt = w3.eth.wait_for_transaction_receipt(tx_hash, timeout=180)
     success = receipt["status"] == 1
     if expect_success and not success:
         raise RuntimeError(f"expected success but tx reverted: {call_error}")
+    tx_hex = tx_hash.hex()
+    if not tx_hex.startswith("0x"):
+        tx_hex = f"0x{tx_hex}"
     return {
-        "tx_hash": tx_hash.hex(),
+        "tx_hash": tx_hex,
         "status": "success" if success else "reverted",
         "gas_used": int(receipt["gasUsed"]),
         "block_number": int(receipt["blockNumber"]),
@@ -228,7 +245,7 @@ def write_csv(path: Path, fields: list[str], rows: list[dict]) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--network", default="anvil", choices=["anvil", "arbitrum-sepolia"])
+    parser.add_argument("--network", default="anvil", choices=["anvil", "sepolia", "arbitrum-sepolia"])
     parser.add_argument("--rpc-url", default=None)
     parser.add_argument("--deployment", default=None, help="existing deployments/<name>.json to reuse")
     parser.add_argument("--ttl-seconds", type=int, default=3600)
@@ -251,6 +268,13 @@ def main() -> int:
         raise RuntimeError(f"cannot connect to {rpc}")
     if args.network == "anvil":
         w3.middleware_onion.inject(ExtraDataToPOAMiddleware, layer=0)
+    else:
+        signers = [Account.from_key(deployer_key)]
+        for kname in ("PRIVATE_KEY_AGENT", "PRIVATE_KEY_INVESTOR_A", "PRIVATE_KEY_ISSUER"):
+            kval = os.environ.get(kname, "")
+            if kval and not kval.startswith("<"):
+                signers.append(Account.from_key(kval))
+        w3.middleware_onion.add(SignAndSendRawMiddlewareBuilder.build(signers))
     chain_id = w3.eth.chain_id
 
     out_dir = ROOT / args.out_dir if args.out_dir else ROOT / "results/geospatial-e2e" / args.network
@@ -315,14 +339,29 @@ def main() -> int:
         (out_dir / "deployment.json").write_text(json.dumps(deployment, indent=2) + "\n", encoding="utf-8")
 
     token = contract(w3, "GeospatialClaimToken", token_address)
+    if args.network != "anvil" and os.environ.get("PRIVATE_KEY_ISSUER"):
+        issuer_key = os.environ["PRIVATE_KEY_ISSUER"]
+        issuer_addr = Account.from_key(issuer_key).address
+        if token.functions.trustedClaimIssuer().call().lower() == issuer_addr.lower():
+            verifier_key = issuer_key
+            verifier_address = issuer_addr
     domain = make_domain(token, chain_id)
-    holder = deployer
+    agent = (
+        deployer if args.network == "anvil"
+        else Account.from_key(os.environ["PRIVATE_KEY_AGENT"]).address
+        if os.environ.get("PRIVATE_KEY_AGENT") else deployer
+    )
+    holder = (
+        deployer if args.network == "anvil"
+        else Account.from_key(os.environ["PRIVATE_KEY_INVESTOR_A"]).address
+        if os.environ.get("PRIVATE_KEY_INVESTOR_A") else deployer
+    )
     recipient = (
         "0x70997970C51812dc3A010C7d01b50e0d17dc79C8" if args.network == "anvil"
         else os.environ.get("TESTNET_INVESTOR_B", deployer)
     )
-    if recipient == deployer:
-        recipient = Web3().eth.account.from_key(deployer_key).address
+    if recipient == holder:
+        recipient = deployer
 
     claimed = []
     gates = []
@@ -344,15 +383,15 @@ def main() -> int:
         lot_ids = []
         for mass in (MASS_A, MASS_B):
             mint_fn = token.functions.mintLot(holder, mass, verdict_hash(verdict))
-            lot_id = int(mint_fn.call({"from": deployer}))
-            tx = send(w3, mint_fn, deployer, expect_success=True)
+            lot_id = int(mint_fn.call({"from": agent}))
+            tx = send(w3, mint_fn, agent, expect_success=True)
             lot_ids.append(lot_id)
             gates.append({
                 "plot_id": plot_id, "verdict": verdict, "operation": "mint", "lot_id": lot_id,
-                "gate_outcome": "n/a", **tx,
+                "gate_outcome": "n/a", "tx_url": explorer_tx_url(args.network, tx["tx_hash"]), **tx,
             })
-            send(w3, token.functions.bindPlot(lot_id, plot_commitment), deployer, expect_success=True)
-            send(w3, token.functions.setClaimRequired(lot_id, True), deployer, expect_success=True)
+            send(w3, token.functions.bindPlot(lot_id, plot_commitment), agent, expect_success=True)
+            send(w3, token.functions.setClaimRequired(lot_id, True), agent, expect_success=True)
 
         claim_results = {}
         for lot_id in lot_ids:
@@ -377,7 +416,7 @@ def main() -> int:
             tx = send(
                 w3,
                 token.functions.acceptGeospatialClaim(lot_id, tuple(claim.values()), signature),
-                deployer,
+                agent,
                 expect_success=expected_success,
             )
             claim_results[lot_id] = {"signed": True, "tx": tx, "nonce": nonce, "digest": "0x" + digest.hex()}
@@ -388,6 +427,7 @@ def main() -> int:
                 "valid_until": valid_until, "nonce": nonce,
                 "signed": "yes", "signature": signature, "digest": "0x" + digest.hex(),
                 "accept_status": tx["status"], "accept_tx": tx["tx_hash"],
+                "accept_tx_url": explorer_tx_url(args.network, tx["tx_hash"]),
                 "accept_gas_used": tx["gas_used"], "revert_reason": tx["revert_reason"] or "",
             })
 
@@ -411,7 +451,8 @@ def main() -> int:
                 opened = False
             gates.append({
                 "plot_id": plot_id, "verdict": verdict, "operation": name, "lot_id": lot_id,
-                "gate_outcome": "opened" if tx["status"] == "success" else "blocked", **tx,
+                "gate_outcome": "opened" if tx["status"] == "success" else "blocked",
+                "tx_url": explorer_tx_url(args.network, tx["tx_hash"]), **tx,
             })
         # merge the two children of lot B (which inherit the same claim gate).
         split_tx = next(r for r in gates if r["plot_id"] == plot_id and r["operation"] == "split")
@@ -425,7 +466,8 @@ def main() -> int:
             opened = False
         gates.append({
             "plot_id": plot_id, "verdict": verdict, "operation": "merge", "lot_id": lot_a,
-            "gate_outcome": "opened" if tx["status"] == "success" else "blocked", **tx,
+            "gate_outcome": "opened" if tx["status"] == "success" else "blocked",
+            "tx_url": explorer_tx_url(args.network, tx["tx_hash"]), **tx,
         })
 
         claims_ok = all(claim_results[l]["tx"] and claim_results[l]["tx"]["status"] == "success" for l in lot_ids)
@@ -476,7 +518,7 @@ def main() -> int:
     accept_tx = send(
         w3,
         token.functions.acceptSignedClaim(generic_lot, tuple(generic_claim.values()), generic_signature),
-        deployer,
+        agent,
         expect_success=False,
     )
     transfer_tx = send(
@@ -628,10 +670,10 @@ def main() -> int:
     write_csv(out_dir / "claims.csv",
               ["plot_id", "lot_id", "verdict", "reason", "plot_commitment", "ruleset_id",
                "ruleset_epoch", "valid_until", "nonce", "signed", "digest", "accept_status",
-               "accept_tx", "accept_gas_used", "revert_reason"], claims_rows)
+               "accept_tx", "accept_tx_url", "accept_gas_used", "revert_reason"], claims_rows)
     write_csv(out_dir / "gates.csv",
               ["plot_id", "verdict", "operation", "lot_id", "gate_outcome", "status",
-               "tx_hash", "gas_used", "block_number", "revert_reason"], gates)
+               "tx_hash", "tx_url", "gas_used", "block_number", "revert_reason"], gates)
     write_csv(out_dir / "summary.csv",
               ["plot_id", "category", "verdict", "reason_codes", "reason", "invalid_geometry",
                "claim_status", "retire_status", "frozen", "gate_outcome"], summary)

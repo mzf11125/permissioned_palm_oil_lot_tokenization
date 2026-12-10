@@ -1,0 +1,46 @@
+{
+  "block": 12310311,
+  "chain_id": 11155111,
+  "commit_hash": "c1f6e030c4d19068f0e5640e8fcd46376a5cf906",
+  "compiler_version": "0.8.24",
+  "compliance_owner": "0x8212d032C97A2C02f2AE01d07696ac4E9D7A78e4",
+  "contracts": {
+    "Compliance": "0x95521Fc9F9A8C39A32B60ffa1E252bE2596dE737",
+    "ComplianceVoucherValidator": "0xCa45aCD8a2D5E7785FAA824AaaF907b661b26e83",
+    "ERC1155LotToken": "0x3B8DDe9515E675552dC73532770842a4a3DeD648",
+    "ERC1400LotToken": "0x5F9B51021341404b981d4cB2B826126A1F5a1ac8",
+    "ERC1400TokensValidator": "0xD1E05ecf79DC906Ff3D372eE19f8515CBd073c72",
+    "ERC3643LotToken": "0xb8C4279fD904d25029DE3901B099df3dB8117701",
+    "ERC7518LotToken": "0x8562641eA3752F8050D83C214DfdfDc5BECE29Ee",
+    "GeospatialClaimToken": "0x4367F4164e3EF335eA73ED8FC56f6C23a3470Edd",
+    "IdentityRegistry": "0x1185b8b7411A1b7aD9d95BB04616b11E8c7526F0",
+    "OnchainIDAgent": "0xB53fF641c9677Ef5F129AA3Cf58D867e40403eCD",
+    "OnchainIDInvestorA": "0x62aE9FeEf0a9C17aF2459974822d9E4c46844Efd",
+    "OnchainIDInvestorB": "0x4FA7c611ee1FF0BdAEc3EAF1d97c41459aC93cc3"
+  },
+  "deployer": "0x483872751F1D1d0aed0D049b250C0Bc365EF8d4F",
+  "network": "sepolia",
+  "primary_deploy_gas_used": 25735869,
+  "primary_deploy_tx": "0xd5856180a1d38e4d8cc2398b3cb63e09e18fba3a1bd3bb727c9937af7b1fef80",
+  "roles": {
+    "admin": "0x483872751F1D1d0aed0D049b250C0Bc365EF8d4F",
+    "agent": "0xAa2A56C4D0f7e6B6e641eFe358cCfa549539aEA3",
+    "compliance": "0x8212d032C97A2C02f2AE01d07696ac4E9D7A78e4",
+    "investor_a": "0xdd04338126d7aa81D04fEd861c4e54674869d9E4",
+    "investor_b": "0x74198b8D122E62Ee8DCfc5C46952866EA7311234",
+    "issuer": "0xc497E9b183835B38286325d23CF23a2a0C5d2cFF"
+  },
+  "tx_hashes": {
+    "Compliance": "0xf937f8bed16acd8479de2939611a1c6622ebff9295d36b27b77e2028a3813498",
+    "ComplianceVoucherValidator": "0x038d6ffa32eedb890a3d807b56977daa132fd1f2ea1d162535b916a24e64594d",
+    "ERC1155LotToken": "0x9420ca35ee451eb8bf0ec8266a6ad091dc8a28424704fab2a783211d8e9e576b",
+    "ERC1400LotToken": "0x1a22e78b10b1ce367b548ed9b28f518be4236cc1a0007cf820a4c233e1ac0521",
+    "ERC1400TokensValidator": "0x6e29bbb32bbbf8e554246b1e2a95d6cb3073e2b51b1e9a2745ca6734e8db395a",
+    "ERC3643LotToken": "0xd5856180a1d38e4d8cc2398b3cb63e09e18fba3a1bd3bb727c9937af7b1fef80",
+    "ERC7518LotToken": "0xd60ad6732eff6257d019b7612d72936a22ccbcb17d5c29a02d8409f77b341503",
+    "GeospatialClaimToken": "0x3bf5d5da7356420d62acfeecb0af4b53bbd8b424fdad9ee3e407611f7f271f9d",
+    "IdentityRegistry": "0xf3b74c2692abf6ea59299cc952986dbd932ea73bf5b85451633731ffbf031586",
+    "OnchainID": "0x4d598000bd9d3485cc05354385117f62db0b3383b22d352122b4f9da4ab8d91c"
+  },
+  "verification": "forge script --verify populates explorer entries"
+}

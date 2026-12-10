@@ -63,10 +63,13 @@ ENV_KEY_FOR_ROLE = {
 
 
 def run(cmd, *, capture=True):
-    result = subprocess.run(
-        cmd, check=True, capture_output=capture, text=True, timeout=180
-    )
-    return result.stdout.strip() if capture else ""
+    try:
+        result = subprocess.run(
+            cmd, check=True, capture_output=capture, text=True, timeout=180
+        )
+        return result.stdout.strip() if capture else ""
+    except subprocess.CalledProcessError as exc:
+        raise RuntimeError(f"command failed (exit {exc.returncode}): {exc.stderr.strip()}") from None
 
 
 def load_env():
@@ -109,24 +112,41 @@ def cast_call(rpc, to, signature, *args):
 
 def cast_send(rpc, key, to, signature, *args):
     started = time.perf_counter()
-    stdout = run(
-        [
-            "cast",
-            "send",
-            "--json",
-            "--confirmations",
-            "1",
-            "--rpc-url",
-            rpc,
-            "--private-key",
-            key,
-            to,
-            signature,
-            *[str(a) for a in args],
-        ]
-    )
+    last_err = None
+    stdout = ""
+    for attempt in range(3):
+        try:
+            stdout = run(
+                [
+                    "cast",
+                    "send",
+                    "--json",
+                    "--confirmations",
+                    "1",
+                    "--rpc-url",
+                    rpc,
+                    "--private-key",
+                    key,
+                    to,
+                    signature,
+                    *[str(a) for a in args],
+                ]
+            )
+            break
+        except RuntimeError as exc:
+            last_err = exc
+            time.sleep(3)
+    else:
+        raise last_err
     seconds = time.perf_counter() - started
-    payload = json.loads(stdout)
+    payload = None
+    for line in reversed(stdout.splitlines()):
+        line = line.strip()
+        if line.startswith("{"):
+            payload = json.loads(line)
+            break
+    if payload is None:
+        payload = json.loads(stdout)
     tx_hash = payload.get("transactionHash") or payload.get("hash")
     if tx_hash is None:
         raise SystemExit(f"[scenarios] no transaction hash in cast send output: {payload}")
