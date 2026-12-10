@@ -17,23 +17,11 @@ for line in src.split("\n"):
         continue
     out.append(line)
 t = "\n".join(out)
-# cite the companion verifier in the third person for blind review
-t = t.replace("our companion verifier~\\cite{companion2026geospatial}", "the verifier of~\\cite{companion2026geospatial}")
-t = t.replace("our companion verifier \\cite{companion2026geospatial}", "the verifier of \\cite{companion2026geospatial}")
-t = t.replace("\\bibliography{refs-A}", "\\bibliography{refs-A-anon}")
 # self-identifying repo / package names and URLs
 t = re.sub(r"https?://github\.com/mzf11125[^\s}\\]*", "[anonymized repository]", t)
 t = t.replace("@geotrace/zk", "[anonymized package]")
 t = re.sub(r"(?i)sawitai[-_ ]?geotrace|geotrace", "[anonymized]", t)
 open("main-anon.tex", "w", encoding="utf-8").write(t)
-
-bib = open("refs-A.bib", encoding="utf-8").read()
-bib = re.sub(
-    r"(@unpublished\{companion2026geospatial,\s*\n\s*author\s*=\s*\{)[^}]*(\})",
-    r"\1Anonymous\2",
-    bib,
-)
-open("refs-A-anon.bib", "w", encoding="utf-8").write(bib)
 PY
 
 # fail if identifying strings survive in the generated source

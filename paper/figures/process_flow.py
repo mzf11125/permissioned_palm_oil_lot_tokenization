@@ -127,7 +127,7 @@ def main() -> None:
         S.text(
             pcx,
             py + 11.0,
-            "Geospatial layer: companion verifier",
+            "Geospatial layer: external verifier",
             S.TITLE_PT,
             bold=True,
             anchor="middle",
@@ -182,7 +182,7 @@ def main() -> None:
         S.text(
             25.0,
             ly + 35.0,
-            "dashed arrow: signed verdict from companion verifier",
+            "dashed arrow: signed verdict from external verifier",
             S.BODY_PT,
         )
     )

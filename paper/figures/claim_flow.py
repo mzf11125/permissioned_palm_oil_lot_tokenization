@@ -45,7 +45,7 @@ def main() -> None:
         S.text(
             8.0,
             14.5,
-            "Geospatial layer (companion verifier, Hansen & JRC)",
+            "Geospatial layer (external verifier: Hansen & JRC)",
             S.TITLE_PT,
             bold=True,
         )
