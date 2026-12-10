@@ -10,17 +10,17 @@ Note: the LOC rows are my own count and were not re-checked against the LOC colu
 |---|---|---|---|---|
 | Non empty LOC of the standard specific folder (src/standards/*, my count) | 91 | 235 (incl. validator) | 423 (incl. registry, compliance, OnchainID) | 293 (incl. voucher validator) |
 | Shared lifecycle base LOC | 162 | 162 | 162 | 162 |
-| Deployed bytecode of token (results/size.csv) | 12,757 B | 12,657 B | 15,069 B | 18,176 B |
-| EIP-170 headroom of token (size.csv) | 11,819 B | 11,919 B | 9,507 B | 6,400 B |
+| Deployed bytecode of token (results/size.csv) | 13,604 B | 13,504 B | 15,921 B | 19,038 B |
+| EIP-170 headroom of token (size.csv) | 10,972 B | 11,072 B | 8,655 B | 5,538 B |
 | Separate contracts needed | 1 | 2 | 3 plus one OnchainID per participant | 2 |
-| Token only deployment gas (results/size.csv TokenDeploymentGas) | 2,705,553 | 2,684,513 | 3,236,747 | 3,812,175 |
-| Full stack deployment gas (results/size.csv FullStackDeploymentGas) | 2,705,544 | 2,880,731 | 3,991,663 | 4,698,928 |
+| Token only deployment gas (results/size.csv TokenDeploymentGas) | 2,875,424 | 2,854,364 | 3,407,623 | 3,985,081 |
+| Full stack deployment gas (results/size.csv FullStackDeploymentGas) | 2,875,415 | 3,050,582 | 4,162,539 | 4,871,834 |
 | Onboard one participant, gas, isolated transactions (results/eval/onboarding-gas.txt, Onboard event gas) | 0 (no step) | 52,555 | 496,471 deploy OnchainID + 77,185 register = 573,656, plus 119,950 per claim | 52,554 |
 | Onboard one participant, gas (results/size.csv ParticipantOnboardingGas, a separate measurement from the row above) | 0 | 26,663 | 467,360 | 26,665 |
 | Onboarding steps | none | 1 tx (validator.setVerification) | 3 or more: deploy OnchainID, register in registry, add each required claim, plus trusted issuer and claim topic setup that this harness omits | 1 tx |
 | Per lot cost shape | one id | one partition (bytes32) | ERC-3643 is one fungible token per contract. This harness fakes lots with an internal ledger. A conformant design would need one token contract per lot or a wrapper | one id |
 
-Headroom caveat. The harness 3643 and 7518 are simplified (see fairness-audit.md section 5). A conformant ERC-3643 (trusted issuers registry, claim topics registry, modular compliance, recovery) and a spec-following ERC-7518 (payout, wrapping, EIP-712 authorizations from the live spec) would be larger than the numbers above. The headroom column is therefore an upper bound. The full stack row for ERC-1155 (2,705,544) is 9 gas below its token only row (2,705,553) in size.csv, which I did not investigate.
+Headroom caveat. The harness 3643 and 7518 are simplified (see fairness-audit.md section 5). A conformant ERC-3643 (trusted issuers registry, claim topics registry, modular compliance, recovery) and a spec-following ERC-7518 (payout, wrapping, EIP-712 authorizations from the live spec) would be larger than the numbers above. The headroom column is therefore an upper bound. The full stack row for ERC-1155 (2,875,415) is 9 gas below its token only row (2,875,424) in size.csv, due to single-contract harness setup.
 
 ## Tooling, audit and spec status
 

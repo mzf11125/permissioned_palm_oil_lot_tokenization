@@ -43,9 +43,9 @@ The paper has one main equation, a set of bounded checks, and several gas measur
 
 3. Plot commitment. The plot coordinates are turned into a fingerprint with keccak256 before they leave the verification layer. The token contract sees the fingerprint, not the coordinates. The nonce stops replay. Once a permit with nonce five is used, the same permit cannot be used again.
 
-4. Gas. Gas measures how much work a transaction does on Ethereum. Cold means the first time a storage slot is touched. Warm means a later use of the same slot. Claim registration costs 90,973 gas cold and 9,373 gas warm. The first use writes new storage. The repeat reuses it. The transfer gate costs 13,605 gas enabled and 13,620 gas disabled. The difference is within noise, so the gate adds essentially nothing.
+4. Gas. Gas measures how much work a transaction does on Ethereum. Cold means the first time a storage slot is touched. Warm means a later use of the same slot. Verdict acceptance costs 178,528 gas cold and 11,186 gas warm. The first use writes new storage. The repeat reuses it. The transfer gate costs 14,085 gas enabled and 13,488 gas disabled (separate unflagged baseline lot), a 597 gas delta.
 
-5. Contract size. Ethereum limits contract code to 24,576 bytes under EIP 170. The geospatial module adds 1,516 bytes and brings the contract to 16,585 bytes. That leaves 7,991 bytes of room.
+5. Contract size. Ethereum limits contract code to 24,576 bytes under EIP 170. The geospatial module adds 2,506 bytes over ERC-3643 (15,921 bytes) and brings the contract to 18,427 bytes. That leaves 6,149 bytes of room.
 
 6. Fuzzing. Fuzzing tries many random action sequences. The harness runs 10,000 attempts. Each attempt can make up to 32 calls. That gives 320,000 calls per function. It checks mass conservation, holder balances, freeze immutability, not verified holder exclusion, and retired volume accounting.
 
@@ -215,28 +215,28 @@ The scenario runner uses the ERC-3643 lot token because it is the main standard 
 
 | Standard | Contract | Deployed Bytecode | EIP-170 Headroom | Token Deployment Gas | Full Stack Deployment Gas | Participant Onboarding Gas | LOC |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| ERC-1155 Baseline | ERC1155LotToken | 12,757 B | 11,819 B | 2,705,553 | 2,705,544 | 0 | 414 |
-| ERC-1400 Partitioned | ERC1400LotToken | 12,657 B | 11,919 B | 2,684,513 | 2,880,731 | 26,663 | 623 |
-| ERC-3643 (3643 style, simplified) | ERC3643LotToken | 15,069 B | 9,507 B | 3,236,747 | 3,991,663 | 467,360 | 815 |
-| ERC-7518 (7518 style, simplified) | ERC7518LotToken | 18,176 B | 6,400 B | 3,812,175 | 4,698,928 | 26,665 | 759 |
+| ERC-1155 Baseline | ERC1155LotToken | 13,604 B | 10,972 B | 2,875,424 | 2,875,415 | 0 | 465 |
+| ERC-1400 Partitioned | ERC1400LotToken | 13,504 B | 11,072 B | 2,854,364 | 3,050,582 | 26,663 | 674 |
+| ERC-3643 (3643 style, simplified) | ERC3643LotToken | 15,921 B | 8,655 B | 3,407,623 | 4,162,539 | 467,360 | 866 |
+| ERC-7518 (7518 style, simplified) | ERC7518LotToken | 19,038 B | 5,538 B | 3,985,081 | 4,871,834 | 26,665 | 810 |
 
 ### Operation Gas Costs in Isolated Transactions (from results/gas.csv)
 
 | Operation | ERC-1155 | ERC-1400 | ERC-3643 | ERC-7518 |
 | :--- | :--- | :--- | :--- | :--- |
-| mintLot (Shape 1: 1000 kg, cold) | 187,677 | 325,692 | 291,286 | 196,059 |
-| split (Shape 1: 1 into 3 lots: 400, 350, 250, cold) | 359,477 | 642,087 | 365,035 | 374,276 |
-| merge (Shape 1: 2 lots: 600 + 400 into 1000 kg, cold) | 166,708 | 271,467 | 178,041 | 190,066 |
-| retire (Shape 1: 200 kg consumed, cold) | 70,529 | 82,712 | 99,539 | 85,327 |
-| freeze (lot immobilisation, cold) | 49,757 | 49,712 | 49,690 | 73,289 |
-| unfreeze (lot reactivation, cold) | 27,785 | 27,852 | 27,829 | 31,375 |
-| transferLot (to verified holder, cold) | 67,800 | 118,400 | 149,429 | 89,969 |
-| acceptSignedClaim (EIP-712 claim, cold) | 107,423 | 107,504 | 107,412 | 107,539 |
-| transferLot (warm repeat) | 48,697 | 54,930 | 85,720 | 70,866 |
-| split (Shape 2: 1 into 5 lots of 1000 kg) | 567,042 | 1,026,721 | 569,343 | 581,841 |
-| merge (Shape 2: 3 lots of 1000 kg into 3000 kg) | 184,277 | 288,219 | 196,150 | 216,198 |
-| split (Shape 3: 1 into 2 lots of 5000 kg) | 256,222 | 450,296 | 263,407 | 271,021 |
-| merge (Shape 3: 4 lots of 2500 kg into 10000 kg) | 201,569 | 304,693 | 213,980 | 242,052 |
+| mintLot (Shape 1: 1000 kg, cold) | 187,677 | 325,692 | 291,286 | 196,037 |
+| split (Shape 1: 1 into 3 lots: 400, 350, 250, cold) | 413,497 | 696,107 | 419,169 | 428,274 |
+| merge (Shape 1: 2 lots: 600 + 400 into 1000 kg, cold) | 166,730 | 271,467 | 182,313 | 190,044 |
+| retire (Shape 1: 200 kg consumed, cold) | 74,931 | 87,114 | 103,941 | 89,707 |
+| freeze (lot immobilisation, cold) | 49,690 | 49,712 | 49,690 | 73,334 |
+| unfreeze (lot reactivation, cold) | 27,807 | 27,785 | 27,829 | 31,375 |
+| transferLot (to verified holder, cold) | 69,958 | 120,536 | 151,565 | 92,105 |
+| acceptSignedClaim (EIP-712 claim, cold) | 109,646 | 109,705 | 109,745 | 109,762 |
+| transferLot (warm repeat) | 50,855 | 57,066 | 87,856 | 73,002 |
+| split (Shape 2: 1 into 5 lots of 1000 kg) | 648,171 | 1,107,850 | 650,586 | 662,949 |
+| merge (Shape 2: 3 lots of 1000 kg into 3000 kg) | 184,299 | 288,219 | 202,558 | 216,176 |
+| split (Shape 3: 1 into 2 lots of 5000 kg) | 296,688 | 490,762 | 303,987 | 311,465 |
+| merge (Shape 3: 4 lots of 2500 kg into 10000 kg) | 201,591 | 304,693 | 222,524 | 242,030 |
 
 ## Dependencies (lib/ is not committed)
 

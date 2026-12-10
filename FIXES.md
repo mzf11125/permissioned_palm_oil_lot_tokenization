@@ -97,47 +97,47 @@ This report details the resolution of all findings raised during the hostile rev
 
 | Metric | ERC-1155 Baseline | ERC-1400 Partitioned | ERC-3643 (3643 style, simplified) | ERC-7518 (7518 style, simplified) |
 | :--- | :--- | :--- | :--- | :--- |
-| Deployed Bytecode (Bytes) | 12,757 | 12,657 | 15,069 | 18,176 |
-| EIP-170 Headroom (Bytes) | 11,819 | 11,919 | 9,507 | 6,400 |
-| Token Deployment Gas | 2,705,553 | 2,684,513 | 3,236,747 | 3,812,175 |
-| Full Stack Deployment Gas | 2,705,544 | 2,880,731 | 3,991,663 | 4,698,928 |
+| Deployed Bytecode (Bytes) | 13,604 | 13,504 | 15,921 | 19,038 |
+| EIP-170 Headroom (Bytes) | 10,972 | 11,072 | 8,655 | 5,538 |
+| Token Deployment Gas | 2,875,424 | 2,854,364 | 3,407,623 | 3,985,081 |
+| Full Stack Deployment Gas | 2,875,415 | 3,050,582 | 4,162,539 | 4,871,834 |
 | Participant Onboarding Gas | 0 | 26,663 | 467,360 | 26,665 |
-| Lines of Code (LOC) | 414 | 623 | 815 | 759 |
+| Lines of Code (LOC) | 465 | 674 | 866 | 810 |
 
 ### Operation Gas Consumption in Isolated Transactions (from results/gas.csv)
 
 | Operation | ERC-1155 Baseline | ERC-1400 Partitioned | ERC-3643 (3643 style, simplified) | ERC-7518 (7518 style, simplified) |
 | :--- | :--- | :--- | :--- | :--- |
-| mintLot (Shape 1: 1000 kg, cold) | 187,677 | 325,692 | 291,286 | 196,059 |
-| split (Shape 1: 1 into 3 lots: 400, 350, 250, cold) | 359,477 | 642,087 | 365,035 | 374,276 |
-| merge (Shape 1: 2 into 1 lot: 600 + 400 kg, cold) | 166,708 | 271,467 | 178,041 | 190,066 |
-| retire (Shape 1: 200 kg consumed, cold) | 70,529 | 82,712 | 99,539 | 85,327 |
-| freeze (lot immobilisation, cold) | 49,757 | 49,712 | 49,690 | 73,289 |
-| unfreeze (lot reactivation, cold) | 27,785 | 27,852 | 27,829 | 31,375 |
-| transferLot (to verified holder, cold) | 67,800 | 118,400 | 149,429 | 89,969 |
-| acceptSignedClaim (EIP-712 claim, cold) | 107,423 | 107,504 | 107,412 | 107,539 |
+| mintLot (Shape 1: 1000 kg, cold) | 187,677 | 325,692 | 291,286 | 196,037 |
+| split (Shape 1: 1 into 3 lots: 400, 350, 250, cold) | 413,497 | 696,107 | 419,169 | 428,274 |
+| merge (Shape 1: 2 into 1 lot: 600 + 400 kg, cold) | 166,730 | 271,467 | 182,313 | 190,044 |
+| retire (Shape 1: 200 kg consumed, cold) | 74,931 | 87,114 | 103,941 | 89,707 |
+| freeze (lot immobilisation, cold) | 49,690 | 49,712 | 49,690 | 73,334 |
+| unfreeze (lot reactivation, cold) | 27,807 | 27,785 | 27,829 | 31,375 |
+| transferLot (to verified holder, cold) | 69,958 | 120,536 | 151,565 | 92,105 |
+| acceptSignedClaim (EIP-712 claim, cold) | 109,646 | 109,705 | 109,745 | 109,762 |
 
 ### Cold Call versus Warm Repeat Gas (from results/gas.csv)
 
 | Operation | Baseline Cold | Baseline Warm | ERC-3643 Cold | ERC-3643 Warm | ERC-7518 Cold | ERC-7518 Warm |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| mintLot | 187,677 | 146,971 | 291,286 | 173,988 | 196,059 | 155,353 |
-| split (Shape 1) | 359,477 | 359,462 | 365,035 | 365,020 | 374,276 | 374,261 |
-| merge (Shape 1) | 166,708 | 166,699 | 178,041 | 178,032 | 190,066 | 190,057 |
-| retire | 70,529 | 53,429 | 99,539 | 82,439 | 85,327 | 68,227 |
-| transferLot | 67,800 | 48,697 | 149,429 | 85,720 | 89,969 | 70,866 |
-| acceptSignedClaim | 107,423 | 102,901 | 107,412 | 102,889 | 107,539 | 103,004 |
+| mintLot | 187,677 | 146,971 | 291,286 | 173,988 | 196,037 | 155,331 |
+| split (Shape 1) | 413,497 | 413,482 | 419,169 | 419,154 | 428,274 | 428,259 |
+| merge (Shape 1) | 166,730 | 166,721 | 182,313 | 182,304 | 190,044 | 190,035 |
+| retire | 74,931 | 57,831 | 103,941 | 86,841 | 89,707 | 72,607 |
+| transferLot | 69,958 | 50,855 | 151,565 | 87,856 | 92,105 | 73,002 |
+| acceptSignedClaim | 109,646 | 105,124 | 109,745 | 105,222 | 109,762 | 105,227 |
 
 ### Multi-Shape Split and Merge Scaling (from results/gas.csv)
 
 | Operation Profile | ERC-1155 Baseline | ERC-1400 Partitioned | ERC-3643 (3643 style, simplified) | ERC-7518 (7518 style, simplified) |
 | :--- | :--- | :--- | :--- | :--- |
-| Shape 1 Split (1 into 3 child lots) | 359,477 | 642,087 | 365,035 | 374,276 |
-| Shape 2 Split (1 into 5 child lots) | 567,042 | 1,026,721 | 569,343 | 581,841 |
-| Shape 3 Split (1 into 2 child lots) | 256,222 | 450,296 | 263,407 | 271,021 |
-| Shape 1 Merge (2 lots into 1) | 166,708 | 271,467 | 178,041 | 190,066 |
-| Shape 2 Merge (3 lots into 1) | 184,277 | 288,219 | 196,150 | 216,198 |
-| Shape 3 Merge (4 lots into 1) | 201,569 | 304,693 | 213,980 | 242,052 |
+| Shape 1 Split (1 into 3 child lots) | 413,497 | 696,107 | 419,169 | 428,274 |
+| Shape 2 Split (1 into 5 child lots) | 648,171 | 1,107,850 | 650,586 | 662,949 |
+| Shape 3 Split (1 into 2 child lots) | 296,688 | 490,762 | 303,987 | 311,465 |
+| Shape 1 Merge (2 lots into 1) | 166,730 | 271,467 | 182,313 | 190,044 |
+| Shape 2 Merge (3 lots into 1) | 184,299 | 288,219 | 202,558 | 216,176 |
+| Shape 3 Merge (4 lots into 1) | 201,591 | 304,693 | 222,524 | 242,030 |
 
 ## Verification Commands
 

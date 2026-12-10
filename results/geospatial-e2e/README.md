@@ -76,11 +76,7 @@ Two extra rows are in `anvil/findings.csv` and in `anvil/gates.csv`. No contract
    flagged lot and no accepted claim, `retire(lot, 10)` succeeded. See test
    `test_finding_retire_flagged_lot_succeeds`.
 
-These are observations of the current contract behaviour. They are not fixes and not a security
-opinion. Paper line 252 is the line the reviewer flagged; this run only measures its consequence.
-The two probe calls are sent without asserting success, so the same one command can be rerun after
-`fix/claim-gate` merges to measure the new behaviour. The Solidity tests that assert the current
-behaviour will need updating at that point; no contract is changed by this PR.
+These rows record the historical pre-fix contract behaviour under `results/geospatial-e2e/anvil/`. After the claim gate fix (PR 29), the post-fix rerun in `results/geospatial-e2e/anvil-gatefix/` confirms both probes are now refused (`GenericClaimNotAllowed` and `GeospatialClaimRequired`).
 
 ## Files
 
