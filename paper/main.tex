@@ -59,7 +59,7 @@ A lot is one batch of palm oil. An \textit{agent} is an authorized account that 
 
 \subsection{Physical Supply Chain Mapping}
 
-Fig. \ref{fig:lifecycle} traces harvest to export. Steps 1 to 3 (harvest, collection, milling) happen in the geospatial layer of an external verifier built on Hansen Global Forest Change (GFC) \cite{hansengfc2025} and European Commission Joint Research Centre (JRC) GFC2020 \cite{jrcgfc2020}. Step 5 is off-chain storage with no token action. A flagged lot requires an unexpired Pass verdict before transfer (step 6), split (step 7), merge (step 8), or retire (step 10). A Fail verdict freezes the lot.
+Fig. \ref{fig:lifecycle} traces harvest to export. Physical steps (harvest of fresh fruit bunches (FFB), collection ramp, mill extraction to crude palm oil (CPO), and bulking and storage) remain off chain. The on chain token lifecycle enters at Mint from the mill step, then flows through Transfer, Split, Merge, and Retire. Separately, an external geospatial verifier built on Hansen Global Forest Change (GFC) \cite{hansengfc2025} and European Commission Joint Research Centre (JRC) GFC2020 \cite{jrcgfc2020} checks plot polygons and issues Pass, Review, or Fail. Signed Pass or Fail claims go on chain, where a flagged geospatial lot requires an unexpired Pass for Transfer, Split, Merge, and Retire, a Fail verdict freezes the lot, and Review is not accepted on chain.
 
 \subsection{Lot State Transitions and Mass Conservation}
 
@@ -73,7 +73,7 @@ Any split or merge violating Eq.~\eqref{eq:mass_balance} reverts. For a worked 1
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig-process-flow.pdf}
-\caption{Palm oil process flow from harvest to export. Steps 1 to 3 (light) occur in the external geospatial layer. Step 5 is off-chain storage with no token action. Steps 4 and 6 to 10 are on chain. Flagged lots require an unexpired Pass verdict from the external verifier (dashed arrows) for transfer, split, merge, and retire (steps 6, 7, 8, and 10).}
+\caption{Palm oil process flow from harvest to export. Lane A shows physical off chain supply chain steps (grey boxes). Lane B shows the on chain token lifecycle (white boxes) entering at Mint from the mill step, with Freeze as a side exception state for investigation or a stored Fail verdict. An external geospatial verifier (dashed box, outside this paper) checks plot polygons and issues Pass, Review, or Fail. Signed Pass or Fail claims go on chain (dashed arrow), where flagged lots require an unexpired Pass for Transfer, Split, Merge, and Retire, Fail freezes the lot, and Review is not accepted on chain.}
 \label{fig:lifecycle}
 \end{figure*}
 
