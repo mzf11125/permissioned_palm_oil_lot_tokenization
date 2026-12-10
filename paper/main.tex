@@ -24,7 +24,7 @@
 \maketitle
 
 \begin{abstract}
-Palm oil exporters to the European Union must keep auditable records of where each batch came from, to meet the EU Deforestation Regulation. Digital tokens on a shared ledger (a record kept by many parties) are often proposed for this, but to our knowledge no indexed study compares the available token designs on palm oil batches. We built a reproducible test setup that runs the same batch life cycle, from creating a batch to splitting, merging and retiring it, on four common token designs, which we built ourselves on a shared base as simplified prototypes. We then added a gate. An authorized account can flag a batch as needing a deforestation check. A flagged batch cannot be transferred, split or merged until it carries a valid, unexpired Pass verdict from an external verifier. Retiring a batch is not gated. The token checks the verdict but does not make it, so the results depend on the verifier being honest. Costs are counted in gas, the unit that sets the fee for each step on the ledger. Recording a verdict costs about 2 US cents and the gate adds no measurable gas, so the check is cheap to run. Registering a participant costs about 11 cents in the design that checks identities, roughly 11 to 17 times more than in another design and nothing in the simplest. These results come from six sample plots of land. They are limited test results, not an audit, and they do not show that any batch complies with EU rules.
+Palm oil exporters to the European Union must keep auditable records of where each batch came from, to meet the EU Deforestation Regulation. Digital tokens on a shared ledger are often proposed for this, yet to our knowledge no indexed study compares the available token designs on palm oil batches. We built a reproducible test setup that runs the same batch life cycle, from creating a batch to splitting, merging and retiring it, on four common token designs, which we built ourselves on a shared base as simplified prototypes. We then added a gate. An authorized account can flag a batch as needing a deforestation check. A flagged batch cannot be transferred, split or merged until it carries a valid, unexpired Pass verdict from an external geospatial verifier. Retiring a batch is not gated. The token checks the verdict but does not make it, so the results depend on the verifier being honest. Costs are counted in gas, the unit that measures execution work on Ethereum. Recording a verdict costs about 91,000 gas cold (9,400 warm) and the gate adds no measurable gas on transfer. Registering a participant costs 467,360 gas in the identity-gated design, roughly 11 to 17 times more than in another design and nothing in the simplest. These limited test results use six real plot polygons, are not an audit, and do not show that any batch complies with EU rules.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -33,7 +33,7 @@ Blockchain, tokenization, palm oil, EU Deforestation Regulation, supply chain tr
 
 \section{Introduction}
 
-Palm oil passes through mills, terminals, and refiners, so mixing obscures where each batch came from. The European Union (EU) Deforestation Regulation 2023/1115 (EUDR) requires traceable plot coordinates, legal land use, and deforestation free production after 31 December 2020 \cite{eudr2023, pratamevia2025, palevi2026, kothke2023}. The Roundtable on Sustainable Palm Oil (RSPO) scheme adds chain of custody models \cite{rspo2020}. Custody records are not the geospatial (map and satellite) evidence that establishes plot compliance.
+Palm oil passes through mills, terminals, and refiners, so mixing obscures where each batch came from. The European Union (EU) Deforestation Regulation 2023/1115 (EUDR) requires deforestation-free production after 31 December 2020 and legal land use \cite{eudr2023, pratamevia2025, palevi2026, kothke2023}. Under Article 2(28) of Regulation (EU) 2023/1115, plots above 4~ha require polygons with at least six decimal digits \cite{eudr2023}. Regulation (EU) 2025/2650 sets application dates of 30 December 2026 for large and medium operators and 30 June 2027 for micro and small undertakings as set out in Article 38(2) and (3) as amended \cite{reg20252650}. The Roundtable on Sustainable Palm Oil (RSPO) scheme adds chain of custody models \cite{rspo2020}. Custody records are not the geospatial evidence that establishes plot compliance.
 
 \begin{table*}[t]
 \centering
@@ -54,22 +54,22 @@ Palm oil passes through mills, terminals, and refiners, so mixing obscures where
 \end{multicols}}}
 \end{table*}
 
-EU buyers, exporters, mills, traders, refiners, smallholders, and regulators each hold part of the records, and none is trusted by all. A blockchain lets anyone holding a copy detect changes to past entries, and a token is an entry or balance on it standing for one batch, so each transfer, split, and merge leaves a shared audit trail. In a permissioned deployment this assumes operators do not collude. With one trusted operator, a plain shared database would be enough. Take an exporter and an EU buyer who do not trust each other's database: a signed log kept in one party's database can be edited by that party, while a ledger copy held by both cannot be changed by either alone. A token cannot detect fraud at harvest or data entry, because it only records what it is told. It enforces a deforestation verdict and does not produce one.
+EU buyers, exporters, mills, traders, refiners, smallholders, and regulators each hold part of the records, and none is trusted by all. A blockchain lets anyone holding a copy detect changes to past entries, and a token is an entry or balance on it standing for one batch, so each transfer, split, and merge leaves a shared audit trail. In a permissioned deployment this assumes operators do not collude. With one trusted operator, a plain shared database would be enough. Take an exporter and EU buyer who distrust each other's database: one party can edit its own signed log, while a shared ledger cannot be altered by either alone. A token cannot detect harvest fraud, because it only records what it is told and enforces rather than produces a verdict.
 
-Blockchain traceability has been proposed for agri food \cite{kamilaris2019, dossantos2021, salah2019, caro2018, yao2022, marchese2022, astuti2023} and palm oil \cite{adisetya2024, falgenti2022, afrianto2022, peterjohn2026, afrianto2025}, including green bond financing in Malaysia \cite{tee2025} and greenhouse gas accounting \cite{elhathat2023}. Surveys cover token standards \cite{luo2026} and real estate tokenization \cite{alhumaimeedy2026}.
+Blockchain traceability has been proposed for agri food \cite{dossantos2021, yao2022, marchese2022, astuti2023, ellahi2023} and palm oil \cite{adisetya2024, falgenti2022, afrianto2022, afrianto2025}, including green bond financing in Malaysia \cite{tee2025} and greenhouse gas accounting \cite{elhathat2023}. Surveys cover asset tokenization \cite{luo2026} and real estate tokenization \cite{alhumaimeedy2026}.
 
-Fig. \ref{fig:standards} summarizes the four designs: ERC-1155 is a multi token standard, ERC-1400 a partitioned security token, ERC-3643 a permissioned identity gated token, and ERC-7518 a partitioned security token with dynamic compliance rules and optional signed vouchers. We build the gate on the ERC-3643 style design provisionally, for its identity gating semantics only. A conformant ERC-3643 deployment needs one contract per lot or a wrapper, but our prototype, an ERC-20 plus a lot ledger, uses an internal ledger. Its higher registration gas is cheap in dollars on Ethereum mainnet in the sampled week, so the real onboarding burden for smallholders (41\% of Indonesian palm oil \cite{ostfeld2024}) is the identity checks, which this paper does not measure.
+Fig. \ref{fig:standards} summarizes the four designs: ERC-1155 is a multi token standard, ERC-1400 a partitioned security token, ERC-3643 a permissioned identity gated token, and ERC-7518 a partitioned security token with dynamic compliance rules and optional signed vouchers. We build the gate on the ERC-3643 style design provisionally, for its identity gating semantics only. A conformant ERC-3643 deployment needs one contract per lot or a wrapper \cite{erc3643}, but our prototype, an ERC-20 plus a lot ledger, uses an internal ledger. Its onboarding cost (467,360 gas in test) is 17.5 times that of ERC-1400 and ERC-7518 style (Table~\ref{tab:deploy}), while the real onboarding burden for smallholders (who produce 41\% of Indonesian palm oil \cite{ostfeld2024}) is the identity checks, which this paper does not measure.
 
-We see three gaps. Token standards have not been compared for physical commodity lots \cite{luo2026, erc3643, erc7518}. Traceability models rarely formalize conservation laws for split and merge, and gas, deployment cost, and footprint are unmeasured for these standards under one commodity workload. Searching OpenAlex and Crossref on 30 November 2026 (213 records, fourteen queries), we found, to our knowledge, no such comparison for palm oil batches.
+We see three gaps. Token standards have not been compared for physical commodity lots in the peer-reviewed literature we searched. Searching OpenAlex and Crossref on 30 November 2026 (14 queries, 213 peer-reviewed records, grey literature not searched), we found no comparison of these token designs on palm oil batches, and gas, deployment cost, and conservation rules remain unmeasured under one commodity workload.
 
 Our research questions: \textbf{RQ1:} how do the four designs differ in storing batches, controlling who may receive them, and gas cost? \textbf{RQ2:} does the lossless mass rule hold under fuzzing of 320,000 calls per function and bounded symbolic checks? \textbf{RQ3:} do nine tests of acceptance, expiry, replay, and invalid signature show the gate behaves as specified, and at what cost?
 
-Our contributions are a reproducible test harness comparing four standard inspired prototypes under one lifecycle and a mass rule (RQ1, RQ2), and a signed verdict gate on the ERC-3643 style prototype with measured gas, size, and correctness results (RQ3). The backends are simplified prototypes on a shared base, so results are bounded tests and we do not rank the standards. Six sample plots serve only to build commitments, and larger plot counts were not tested.
+Our contributions are a reproducible test harness comparing four standard inspired prototypes under one lifecycle and a mass rule (RQ1, RQ2), and a signed verdict gate on the ERC-3643 style prototype with measured gas, size, and correctness results (RQ3). The backends are simplified prototypes on a shared base, so results are bounded tests and we do not rank the standards. Six real plot polygons from public geospatial data serve to build commitments, and larger plot counts were not tested.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig-standards.pdf}
-\caption{Four ways a blockchain token can represent palm oil batches. Each column gives the design, how it stores batches, and how it controls who may receive one. A plus or minus marks what we measured in this harness, not a ranking. A partition is a labelled sub account within one token. A voucher is a signed permission slip checked at transfer time. KYC/AML means know your customer and anti money laundering checks. T-REX, DyCIST, and ONCHAINID are the standards' own project names.}
+\caption{Four ways a blockchain token can represent palm oil batches, showing batch storage and transfer gating. Plus or minus marks what we measured in this harness, not a ranking. A partition is a labelled sub account, a voucher a signed transfer permission slip, and KYC/AML identity checks. T-REX, DyCIST, and ONCHAINID are project names.}
 \label{fig:standards}
 \end{figure*}
 
@@ -79,7 +79,7 @@ A lot is one batch of palm oil, and we use the two words interchangeably. An \te
 
 \subsection{Physical Supply Chain Mapping}
 
-Fig. \ref{fig:lifecycle} traces the process from harvest to export. Steps 1 to 3 are harvest, collection and milling, which happen on the land and at the mill. They belong to the geospatial layer, which is external to this paper. The external verifier's Pass or Fail verdict enters at the dashed arrow. A flagged batch needs a valid, unexpired Pass verdict before it can be transferred (step 6), split (step 7) or merged (step 8). Retiring a batch (step 10) is not checked.
+Fig. \ref{fig:lifecycle} traces harvest to export. Steps 1 to 3 (harvest, collection, milling) belong to an external geospatial verifier built on Hansen GFC~\cite{hansen2013} and JRC GFC2020~\cite{jrcgfc2020}, whose Pass or Fail verdict enters at the dashed arrow. A flagged batch needs an unexpired Pass verdict before transfer (step 6), split (step 7) or merge (step 8). Retire (step 10) is unchecked.
 
 \subsection{Lot State Transitions}
 
@@ -88,7 +88,7 @@ Fig. \ref{fig:lifecycle} traces the process from harvest to export. Steps 1 to 3
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig-process-flow.pdf}
-\caption{Palm oil process flow from harvest to export. Steps 1 to 3 (light) happen on the land and at the mill, the part of the chain that the geospatial layer checks outside the token. Steps 4 to 10 are recorded on the blockchain. A flagged batch needs a valid, unexpired Pass verdict from the external verifier (dashed arrow) before it can be transferred, split or merged (steps 6 to 8). Retiring a batch (step 10) is not checked.}
+\caption{Palm oil process flow from harvest to export. Steps 1 to 3 (light) happen on the land and at the mill in the geospatial layer. Steps 4 to 10 are on chain. A flagged batch needs an unexpired Pass verdict from the external verifier (dashed arrow) before transfer, split or merge (steps 6 to 8). Retire (step 10) is unchecked.}
 \label{fig:lifecycle}
 \end{figure*}
 
@@ -105,28 +105,28 @@ Here $\lambda \in [0, 1)$ is certified processing loss. Our tests implement only
 
 A signed claim is a statement about a batch that an issuer signs. It is an EIP-712 record \cite{eip712} (a standard format for signing structured data) listing the lot, the claim type, a value, an expiry, and a nonce, signed with ECDSA. The claim type names the regulatory scope and the value is an opaque payload. The nonce is a one time counter kept per batch that must match the stored counter and then increments, so a claim cannot be replayed on the same lot, token, and chain. The signing domain binds the token address and chain.
 
-The claim gate works as follows. A lot whose flag is set cannot be transferred, split, or merged without an unexpired accepted claim. An agent can set the flag, accepting a geospatial claim sets it too, and an agent can clear it, so the gate is only as strong as that agent. With the flag clear, a lapsed stored claim still blocks. Retire is not gated, so a flagged lot can be retired without a verdict. At transfer time the gate checks only that an unexpired accepted claim exists, and the contract does not interpret payloads. Children inherit the flag, the claim hash and the expiry, so they lapse with the parent. A plot link belongs to one lot, so a child needs its own link before a new geospatial claim. When a flagged lot is merged with another, the blend is flagged, and it keeps a claim only if every input held an unexpired one, expiring with the earliest. That claim is derived by the contract and not signed by anyone, so mixing a verified lot with an unverified one yields a blocked lot, and no blend is itself certified.
+The claim gate works as follows. A flagged lot cannot be transferred, split, or merged without an unexpired accepted claim. An agent can set the flag, accepting a geospatial claim sets it too, and an agent can clear it, so the gate is only as strong as that agent. With the flag clear, a lapsed stored claim still blocks. Retire is not gated. At transfer time the gate checks only that an unexpired accepted claim exists, without interpreting payloads. Children inherit the flag, claim hash and expiry, so they lapse with the parent, and each child needs its own plot link before a new claim. Merging a flagged lot flags the blend, keeping a claim only if every input held an unexpired one, expiring with the earliest. That contract-derived claim is unsigned, so mixing a verified lot with an unverified one yields a blocked lot, and no blend is itself certified.
 
 \subsection{Geospatial Verdict Binding}
-An external verifier signs a verdict (Pass or Fail) off chain. The geospatial claim carries the lot, the plot commitment, the verdict, the ruleset epoch (the version of the verifier's rules), an expiry, and a nonce under its own EIP-712 type. The plot commitment is a hash (a standard fingerprint function) over canonicalized coordinates of six sample plots. It is stored only as a hash, which proves nothing about whether the plots exist, and an agent binds it to the lot. A binding function records that binding. An acceptance function checks the lot id, plot binding, expiry, nonce, issuer signature, and that the verdict is Pass, then records the digest and expiry that the gate checks. The Pass verdict is enforced only when the claim goes through this acceptance path, and the contract cannot tell whether it is correct. Transfer already calls the gate. We add it to split and merge, inert when the flag is not set. Figures \ref{fig:data-model} and \ref{fig:claim-flow} show the structures and flow.
+The token consumes signed verdicts (Pass or Fail) produced off chain by an external geospatial verifier, following standard blockchain oracle patterns for authenticated off-chain data ingestion \cite{albreiki2020, pasdar2023}. That verifier evaluates parcels using the Hansen GFC-2025 v1.13 dataset \cite{hansengfc2025} (built on the method of \cite{hansen2013}) for 2021 to 2025 tree-cover loss, JRC GFC2020 v4 for the 2020 forest baseline \cite{jrcgfc2020}, OpenStreetMap protected area tags under ODbL 1.0 \cite{osmextract2026}, and Descals et al. 2024 for oil palm planting year \cite{descals2024}. The geospatial claim carries the lot, the plot commitment, the verdict, the ruleset epoch (the version of the verifier's rules), an expiry, and a nonce under its own EIP-712 type. The plot commitment is a hash over canonicalized coordinates of six real plot polygons derived from those public geospatial layers, used here until an end-to-end run links the verifier live. It is stored only as a hash, which proves nothing about whether the plots exist, and an agent binds it to the lot. A binding function records that binding. An acceptance function checks the lot id, plot binding, expiry, nonce, issuer signature, and that the verdict is Pass, then records the digest and expiry that the gate checks. The Pass verdict is enforced only when the claim goes through this acceptance path, and the contract cannot tell whether it is correct. Transfer already calls the gate. We add it to split and merge, inert when the flag is not set. Figures \ref{fig:data-model} and \ref{fig:claim-flow} show the structures and flow.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig-data-model.pdf}
-\caption{Data structures in the prototype. Centre: the batch record (Lot), held on chain. Sides: two signed statements created off chain. A compliance claim (left) is a general signed statement about a batch. A geospatial verdict claim (right) carries the verifier's Pass or Fail result and a plot commitment, a hash fingerprint of the plot coordinates. Counters and holder balances are kept alongside the record.}
+\caption{Data structures in the prototype. Centre: the on-chain batch record (Lot). Sides: two off-chain signed statements. A compliance claim (left) is a general signed statement. A geospatial verdict claim (right) carries the Pass or Fail result and a plot commitment hash. Counters and holder balances sit alongside the record.}
 \label{fig:data-model}
 \end{figure}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig-claim-flow.pdf}
-\caption{How a signed deforestation verdict reaches a batch. An external verifier signs a verdict. An agent (an authorized account) binds a hash of the plot coordinates to the batch. The contract checks the signature, batch id, binding, verdict, expiry, and nonce, then records the result for the claim gate that transfer, split, and merge consult. No coordinates are stored on chain.}
+\caption{How a signed deforestation verdict reaches a batch. An external verifier signs a verdict. An agent binds a plot coordinate hash to the batch. The contract checks signature, batch id, binding, verdict, expiry, and nonce, then records the result for the claim gate on transfer, split, and merge. No coordinates are stored on chain.}
 \label{fig:claim-flow}
 \end{figure}
 
 \section{Benchmark Harness Design}
 
-A unified interface normalizes mint, split, merge, retire, freeze, unfreeze, transfer, and claim ingestion across the four native interfaces. The harness is written in Solidity, the language for blockchain contracts, at version 0.8.24 with 200 optimizer runs on the Cancun version of the Ethereum Virtual Machine, which executes contracts. Minimal backends preserve each standard's gating semantics: lot ids, partitions, an internal lot ledger over ERC-20 with identity and compliance contracts, and partition ids with configurable rules.
+A unified interface normalizes mint, split, merge, retire, freeze, unfreeze, transfer, and claim ingestion across the four native interfaces, written in Solidity 0.8.24 (200 optimizer runs, Cancun EVM). Minimal backends preserve each standard's gating semantics: lot ids, partitions, an internal lot ledger over ERC-20 with identity and compliance contracts, and partition ids with configurable rules.
 
 \subsection{Invariant Testing Framework}
 
@@ -134,13 +134,13 @@ Foundry \cite{foundry} drives invariant fuzzing, which tries random call sequenc
 
 \subsection{Gas Measurement Methodology}
 
-Operation gas is measured in isolated transactions, meaning each operation runs alone as a real transaction. A cold call is the first access and a warm call a repeat, which costs less. Cold and warm calls are measured across three lot shapes with 2 to 5 children. Deployment, full stack and onboarding figures are gas deltas measured inside one test, not isolated transactions. Binding gas counts only the gas used inside the called contract, excluding the 21,000 base transaction cost and the cost of the input data.
+Operation gas is measured in isolated transactions, each running alone. Cold is first access and warm a repeat, measured across three lot shapes with 2 to 5 children. Deployment, full stack and onboarding figures are gas deltas inside one test. Binding gas counts only gas inside the called contract, excluding the 21,000 base cost and calldata.
 
-For scale only, assume a gas price of 0.137 gwei and an ether price of \$1,722.68, the median base fee over 16 to 23 November 2026 and the ether price on 23 November \cite{gasprice2026}. Then 100,000 gas is about 2.4 US cents, and at the 22.45 gwei peak on 20 November the same work is about \$3.87. These figures use the base fee only, so relative differences and peaks matter more than the median.
+Transaction fees equal gas used times the network gas price \cite{ethereumgas2026}, so we report gas units directly rather than assuming a fluctuating ether price.
 
 \section{Benchmark Results}
 
-The shipped suite has 103 tests, split into 38 unit, 16 invariant and 49 benchmark tests. The evaluation suite has 105 passing tests, made up of 96 before the binding module plus the 9 binding tests, all of which pass. The two totals differ because the evaluation run is a separate set of 11 test suites, not a recount of the shipped suite. The nine binding tests cover acceptance, expiry, replay, bad signatures and wrong bindings, and miss a revoked verifier key and a cleared flag. Gas figures come from a single run.
+The shipped suite has 103 tests (38 unit, 16 invariant, 49 benchmark), and the separate 11-suite evaluation run has 105 passing tests (96 base plus 9 binding). Those 9 binding tests cover acceptance, expiry, replay, bad signatures and wrong bindings, omitting a revoked verifier key and a cleared flag. Gas figures come from a single run.
 
 Under EIP-170 \cite{eip170} Ethereum refuses a contract larger than 24,576 bytes, and headroom is the space left below it.
 
@@ -225,7 +225,7 @@ Deployed bytecode & 16,585 bytes \\
 
 \subsection{Invariant Verification Outcomes}
 
-Mass balance, holder balances and freeze immutability held on all four under fuzzing. Slither, a bug pattern scanner, was run \cite{feist2019}. Halmos, which reasons over all inputs up to a limit rather than sampling, passed all 47 checks on mass and frozen lot properties within explicit bounds, with 13 hand picked mutants (bugs injected on purpose) and 22 deliberate breaks \cite{halmos}. Forty regression tests record earlier findings. Reentrancy (a called contract calling back early) remains possible through ERC-1155 receiver hooks. This is bounded verification and does not match the full formal verification scope surveyed in \cite{tolmach2021}.
+Mass balance, holder balances and freeze immutability held on all four under fuzzing. Slither, a bug pattern scanner, was run \cite{feist2019}. Halmos, which reasons over all inputs up to a limit rather than sampling, passed all 47 checks on mass and frozen lot properties within explicit bounds, with 13 hand picked mutants (bugs injected on purpose) and 22 deliberate breaks \cite{halmos}. Forty regression tests record earlier findings. Reentrancy (a called contract calling back early) remains possible through ERC-1155 receiver hooks \cite{erc1155}. This is bounded verification and does not match the full formal verification scope surveyed in \cite{tolmach2021}.
 
 \section{Discussion}
 
@@ -235,29 +235,29 @@ ERC-3643 style uses an internal ledger over ERC-20 \cite{eip20} because the refe
 
 \subsection{Cost of Registering a Participant}
 
-Registration cost is measured two ways: in test (Table \ref{tab:deploy}), and one identity claim step of the ERC-3643 style alone costs 119,950 gas. On Ethereum mainnet in the sampled week the 467,360 gas registration is cheap in dollars, so gas cost alone is not a burden here. The real onboarding cost for smallholders, who produce 41\% of Indonesian palm oil \cite{ostfeld2024}, is the identity checks, which this paper does not measure.
+Registration cost is measured in test (Table \ref{tab:deploy}), and one ERC-3643 style identity claim step alone costs 119,950 gas. The real onboarding cost for smallholders, who produce 41\% of Indonesian palm oil \cite{ostfeld2024}, is the unmeasured identity checks.
 
-Registration is free on ERC-1155, similar on ERC-1400 and ERC-7518 style, and about 11 to 17 times as costly on ERC-3643 style (573,656 versus 52,554 isolated, 467,360 versus 26,665 in test). In dollars, 467,360 gas is about 11 US cents at the sampled median price and about \$18 at the peak, so the ratio describes relative cost and peaks, not a large dollar sum.
+Registration is free on ERC-1155, similar on ERC-1400 and ERC-7518 style, and 11 to 17 times costlier in gas on ERC-3643 style (573,656 vs. 52,554 isolated, 467,360 vs. 26,665 in test).
 
 \subsection{Practical Feasibility}
 
-Technically, all four designs fit under the 24,576 byte size limit, and the gate adds about 1,516 bytes. On cost, a verdict costs about 2 US cents in the sampled week, and at the 22.45 gwei peak the cost is about 160 times higher. Organizationally, we did not test who would run the verifier, who would hold the flag keys, or how smallholders would pass identity checks. On regulation, no regulator has accepted this approach.
+Technically, all four designs fit under the 24,576 byte limit, and the gate adds 1,516 bytes. On cost, recording a verdict takes 90,973 gas cold and 9,373 gas warm, while transfer gating adds no measurable gas. Organizationally, we did not test who runs the verifier, holds flag keys, or handles smallholder identity checks, and no regulator has accepted this approach.
 
 \subsection{Ecosystem Maturity and Implementation Bounds}
 
-A transfer on ERC-7518 style is cheaper than on ERC-3643 style, but the voucher path is unmeasured, so no saving is claimed. ERC-1155 \cite{erc1155, loporchio2026} and ERC-3643 hold Final status, ERC-1400 stems from a closed issue \cite{erc1400}, and ERC-7518 remains in Review. Audit status is only partly established for ERC-3643 and unverified for ERC-7518, and we do not assess production readiness.
+A transfer on ERC-7518 style is cheaper than on ERC-3643 style, but the voucher path is unmeasured, so no saving is claimed. ERC-1155 \cite{erc1155} and ERC-3643 \cite{erc3643} hold Final status, and ERC-7518 \cite{erc7518} remains in Review. We do not assess production readiness.
 
 \subsection{Threats to Validity}
 
-The ERC-3643 style and ERC-7518 style backends are simplified prototypes written by us on a base shared by all four, so part of the gas gap reflects our bookkeeping, not the standards. ERC-1400 rests on published issue text, not a specification we hold locally. We tested three lot shapes on one machine and compiler setting, in a local simulation, so congestion and add on network prices are absent. We trust the external verifier, the token does not check verdict truth, and no geospatial correctness is claimed. Pass is enforced only on the geospatial path, and a generic signed claim from the same issuer key also satisfies the gate. This is not an audit or a compliance claim, and the EU due diligence filing is outside the model.
+ERC-3643 and ERC-7518 style backends are simplified prototypes on a shared base, so part of the gas gap reflects our bookkeeping, not the standards. We tested three lot shapes on one machine and compiler setting in local simulation, without congestion or add-on network prices. We trust the external verifier, the token does not check verdict truth, and no end-to-end geospatial run is claimed here. Pass is enforced only on the geospatial path, and a generic signed claim from the same issuer key also satisfies the gate. This is not an audit or compliance claim, and EU due diligence filing is outside the model.
 
 \section{Conclusion}
 
 This paper compared four token designs for palm oil lot records and added a gate that binds signed external verdicts to lots and enforces them on transfer, split and merge. We chose the ERC-3643 style design provisionally for its identity gating, and the measurements describe this harness rather than rank the standards.
 
-On RQ1, registration differs by about 11 to 17 times between the ERC-3643 and ERC-7518 styles, and on RQ2 the lossless mass rule held across 320,000 calls per function on all four. On RQ3 the chain enforces an external verdict without doing geospatial work, and flag setting adds no measurable gas on a warmed lot. For suppliers, a lot is blocked from transfer, split and merge until an approved checker signs off, while retirement is ungated and the check stays off the chain.
+On RQ1, registration differs 11 to 17 times between ERC-3643 and ERC-7518 styles, and on RQ2 lossless mass held across 320,000 calls per function on all four. On RQ3 the chain enforces a signed external verdict without on-chain geospatial work, and flag setting adds no measurable gas on a warmed lot. A flagged lot cannot be transferred, split or merged until an approved verifier signs off, while retirement is ungated.
 
-The external verifier should be run by a party independent of the seller, and only a small, accountable set of agents should set or clear the flag, because an agent that can clear it can switch the gate off. A next step is repeating the measurements on a public test network with independent verifiers and several parties. See the Practical Feasibility subsection.
+An independent party should run the external verifier, and only an accountable set of agents should set or clear the flag. Next steps are public testnet measurements and an end-to-end run with an external verifier.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs-A}
