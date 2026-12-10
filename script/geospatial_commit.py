@@ -17,7 +17,7 @@ from Crypto.Hash import keccak
 CORPUS = Path(
     os.environ.get(
         "THESIS_CORPUS",
-        "/home/zidan/Documents/Github/thesis-paper/prototype/data/corpus/corpus.geojson",
+        str(Path(__file__).resolve().parent / "plots.geojson"),
     )
 )
 OUTPUT = Path(

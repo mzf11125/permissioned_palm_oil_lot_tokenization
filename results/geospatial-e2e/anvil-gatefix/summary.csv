@@ -1,7 +1,7 @@
 plot_id,category,verdict,reason_codes,reason,invalid_geometry,claim_status,retire_status,frozen,gate_outcome
-compliant-000,compliant,Review,protected_area_intersection,Overlaps a protected area or forest baseline (JRC GFC2020 v4 forest (Riau)).,no,reverted,reverted,no,blocked
-non_compliant-012,non_compliant,Fail,high_risk_intersection,Overlaps an area of post-2020 forest loss (Tree-cover loss 2021).,no,success,reverted,yes,blocked
-boundary_overlap-024,boundary_overlap,Fail,high_risk_intersection,Overlaps an area of post-2020 forest loss (Tree-cover loss 2023).,no,success,reverted,yes,blocked
-adjacent_to_loss-040,adjacent_to_loss,Pass,,no failing check,no,success,success,no,opened
-invalid_geometry-052,invalid_geometry,Fail,"self_intersection,area_too_small,protected_area_intersection","The boundary crosses itself (1 crossing point(s)), like a bow-tie.",yes,not signed,reverted,no,blocked
-protected_or_baseline-061,protected_or_baseline,Review,protected_area_intersection,Overlaps a protected area or forest baseline (JRC GFC2020 v4 forest (Riau)).,no,reverted,reverted,no,blocked
+compliant-000,compliant,Pass,eudr_clear,No EUDR deforestation: 2.758 ha JRC 2020 forest with 0.000 ha Hansen post-2020 loss.,no,success,success,no,opened
+non_compliant-012,non_compliant,Pass,eudr_clear,No EUDR deforestation: 0.000 ha JRC 2020 forest; Hansen loss (2.220 ha in [2021]) is outside 2020 forest baseline.,no,success,success,no,opened
+boundary_overlap-024,boundary_overlap,Pass,eudr_clear,No EUDR deforestation: 0.000 ha JRC 2020 forest; Hansen loss (4.500 ha in [2023]) is outside 2020 forest baseline.,no,success,success,no,opened
+adjacent_to_loss-040,adjacent_to_loss,Pass,eudr_clear,No EUDR deforestation: 0.000 ha JRC 2020 forest; Hansen loss (0.100 ha in [2022]) is outside 2020 forest baseline.,no,success,success,no,opened
+invalid_geometry-052,invalid_geometry,Fail,self_intersection,Article 9 geometry invalid (Self-intersection[101.9860005 0.5289755]).,yes,not signed,reverted,no,blocked
+protected_or_baseline-061,protected_or_baseline,Pass,eudr_clear,No EUDR deforestation: 1.364 ha JRC 2020 forest with 0.000 ha Hansen post-2020 loss.,no,success,success,no,opened

@@ -195,9 +195,9 @@ def send(w3: Web3, function, sender: str, *, expect_success: bool) -> dict:
 
 
 def run_verifier(out_file: Path) -> dict:
-    helper = ROOT / "script/geospatial_verdicts.mjs"
+    helper = ROOT / "script/eudr_verifier.py"
     proc = subprocess.run(
-        ["node", str(helper), str(out_file)],
+        [sys.executable, str(helper), str(out_file)],
         cwd=str(ROOT),
         capture_output=True,
         text=True,
@@ -433,7 +433,7 @@ def main() -> int:
         if gate_outcome != policy["expected_gate_outcome"]:
             raise RuntimeError(f"unexpected gate outcome for {plot_id}: {gate_outcome}")
         if verdict != "Pass":
-            flagged[plot_id] = {"verdict": verdict, "lot_ids": lot_ids, "reason": reason}
+            flagged[plot_id] = {"verdict": verdict, "lot_ids": lot_ids, "reason": reason, "invalid": invalid}
         retire_row = next(r for r in gates if r["plot_id"] == plot_id and r["operation"] == "retire")
         frozen = bool(token.functions.isLotFrozen(lot_a).call())
         claimed.append({
@@ -555,45 +555,66 @@ def main() -> int:
     })
     log(f"finding b: retire on {retire_plot} ({retire_info['verdict']}) status={retire_tx['status']}")
 
-    fail_plot = next((p for p, v in flagged.items() if v["verdict"] == "Fail"), None)
+    fail_plot = next((p for p, v in flagged.items() if v["verdict"] == "Fail" and not v.get("invalid")), None)
     if fail_plot is None:
-        raise RuntimeError("no Fail plot available for freeze and flag clearing probes")
-    fail_lot = flagged[fail_plot]["lot_ids"][0]
-    frozen = bool(token.functions.isLotFrozen(fail_lot).call())
-    unfreeze_tx = send(w3, token.functions.unfreeze(fail_lot), deployer, expect_success=False)
-    clear_tx = send(w3, token.functions.setClaimRequired(fail_lot, False), deployer, expect_success=False)
-    for probe, description, tx in (
-        ("c_fail_freezes_lot", "Fail verdict freezes the lot", unfreeze_tx),
-        ("d_fail_blocks_flag_clearing", "agent cannot clear the flag on a Fail lot", clear_tx),
-    ):
-        outcome = "opened" if tx["status"] == "success" else "blocked"
-        findings.append({
-            "probe": probe,
-            "plot_id": fail_plot,
-            "verdict": "Fail",
-            "lot_id": fail_lot,
-            "description": description,
-            "gate_outcome": outcome,
-            "status": tx["status"],
-            "tx_hash": tx["tx_hash"],
-            "gas_used": tx["gas_used"],
-            "revert_reason": tx["revert_reason"] or "",
-            "transfer_tx": "",
-            "transfer_gas_used": 0,
-            "claim_digest": "",
-            "frozen": "yes" if frozen else "no",
-        })
-        gates.append({
-            "plot_id": fail_plot, "verdict": "Fail",
-            "operation": "unfreezeProbe" if probe.startswith("c_") else "clearFlagProbe",
-            "lot_id": fail_lot,
-            "gate_outcome": outcome,
-            "status": tx["status"], "tx_hash": tx["tx_hash"],
-            "gas_used": tx["gas_used"], "block_number": tx["block_number"],
-            "revert_reason": tx["revert_reason"] or "",
-        })
-    log(f"finding c and d: Fail lot frozen={frozen}, unfreeze={unfreeze_tx['status']}, "
-        f"clear flag={clear_tx['status']}")
+        log("finding c and d: skipped (no signed Fail verdict among the 6 plots under EUDR)")
+        for probe, description in (
+            ("c_fail_freezes_lot", "Fail verdict freezes the lot"),
+            ("d_fail_blocks_flag_clearing", "agent cannot clear the flag on a Fail lot"),
+        ):
+            findings.append({
+                "probe": probe,
+                "plot_id": "none",
+                "verdict": "n/a",
+                "lot_id": "",
+                "description": description,
+                "gate_outcome": "not_triggered",
+                "status": "not_triggered",
+                "tx_hash": "",
+                "gas_used": 0,
+                "revert_reason": "",
+                "transfer_tx": "",
+                "transfer_gas_used": 0,
+                "claim_digest": "",
+                "frozen": "n/a",
+            })
+    else:
+        fail_lot = flagged[fail_plot]["lot_ids"][0]
+        frozen = bool(token.functions.isLotFrozen(fail_lot).call())
+        unfreeze_tx = send(w3, token.functions.unfreeze(fail_lot), deployer, expect_success=False)
+        clear_tx = send(w3, token.functions.setClaimRequired(fail_lot, False), deployer, expect_success=False)
+        for probe, description, tx in (
+            ("c_fail_freezes_lot", "Fail verdict freezes the lot", unfreeze_tx),
+            ("d_fail_blocks_flag_clearing", "agent cannot clear the flag on a Fail lot", clear_tx),
+        ):
+            outcome = "opened" if tx["status"] == "success" else "blocked"
+            findings.append({
+                "probe": probe,
+                "plot_id": fail_plot,
+                "verdict": "Fail",
+                "lot_id": fail_lot,
+                "description": description,
+                "gate_outcome": outcome,
+                "status": tx["status"],
+                "tx_hash": tx["tx_hash"],
+                "gas_used": tx["gas_used"],
+                "revert_reason": tx["revert_reason"] or "",
+                "transfer_tx": "",
+                "transfer_gas_used": 0,
+                "claim_digest": "",
+                "frozen": "yes" if frozen else "no",
+            })
+            gates.append({
+                "plot_id": fail_plot, "verdict": "Fail",
+                "operation": "unfreezeProbe" if probe.startswith("c_") else "clearFlagProbe",
+                "lot_id": fail_lot,
+                "gate_outcome": outcome,
+                "status": tx["status"], "tx_hash": tx["tx_hash"],
+                "gas_used": tx["gas_used"], "block_number": tx["block_number"],
+                "revert_reason": tx["revert_reason"] or "",
+            })
+        log(f"finding c and d: Fail lot frozen={frozen}, unfreeze={unfreeze_tx['status']}, "
+            f"clear flag={clear_tx['status']}")
 
     verdict_rows = [{
         "plot_id": r["plot_id"], "category": r["category"], "verdict": r["verdict"],

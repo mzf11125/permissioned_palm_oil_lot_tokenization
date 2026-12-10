@@ -59,7 +59,7 @@ A lot is one batch of palm oil. An \textit{agent} is an authorized account that 
 
 \subsection{Physical Supply Chain Mapping}
 
-Fig. \ref{fig:lifecycle} traces harvest to export. Physical steps (harvest of fresh fruit bunches (FFB), collection ramp, mill extraction to crude palm oil (CPO), and bulking and storage) remain off chain. The on chain token lifecycle enters at Mint from the mill step, then flows through Transfer, Split, Merge, and Retire. Separately, an EUDR geospatial verifier built on Hansen Global Forest Change (GFC) \cite{hansengfc2025} and European Commission Joint Research Centre (JRC) GFC2020 \cite{jrcgfc2020} checks plot polygons and issues Pass, Review, or Fail. Signed Pass or Fail claims go on chain, where a flagged geospatial lot requires an unexpired Pass for Transfer, Split, Merge, and Retire, a Fail verdict freezes the lot, and Review is not accepted on chain.
+Fig. \ref{fig:lifecycle} traces harvest to export. Physical steps (harvest of fresh fruit bunches (FFB), collection ramp, mill extraction to crude palm oil (CPO), and bulking and storage) remain off chain. The on chain token lifecycle enters at Mint from the mill step, then flows through Transfer, Split, Merge, and Retire. Separately, an in repo EUDR geospatial verifier checks Article 9 geolocation validity \cite{eudr2023} and intersects the JRC GFC2020 v4 forest mask at 31 Dec 2020 \cite{jrcgfc2020} with Hansen GFC 2025 v1.13 tree cover loss for 2021 onward \cite{hansengfc2025, hansen2013}. Signed Pass or Fail claims go on chain, where a flagged geospatial lot requires an unexpired Pass for Transfer, Split, Merge, and Retire, a Fail verdict freezes the lot, and Review is not accepted on chain.
 
 \subsection{Lot State Transitions and Mass Conservation}
 
@@ -81,7 +81,7 @@ Any split or merge violating Eq.~\eqref{eq:mass_balance} reverts. For a worked 1
 
 The contract supports two Ethereum Improvement Proposal 712 (EIP-712) \cite{eip712} claim types with separate nonce streams (one time counters per lot blocking replay) and separate storage: generic \textit{ComplianceClaim} records and \textit{GeospatialClaim} verdicts (lot id, plot commitment hash, verdict, ruleset epoch as an integer rule version, expiry, nonce). Following standard oracle patterns for authenticated off chain data \cite{albreiki2020, pasdar2023}, the EUDR geospatial verifier signs a Pass (compliant), Review (manual check), or Fail verdict off chain using Elliptic Curve Digital Signature Algorithm (ECDSA) keys.
 
-Table~\ref{tab:verdict_rules} summarizes the verifier's deterministic rules. Because Hansen GFC 2025 v1.13 detects stand replacement tree cover loss at ~30~m resolution, including oil palm or acacia plantation replanting \cite{hansen2013, hansengfc2025}, the verifier pairs it with the JRC GFC2020 v4 forest baseline \cite{jrcgfc2020} and routes minor overlaps to Review. Protected area tags come from OpenStreetMap under Open Database License (ODbL) 1.0 \cite{osmextract2026}, and planting year from Descals 2024 \cite{descals2024}. A Pass verdict is satellite screening evidence that supports EUDR due diligence, not proof of compliance, since Hansen GFC measures tree cover loss rather than deforestation as EUDR defines it \cite{eudr2023, hansengfc2025, hansen2013, jrcgfc2020} and does not cover the legality requirement \cite{eudr2023}.
+Table~\ref{tab:verdict_rules} summarizes the verifier's deterministic EUDR rules. Under EUDR Article 9, plots above 4~ha require a valid closed WGS84 polygon \cite{eudr2023}. Under Article 2, post 2020 tree cover loss in Hansen GFC 2025 v1.13 (\texttt{lossyear} $\ge 21$, ~30~m resolution) \cite{hansen2013, hansengfc2025} constitutes deforestation only where it intersects the JRC GFC2020 v4 forest mask at 31 Dec 2020 (\texttt{Map} $= 1$, ~10~m resolution) \cite{jrcgfc2020}. Minor intersections below $\max(0.1\text{ ha}, 5\%)$ route to Review. A Pass verdict is satellite screening evidence that supports EUDR due diligence, not proof of compliance, since Hansen GFC measures tree cover loss rather than deforestation as EUDR defines it \cite{eudr2023, hansengfc2025, hansen2013, jrcgfc2020} and does not cover the legality requirement \cite{eudr2023}.
 
 \begin{table}[t]
 \caption{EUDR Geospatial Verifier Rules}
@@ -93,12 +93,10 @@ Table~\ref{tab:verdict_rules} summarizes the verifier's deterministic rules. Bec
 \toprule
 Check & Dataset & Threshold & Outcome \\
 \midrule
-Geometry validity & Plot polygon & $<0.01$~ha or self-cross & Fail (unsigned) \\
-Tree-cover loss & Hansen GFC-2025 \cite{hansengfc2025} & $\ge\max(0.1\text{ ha}, 5\%)$ & Fail \\
-Minor loss & Hansen GFC-2025 \cite{hansengfc2025} & $>0$ and below threshold & Review \\
-Forest / protected & JRC \cite{jrcgfc2020}, OSM \cite{osmextract2026} & Any polygon overlap & Review \\
-Area mismatch & Declared vs. measured & $>42\%$ difference & Review \\
-All checks clear & All layers & No hit or error & Pass \\
+Art. 9 & Polygon & Invalid, $<0.01$~ha, $>4$~ha & Fail (unsigned) \\
+Deforestation & JRC + Hansen $\ge 21$ & $\ge\max(0.1\text{ ha}, 5\%)$ & Fail \\
+Minor overlap & JRC + Hansen $\ge 21$ & $>0$ and $<$ threshold & Review \\
+All clear & JRC + Hansen $\ge 21$ & $0$~ha overlap & Pass \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -202,7 +200,7 @@ Deployed bytecode (delta over ERC-3643) & 18,427 (2,506) bytes \\
 
 All five invariant properties held across 320,000 calls per invariant with 0 reverted calls in both default and strict profiles. Halmos \cite{halmos} passed 47 backend checks plus 4 base checks (bounded verification, narrower than \cite{tolmach2021}). Slither \cite{feist2019} reported 156 findings across 10 entry contracts with 0 High impact (44 Medium, 73 Low, 23 Informational, 16 Optimization). Reentrancy remains possible via ERC-1155 receiver hooks \cite{erc1155}.
 
-In an end-to-end Anvil run on six real Indonesian plots from the EUDR geospatial verifier, the adjacent-to-loss plot returned Pass (opening transfer at 155,703, split 621,318, merge 259,651, and retire 112,540 receipt \texttt{gasUsed}). Both the compliant-000 and protected-baseline plots returned Review (overlap with JRC GFC2020 v4), the two loss plots returned Fail (2021 and 2023 loss, freezing both lots), and the self-intersecting plot was refused before signing. Before the gate fix, a generic claim opened the 2021-loss lot (101,994 gas) and flagged retire succeeded (99,051 gas). After the fix, generic claims (\texttt{GenericClaimNotAllowed}, 31,032 gas) and flagged retire (\texttt{GeospatialClaimRequired}, 47,187 gas) are refused, and Fail freezes block \texttt{unfreeze} and flag clearing.
+In an end-to-end Anvil run on the six real plots through the in repo EUDR verifier (\texttt{script/eudr\_verifier.py}), all five valid plots returned Pass: \texttt{compliant-000} (2.758~ha) and \texttt{protected\_or\_baseline-061} (1.364~ha) had 100\% JRC GFC2020 forest with 0~ha post 2020 loss, while \texttt{non\_compliant-012} (2.220~ha, 2021 loss), \texttt{boundary\_overlap-024} (4.500~ha, 2023 loss), and \texttt{adjacent\_to\_loss-040} (1.874~ha, 0.100~ha 2022 loss) had 0~ha JRC GFC2020 forest so Hansen loss fell outside the 2020 forest baseline. On \texttt{compliant-000}, opening transfer used 155,703, split 621,318, merge 259,651, and retire 112,540 receipt \texttt{gasUsed} (warm subsequent plots: transfer 111,097, retire 95,440). The self intersecting plot (\texttt{invalid\_geometry-052}) failed Article 9 geometry before signing, blocking transfer (68,073 gas), split (43,093), retire (47,187), and merge (43,031). Before the gate fix, a generic claim opened a flagged lot (101,994 gas) and flagged retire succeeded (99,051 gas). After the fix, generic claims (\texttt{GenericClaimNotAllowed}, 31,020 gas) and flagged retire (\texttt{GeospatialClaimRequired}, 47,187 gas) are refused, and while no signed Fail plot occurred in the six plot EUDR run, Fail freezes blocking \texttt{unfreeze} and flag clearing are verified in \texttt{GeospatialGateFixTest}.
 
 \section{Discussion and Conclusion}
 
