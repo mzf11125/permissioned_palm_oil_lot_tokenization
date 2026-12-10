@@ -31,7 +31,7 @@ STEPS = [
     (7, ["Split into", "child lots"], [], ["needs a Pass", "verdict if flagged"], False),
     (8, ["Merge into", "a blend lot"], [], ["needs a Pass", "verdict if flagged"], False),
     (9, ["Freeze"], ["stop movement", "during an", "investigation"], ["on chain"], False),
-    (10, ["Retire"], [], ["export or consume,", "no verdict needed"], False),
+    (10, ["Retire"], [], ["export or consume,", "needs Pass if flagged"], False),
 ]
 
 BW, BH = 93.0, 68.0
@@ -87,7 +87,7 @@ def step_card(x: float, y: float, step: tuple) -> list[str]:
 def main() -> None:
     top_y = 14.0
     bot_y = top_y + BH + 8.0
-    py = bot_y + BH + 14.0
+    py = bot_y + BH + 22.0
     ph = 36.0
     h = py + ph + 2.0
 
@@ -152,20 +152,27 @@ def main() -> None:
             italic=True,
         )
     )
-    s.append(S.arrow(mid5, py - 1.0, mid5, bot_y + BH + 1.5, S.DASH_PATTERN))
+    # Dashed bus from verifier box up to all four gated steps: 6 (bxs[0]), 7 (bxs[1]), 8 (bxs[2]), 10 (bxs[4]).
+    bus_y = bot_y + BH + 7.5
+    s.append(S.hline(mid5, mid5, py, S.INK, 1.2, S.DASH_PATTERN))
+    s.append(f'<line x1="{mid5}" y1="{py - 1.0}" x2="{mid5}" y2="{bus_y}" stroke="{S.INK}" stroke-width="1.2" stroke-dasharray="{S.DASH_PATTERN}"/>')
+    target_xs = [bxs[i] + BW / 2 for i in (0, 1, 2, 4)]
+    s.append(S.hline(min(target_xs), max(target_xs), bus_y, S.INK, 1.2, S.DASH_PATTERN))
+    for tx in target_xs:
+        s.append(S.arrow(tx, bus_y, tx, bot_y + BH + 1.5, S.DASH_PATTERN))
     s.append(
         S.text(
-            mid5 - 6.0,
-            py - 5.0,
-            "Pass verdict needed to move the lot",
+            pcx,
+            bus_y + 10.5,
+            "Pass verdict needed for steps 6, 7, 8, 10",
             S.EDGE_PT,
-            anchor="end",
+            anchor="middle",
             italic=True,
         )
     )
 
     # Legend, left of the verifier box.
-    ly = py - 5.0
+    ly = py - 1.0
     s.append(S.rrect(1.0, ly, 16.0, 10.0, S.FILL_GRAY, S.INK, 1.2, 3.0, S.DASH_PATTERN))
     s.append(
         S.text(

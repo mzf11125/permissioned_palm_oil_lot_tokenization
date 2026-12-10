@@ -38,10 +38,10 @@ PANELS = [
     ),
     (
         "ERC-1400 Partitioned",
-        "Status: Closed Issue (1411)",
+        "Status: Unmerged EIP draft",
         [
             ("State Architecture", ["Partitioned ERC-20", "Labelled partition"]),
-            ("Lot Representation", ["Lots as partition tranches", "Document hashes (1643)"]),
+            ("Lot Representation", ["Lots as partition tranches", "Document hashes"]),
             ("Compliance & Identity", ["Partition transfer check"]),
         ],
         ["Document attachment", "Highest split gas", "Unmerged EIP spec"],

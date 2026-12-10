@@ -82,7 +82,7 @@ def main() -> None:
         S.text(
             34.0,
             by + 11.0,
-            "signed claim: lot id, plot fingerprint,",
+            "signed claim: lot id, plot hash, verdict,",
             S.EDGE_PT,
             italic=True,
         )
@@ -91,7 +91,7 @@ def main() -> None:
         S.text(
             34.0,
             by + 21.0,
-            "verdict, expiry, one time counter",
+            "rule version, expiry, one-time counter",
             S.EDGE_PT,
             italic=True,
         )
@@ -109,16 +109,16 @@ def main() -> None:
     s.append(S.arrow(53.0, ya, 65.0, ya))
     s.append(S.rrect(66.0, ya - 11.0, 30.0, 22.0, S.FILL_WHITE, S.INK, 1.1, 3.0))
     s.append(S.text(81.0, ya + 3.0, "Hash", S.BODY_PT, bold=True, anchor="middle"))
-    s.append(S.text(102.0, ya - 2.0, "Only a fingerprint (hash) of the", S.BODY_PT))
-    s.append(S.text(102.0, ya + 9.0, "plot is stored, no map data on chain", S.BODY_PT))
+    s.append(S.text(102.0, ya - 2.0, "Agent binds plot hash to lot,", S.BODY_PT))
+    s.append(S.text(102.0, ya + 9.0, "no map coordinates stored on chain", S.BODY_PT))
 
     # Step 2
     yb = ya + 29.0
     s.append(badge(13.0, yb, 2))
     s.append(S.rrect(24.0, yb - 12.0, 72.0, 24.0, S.FILL_WHITE, S.INK, 1.1, 3.0))
     s.append(S.text(60.0, yb + 3.0, "Contract checks", S.BODY_PT, bold=True, anchor="middle"))
-    s.append(S.text(102.0, yb - 2.0, "Signature, lot, plot fingerprint,", S.BODY_PT))
-    s.append(S.text(102.0, yb + 9.0, "expiry, and one time counter", S.BODY_PT))
+    s.append(S.text(102.0, yb - 2.0, "Signature, lot, plot binding, verdict,", S.BODY_PT))
+    s.append(S.text(102.0, yb + 9.0, "rule version, expiry, one-time counter", S.BODY_PT))
 
     # Step 3 & 4
     yc = yb + 42.0
@@ -126,13 +126,13 @@ def main() -> None:
     s.append(S.rrect(24.0, yc - 14.0, 56.0, 28.0, S.FILL_GRAY, S.INK, 1.2, 4.0))
     s.append(S.text(52.0, yc + 3.0, "Claim gate", S.BODY_PT, bold=True, anchor="middle"))
 
-    s.append(S.arrow(81.0, yc, 108.0, yc))
-    s.append(S.text(94.5, yc - 5.0, "open", S.EDGE_PT, anchor="middle", italic=True))
+    s.append(S.arrow(81.0, yc, 104.0, yc))
+    s.append(S.text(92.5, yc - 5.0, "Pass", S.EDGE_PT, anchor="middle", italic=True))
 
-    s.append(badge(133.0, yc - 20.0, 4))
-    op_w, op_h = 42.0, 26.0
-    for idx, lab in enumerate(["transfer", "split", "merge"]):
-        ox = 112.0 + idx * (op_w + 5.0)
+    s.append(badge(124.0, yc - 20.0, 4))
+    op_w, op_h = 31.5, 26.0
+    for idx, lab in enumerate(["transfer", "split", "merge", "retire"]):
+        ox = 107.0 + idx * (op_w + 4.0)
         s.append(S.rrect(ox, yc - 13.0, op_w, op_h, S.FILL_WHITE, S.INK, 1.2, 4.0))
         s.append(S.text(ox + op_w / 2, yc + 3.0, lab, S.BODY_PT, anchor="middle"))
 

@@ -23,24 +23,24 @@ All figures below are measured directly from compiled bytecode and Foundry execu
 
 ### Contract Footprint and Deployment (Measured)
 
-* ERC-1155 Baseline: 12,757 bytes deployed bytecode, 11,819 bytes headroom below the 24,576 byte EIP-170 limit, 2,705,553 token deployment gas, 2,705,544 full stack deployment gas, 0 participant onboarding gas, 414 lines of code.
-* ERC-1400 Partitioned: 12,657 bytes deployed bytecode, 11,919 bytes headroom, 2,684,513 token deployment gas, 2,880,731 full stack deployment gas, 26,663 participant onboarding gas, 623 lines of code.
-* ERC-3643 (3643 style, simplified): 15,069 bytes deployed bytecode, 9,507 bytes headroom, 3,236,747 token deployment gas, 3,991,663 full stack deployment gas, 467,360 participant onboarding gas, 815 lines of code.
-* ERC-7518 (7518 style, simplified): 18,176 bytes deployed bytecode, 6,400 bytes headroom, 3,812,175 token deployment gas, 4,698,928 full stack deployment gas, 26,665 participant onboarding gas, 759 lines of code.
+* ERC-1155 Baseline: 13,604 bytes deployed bytecode, 10,972 bytes headroom below the 24,576 byte EIP-170 limit, 2,875,424 token deployment gas, 2,875,415 full stack deployment gas, 0 participant onboarding gas, 465 lines of code.
+* ERC-1400 Partitioned: 13,504 bytes deployed bytecode, 11,072 bytes headroom, 2,854,364 token deployment gas, 3,050,582 full stack deployment gas, 26,663 participant onboarding gas, 674 lines of code.
+* ERC-3643 (3643 style, simplified): 15,921 bytes deployed bytecode, 8,655 bytes headroom, 3,407,623 token deployment gas, 4,162,539 full stack deployment gas, 467,360 participant onboarding gas, 866 lines of code.
+* ERC-7518 (7518 style, simplified): 19,038 bytes deployed bytecode, 5,538 bytes headroom, 3,985,081 token deployment gas, 4,871,834 full stack deployment gas, 26,665 participant onboarding gas, 810 lines of code.
 
 ### Operation Gas Costs in Isolated Transactions (Measured)
 
-* Lot minting (Shape 1: 1000 kg, cold): ERC-1155 required 187,677 gas. ERC-7518 required 196,059 gas. ERC-3643 required 291,286 gas due to identity validation and compliance recording. ERC-1400 required 325,692 gas due to partition mapping.
-* Lot splitting (Shape 1: 1 into 3 lots: 400, 350, 250, cold): ERC-1155 required 359,477 gas. ERC-3643 required 365,035 gas. ERC-7518 required 374,276 gas. ERC-1400 required 642,087 gas due to iterative partition creation.
-* Lot merging (Shape 1: 2 into 1 lot: 600 + 400 into 1000 kg, cold): ERC-1155 required 166,708 gas. ERC-3643 required 178,041 gas. ERC-7518 required 190,066 gas. ERC-1400 required 271,467 gas.
-* Lot retirement (Shape 1: 200 kg consumed, cold): ERC-1155 required 70,529 gas. ERC-1400 required 82,712 gas. ERC-7518 required 85,327 gas. ERC-3643 required 99,539 gas.
-* Lot freezing (cold): ERC-3643 required 49,690 gas. ERC-1400 required 49,712 gas. ERC-1155 required 49,757 gas. ERC-7518 required 73,289 gas due to partition restriction storage and event logging.
-* Lot unfreezing (cold): ERC-1155 required 27,785 gas. ERC-3643 required 27,829 gas. ERC-1400 required 27,852 gas. ERC-7518 required 31,375 gas.
-* Transfer to verified holder (cold): ERC-1155 required 67,800 gas. ERC-7518 required 89,969 gas. ERC-1400 required 118,400 gas. ERC-3643 required 149,429 gas due to dual balance tracking and compliance contract interactions.
-* Transfer to verified holder (warm repeat): ERC-1155 required 48,697 gas. ERC-1400 required 54,930 gas. ERC-7518 required 70,866 gas. ERC-3643 required 85,720 gas.
-* Multi-shape split (Shape 2: 1 into 5 lots of 1000 kg): ERC-1155 required 567,042 gas. ERC-3643 required 569,343 gas. ERC-7518 required 581,841 gas. ERC-1400 required 1,026,721 gas.
-* Multi-shape merge (Shape 2: 3 lots of 1000 kg into 3000 kg): ERC-1155 required 184,277 gas. ERC-3643 required 196,150 gas. ERC-7518 required 216,198 gas. ERC-1400 required 288,219 gas.
-* EIP-712 compliance claim ingestion (cold): Gas cost was uniform across all four standards at approximately 107,500 gas (107,412 to 107,539 gas).
+* Lot minting (Shape 1: 1000 kg, cold): ERC-1155 required 187,677 gas. ERC-7518 required 196,037 gas. ERC-3643 required 291,286 gas due to identity validation and compliance recording. ERC-1400 required 325,692 gas due to partition mapping.
+* Lot splitting (Shape 1: 1 into 3 lots: 400, 350, 250, cold): ERC-1155 required 413,497 gas. ERC-3643 required 419,169 gas. ERC-7518 required 428,274 gas. ERC-1400 required 696,107 gas due to iterative partition creation.
+* Lot merging (Shape 1: 2 into 1 lot: 600 + 400 into 1000 kg, cold): ERC-1155 required 166,730 gas. ERC-3643 required 182,313 gas. ERC-7518 required 190,044 gas. ERC-1400 required 271,467 gas.
+* Lot retirement (Shape 1: 200 kg consumed, cold): ERC-1155 required 74,931 gas. ERC-1400 required 87,114 gas. ERC-7518 required 89,707 gas. ERC-3643 required 103,941 gas.
+* Lot freezing (cold): ERC-1155 required 49,690 gas. ERC-3643 required 49,690 gas. ERC-1400 required 49,712 gas. ERC-7518 required 73,334 gas due to partition restriction storage and event logging.
+* Lot unfreezing (cold): ERC-1400 required 27,785 gas. ERC-1155 required 27,807 gas. ERC-3643 required 27,829 gas. ERC-7518 required 31,375 gas.
+* Transfer to verified holder (cold): ERC-1155 required 69,958 gas. ERC-7518 required 92,105 gas. ERC-1400 required 120,536 gas. ERC-3643 required 151,565 gas due to dual balance tracking and compliance contract interactions.
+* Transfer to verified holder (warm repeat): ERC-1155 required 50,855 gas. ERC-1400 required 57,066 gas. ERC-7518 required 73,002 gas. ERC-3643 required 87,856 gas.
+* Multi-shape split (Shape 2: 1 into 5 lots of 1000 kg): ERC-1155 required 648,171 gas. ERC-3643 required 650,586 gas. ERC-7518 required 662,949 gas. ERC-1400 required 1,107,850 gas.
+* Multi-shape merge (Shape 2: 3 lots of 1000 kg into 3000 kg): ERC-1155 required 184,299 gas. ERC-3643 required 202,558 gas. ERC-7518 required 216,176 gas. ERC-1400 required 288,219 gas.
+* EIP-712 compliance claim ingestion (cold): Gas cost was uniform across all four standards at approximately 109,700 gas (109,646 to 109,762 gas).
 
 ### Assumptions
 

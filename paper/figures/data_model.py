@@ -137,8 +137,8 @@ def main() -> None:
         )
     )
     s.append(S.hline(3.0, W - 3.0, ay + 13.5, S.INK, 0.6))
-    s.append(S.text(5.5, ay + 13.5 + 8.0, "Used counters", S.BODY_PT))
-    s.append(S.text(1.0 + half + 4.5, ay + 13.5 + 8.0, "Holder balances", S.BODY_PT))
+    s.append(S.text(5.5, ay + 13.5 + 8.0, "Nonces, balances", S.BODY_PT))
+    s.append(S.text(1.0 + half + 4.5, ay + 13.5 + 8.0, "Geospatial state & plot", S.BODY_PT))
     s.append(S.vline(1.0 + half, ay + 15.5, ay + ah - 2.0, S.INK, 0.6))
 
     # One straight arrow per claim down to the lot, both labelled "lot id".
@@ -147,10 +147,12 @@ def main() -> None:
         s.append(S.text(ax + 4.0, (y0 + ly) / 2 + 2.5, "lot id", S.EDGE_PT, italic=True))
 
     # Legend.
-    s.append(S.rrect(1.0, gy, 14.0, 10.0, S.FILL_WHITE, S.INK, 1.2, 3.0))
-    s.append(S.text(19.0, gy + 8.0, "on chain", S.BODY_PT))
-    s.append(S.rrect(76.0, gy, 14.0, 10.0, S.FILL_GRAY, S.INK, 1.2, 3.0, S.DASH_PATTERN))
-    s.append(S.text(94.0, gy + 8.0, "signed off chain", S.BODY_PT))
+    s.append(S.rrect(1.0, gy, 12.0, 9.0, S.FILL_WHITE, S.INK, 1.2, 2.5))
+    s.append(S.text(16.0, gy + 7.5, "on chain", S.BODY_PT))
+    s.append(S.rrect(60.0, gy, 12.0, 9.0, S.FILL_GRAY, S.INK, 1.2, 2.5, S.DASH_PATTERN))
+    s.append(S.text(75.0, gy + 7.5, "signed off chain", S.BODY_PT))
+    s.append(S.rrect(144.0, gy, 12.0, 9.0, S.FILL_WHITE, S.INK, 1.2, 2.5, S.DASH_PATTERN))
+    s.append(S.text(159.0, gy + 7.5, "alongside record", S.BODY_PT))
 
     s.append("</svg>")
     S.write_svg_and_pdf(SVG, PDF, s)
