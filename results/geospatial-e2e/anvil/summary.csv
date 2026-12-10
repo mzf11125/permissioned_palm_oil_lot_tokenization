@@ -1,0 +1,7 @@
+plot_id,category,verdict,reason_codes,reason,invalid_geometry,claim_status,gate_outcome
+compliant-000,compliant,Review,protected_area_intersection,Overlaps a protected area or forest baseline (JRC GFC2020 v4 forest (Riau)).,no,reverted,blocked
+non_compliant-012,non_compliant,Fail,high_risk_intersection,Overlaps an area of post-2020 forest loss (Tree-cover loss 2021).,no,reverted,blocked
+boundary_overlap-024,boundary_overlap,Fail,high_risk_intersection,Overlaps an area of post-2020 forest loss (Tree-cover loss 2023).,no,reverted,blocked
+adjacent_to_loss-040,adjacent_to_loss,Pass,,no failing check,no,success,opened
+invalid_geometry-052,invalid_geometry,Fail,"self_intersection,area_too_small,protected_area_intersection","The boundary crosses itself (1 crossing point(s)), like a bow-tie.",yes,not signed,blocked
+protected_or_baseline-061,protected_or_baseline,Review,protected_area_intersection,Overlaps a protected area or forest baseline (JRC GFC2020 v4 forest (Riau)).,no,reverted,blocked

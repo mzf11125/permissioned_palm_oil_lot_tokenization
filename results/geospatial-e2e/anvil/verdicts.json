@@ -1,0 +1,207 @@
+{
+  "verifier": "thesis-paper/prototype createOracle.evaluate",
+  "prototype": "/home/zidan/Documents/Github/thesis-paper/prototype",
+  "corpus": "/home/zidan/Documents/Github/thesis-paper/prototype/data/corpus/corpus.geojson",
+  "layers": "/home/zidan/Documents/Github/thesis-paper/prototype/data/layers",
+  "dataset_epoch": 1,
+  "ruleset_id": "EUDR-ID-HONESTY-1.0.0+YIELD:0xa57f5d7e91b8722bd6f149cc39bd4e4ea3c37096e4b8ba18df6d6adf8e6a3856+FOREST:0x05ceef04554c5b5ae381a0d8edd96eded223fe1551a3f0a052a86593811d6126+LOSS:0xb82a28a376ee9bbc0dadbd4635ec75572928f3c2f71555d2e57f1913b72266a0",
+  "layer_counts": {
+    "post2020Loss": 17283,
+    "forestBaselines": 2646,
+    "protectedAreas": 89,
+    "supportedRegion": 1
+  },
+  "forest_baseline": {
+    "id": "jrc-gfc2020-v4-riau-forest-mask",
+    "version": "JRC GFC2020 v4 (doi 10.2905/JRC.3KATEH8), Riau forest mask aggregated to 0.00075 deg",
+    "sha256": "7d398d3841817a5c671938c016855d4d3edfe99973b779cc2e50693bdaa704ab",
+    "featureCount": 2646
+  },
+  "loss_layer": {
+    "id": "hansen-gfc-2025-v1.13-riau-loss-2021-2025",
+    "version": "GFC-2025-v1.13",
+    "sha256": "900c5f2f5d15df7de76b00a40e7b1486e31b5204a43782799545455386be098d",
+    "featureCount": 17283,
+    "lossYearFrom": 2021,
+    "lossYearTo": 2025
+  },
+  "legality": null,
+  "results": [
+    {
+      "plot_id": "compliant-000",
+      "category": "compliant",
+      "expected_verdict": "Pass",
+      "verdict": "Review",
+      "status": "review",
+      "reason_codes": [
+        "protected_area_intersection"
+      ],
+      "reason": "Overlaps a protected area or forest baseline (JRC GFC2020 v4 forest (Riau)).",
+      "reasons": [
+        {
+          "code": "protected_area_intersection",
+          "label": "Intersects Protected or Forest Baseline Area",
+          "status": "Manual Review Required",
+          "messageEn": "Overlaps a protected area or forest baseline (JRC GFC2020 v4 forest (Riau)).",
+          "inputs": {
+            "overlay": "JRC GFC2020 v4 forest (Riau)",
+            "overlap": true
+          }
+        }
+      ],
+      "invalid_geometry": false,
+      "ruleset_id": "EUDR-ID-HONESTY-1.0.0+YIELD:0xa57f5d7e91b8722bd6f149cc39bd4e4ea3c37096e4b8ba18df6d6adf8e6a3856+FOREST:0x05ceef04554c5b5ae381a0d8edd96eded223fe1551a3f0a052a86593811d6126+LOSS:0xb82a28a376ee9bbc0dadbd4635ec75572928f3c2f71555d2e57f1913b72266a0",
+      "ruleset_epoch": null,
+      "dataset_epoch": 1
+    },
+    {
+      "plot_id": "non_compliant-012",
+      "category": "non_compliant",
+      "expected_verdict": "Fail",
+      "verdict": "Fail",
+      "status": "rejected",
+      "reason_codes": [
+        "high_risk_intersection"
+      ],
+      "reason": "Overlaps an area of post-2020 forest loss (Tree-cover loss 2021).",
+      "reasons": [
+        {
+          "code": "high_risk_intersection",
+          "label": "Intersects Post-2020 Forest Loss",
+          "status": "Potential Land-Cover Change",
+          "messageEn": "Overlaps an area of post-2020 forest loss (Tree-cover loss 2021).",
+          "inputs": {
+            "overlay": "Tree-cover loss 2021",
+            "overlap": true,
+            "overlapHa": 2.22,
+            "overlapPct": 100,
+            "plotHa": 2.22
+          }
+        }
+      ],
+      "invalid_geometry": false,
+      "ruleset_id": "EUDR-ID-HONESTY-1.0.0+YIELD:0xa57f5d7e91b8722bd6f149cc39bd4e4ea3c37096e4b8ba18df6d6adf8e6a3856+FOREST:0x05ceef04554c5b5ae381a0d8edd96eded223fe1551a3f0a052a86593811d6126+LOSS:0xb82a28a376ee9bbc0dadbd4635ec75572928f3c2f71555d2e57f1913b72266a0",
+      "ruleset_epoch": null,
+      "dataset_epoch": 1
+    },
+    {
+      "plot_id": "boundary_overlap-024",
+      "category": "boundary_overlap",
+      "expected_verdict": "Fail",
+      "verdict": "Fail",
+      "status": "rejected",
+      "reason_codes": [
+        "high_risk_intersection"
+      ],
+      "reason": "Overlaps an area of post-2020 forest loss (Tree-cover loss 2023).",
+      "reasons": [
+        {
+          "code": "high_risk_intersection",
+          "label": "Intersects Post-2020 Forest Loss",
+          "status": "Potential Land-Cover Change",
+          "messageEn": "Overlaps an area of post-2020 forest loss (Tree-cover loss 2023).",
+          "inputs": {
+            "overlay": "Tree-cover loss 2023",
+            "overlap": true,
+            "overlapHa": 0.475,
+            "overlapPct": 10.56,
+            "plotHa": 4.5
+          }
+        }
+      ],
+      "invalid_geometry": false,
+      "ruleset_id": "EUDR-ID-HONESTY-1.0.0+YIELD:0xa57f5d7e91b8722bd6f149cc39bd4e4ea3c37096e4b8ba18df6d6adf8e6a3856+FOREST:0x05ceef04554c5b5ae381a0d8edd96eded223fe1551a3f0a052a86593811d6126+LOSS:0xb82a28a376ee9bbc0dadbd4635ec75572928f3c2f71555d2e57f1913b72266a0",
+      "ruleset_epoch": null,
+      "dataset_epoch": 1
+    },
+    {
+      "plot_id": "adjacent_to_loss-040",
+      "category": "adjacent_to_loss",
+      "expected_verdict": "Pass",
+      "verdict": "Pass",
+      "status": "compliant",
+      "reason_codes": [],
+      "reason": "no failing check",
+      "reasons": [],
+      "invalid_geometry": false,
+      "ruleset_id": "EUDR-ID-HONESTY-1.0.0+YIELD:0xa57f5d7e91b8722bd6f149cc39bd4e4ea3c37096e4b8ba18df6d6adf8e6a3856+FOREST:0x05ceef04554c5b5ae381a0d8edd96eded223fe1551a3f0a052a86593811d6126+LOSS:0xb82a28a376ee9bbc0dadbd4635ec75572928f3c2f71555d2e57f1913b72266a0",
+      "ruleset_epoch": null,
+      "dataset_epoch": 1
+    },
+    {
+      "plot_id": "invalid_geometry-052",
+      "category": "invalid_geometry",
+      "expected_verdict": "Fail",
+      "verdict": "Fail",
+      "status": "rejected",
+      "reason_codes": [
+        "self_intersection",
+        "area_too_small",
+        "protected_area_intersection"
+      ],
+      "reason": "The boundary crosses itself (1 crossing point(s)), like a bow-tie.",
+      "reasons": [
+        {
+          "code": "self_intersection",
+          "label": "Self-Intersecting Boundary",
+          "status": "Invalid Topology",
+          "messageEn": "The boundary crosses itself (1 crossing point(s)), like a bow-tie.",
+          "inputs": {
+            "count": 1
+          }
+        },
+        {
+          "code": "area_too_small",
+          "label": "Area Too Small",
+          "status": "Implausible Area",
+          "messageEn": "Measured area 0 ha is below the minimum of 0.01 ha.",
+          "inputs": {
+            "measured": 0,
+            "min": 0.01
+          }
+        },
+        {
+          "code": "protected_area_intersection",
+          "label": "Intersects Protected or Forest Baseline Area",
+          "status": "Manual Review Required",
+          "messageEn": "Overlaps a protected area or forest baseline (JRC GFC2020 v4 forest (Riau)).",
+          "inputs": {
+            "overlay": "JRC GFC2020 v4 forest (Riau)",
+            "overlap": true
+          }
+        }
+      ],
+      "invalid_geometry": true,
+      "ruleset_id": "EUDR-ID-HONESTY-1.0.0+YIELD:0xa57f5d7e91b8722bd6f149cc39bd4e4ea3c37096e4b8ba18df6d6adf8e6a3856+FOREST:0x05ceef04554c5b5ae381a0d8edd96eded223fe1551a3f0a052a86593811d6126+LOSS:0xb82a28a376ee9bbc0dadbd4635ec75572928f3c2f71555d2e57f1913b72266a0",
+      "ruleset_epoch": null,
+      "dataset_epoch": 1
+    },
+    {
+      "plot_id": "protected_or_baseline-061",
+      "category": "protected_or_baseline",
+      "expected_verdict": "Review",
+      "verdict": "Review",
+      "status": "review",
+      "reason_codes": [
+        "protected_area_intersection"
+      ],
+      "reason": "Overlaps a protected area or forest baseline (JRC GFC2020 v4 forest (Riau)).",
+      "reasons": [
+        {
+          "code": "protected_area_intersection",
+          "label": "Intersects Protected or Forest Baseline Area",
+          "status": "Manual Review Required",
+          "messageEn": "Overlaps a protected area or forest baseline (JRC GFC2020 v4 forest (Riau)).",
+          "inputs": {
+            "overlay": "JRC GFC2020 v4 forest (Riau)",
+            "overlap": true
+          }
+        }
+      ],
+      "invalid_geometry": false,
+      "ruleset_id": "EUDR-ID-HONESTY-1.0.0+YIELD:0xa57f5d7e91b8722bd6f149cc39bd4e4ea3c37096e4b8ba18df6d6adf8e6a3856+FOREST:0x05ceef04554c5b5ae381a0d8edd96eded223fe1551a3f0a052a86593811d6126+LOSS:0xb82a28a376ee9bbc0dadbd4635ec75572928f3c2f71555d2e57f1913b72266a0",
+      "ruleset_epoch": null,
+      "dataset_epoch": 1
+    }
+  ]
+}

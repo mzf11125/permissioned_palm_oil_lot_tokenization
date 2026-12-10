@@ -1,0 +1,3 @@
+probe,plot_id,verdict,lot_id,description,gate_outcome,status,tx_hash,gas_used,revert_reason,transfer_tx,transfer_gas_used,claim_digest
+a_non_geospatial_generic_claim,non_compliant-012,Fail,3,generic ComplianceClaim signed by the same verifier key on a flagged lot,opened,success,dbd8a1d3c19b2dcd55755d1cce0ff146e129e03a29fdbc9ffac686a09da1db83,101994,,84c4492cf0fe9b17de5445ceb237766fe739f2caef90e68401d5d6f5c9ded39d,104617,0xc1e75a127b7acd614aa166c9b1688949fa825945ee56030213b56d43b6446624
+b_retire_flagged_lot,compliant-000,Review,1,retire 10 units from a flagged lot with no accepted geospatial claim,n/a (retire has no claim gate),success,96833a04f3169adf34cc4316c53e59f97c09469e394091ddf02576e0f1340667,99051,,,0,
