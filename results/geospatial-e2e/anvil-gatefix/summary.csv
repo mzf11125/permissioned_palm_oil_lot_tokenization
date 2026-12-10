@@ -4,4 +4,4 @@ non_compliant-012,non_compliant,Pass,eudr_clear,No EUDR deforestation: 0.000 ha 
 boundary_overlap-024,boundary_overlap,Pass,eudr_clear,No EUDR deforestation: 0.000 ha JRC 2020 forest; Hansen loss (4.500 ha in [2023]) is outside 2020 forest baseline.,no,success,success,no,opened
 adjacent_to_loss-040,adjacent_to_loss,Pass,eudr_clear,No EUDR deforestation: 0.000 ha JRC 2020 forest; Hansen loss (0.100 ha in [2022]) is outside 2020 forest baseline.,no,success,success,no,opened
 invalid_geometry-052,invalid_geometry,Fail,self_intersection,Article 9 geometry invalid (Self-intersection[101.9860005 0.5289755]).,yes,not signed,reverted,no,blocked
-protected_or_baseline-061,protected_or_baseline,Pass,eudr_clear,No EUDR deforestation: 1.364 ha JRC 2020 forest with 0.000 ha Hansen post-2020 loss.,no,success,success,no,opened
+protected_or_baseline-061,protected_or_baseline,Review,protected_area_intersection,Overlaps OpenStreetMap protected area (Hutan Rizab Bukit Hantu).,no,reverted,reverted,no,blocked

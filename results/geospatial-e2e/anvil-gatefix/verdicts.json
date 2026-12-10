@@ -1,13 +1,14 @@
 {
   "verifier": "script/eudr_verifier.py",
-  "plots_file": "/home/zidan/.cache/tawf-lead/eudr-wt/script/plots.geojson",
+  "plots_file": "script/plots.geojson",
   "dataset_epoch": 1,
-  "ruleset_id": "EUDR-2023-1115-ART2-ART9-V1+JRC:GFC2020-V4(doi:10.2905/JRC.3KATEH8)+HANSEN:GFC-2025-v1.13(lossyear>=2021)",
-  "ruleset_epoch": "0x5dbdf064cabb299bd3de10afc05d3563a597e838a04e5b4762d8cb946f1133e7",
+  "ruleset_id": "EUDR-2023-1115-ART2-ART9-V2+JRC:GFC2020-V4(doi:10.2905/JRC.3KATEH8)+HANSEN:GFC-2025-v1.13(lossyear>=2021)+OSM:PROTECTED(ODbL-1.0)",
+  "ruleset_epoch": "0x3dbdfe17e558b974077bbcd09521b3fdc2af68f3785c5a1f8bc62ba3fe9e44d3",
   "datasets": {
     "jrc_gfc2020_v4": "doi:10.2905/JRC.3KATEH8 (10 m forest mask at 31 Dec 2020)",
     "hansen_gfc_2025_v1_13": "GFC-2025-v1.13 (30 m lossyear >= 2021)",
-    "eudr_art9": "Polygon required for plots > 4.0 ha, valid WGS84 closed ring >= 0.01 ha"
+    "osm_protected": "script/layer_protected.geojson (OpenStreetMap, ODbL 1.0)",
+    "eudr_art9": "Point allowed <= 4.0 ha, polygon required > 4.0 ha, >= 6 decimal places, valid WGS84 >= 0.01 ha"
   },
   "results": [
     {
@@ -32,6 +33,7 @@
             "hansen_loss_years": [],
             "eudr_loss_years": [],
             "art9_polygon_required": false,
+            "protected_area_hit": null,
             "jrc_source": "/vsicurl/https://data.source.coop/epoch/jrc-global-forest-cover-2020/v4/JRC_GFC2020_V4_COG.tif",
             "hansen_source": "/home/zidan/.cache/tawf-lead/geo-tiles/Hansen_GFC-2025-v1.13_lossyear_10N_100E.tif"
           }
@@ -44,9 +46,10 @@
       "hansen_loss_post2020_ha": 0.0,
       "eudr_deforestation_ha": 0.0,
       "eudr_deforestation_pct": 0.0,
+      "protected_area_hit": null,
       "loss_years": [],
-      "ruleset_id": "EUDR-2023-1115-ART2-ART9-V1+JRC:GFC2020-V4(doi:10.2905/JRC.3KATEH8)+HANSEN:GFC-2025-v1.13(lossyear>=2021)",
-      "ruleset_epoch": "0x5dbdf064cabb299bd3de10afc05d3563a597e838a04e5b4762d8cb946f1133e7",
+      "ruleset_id": "EUDR-2023-1115-ART2-ART9-V2+JRC:GFC2020-V4(doi:10.2905/JRC.3KATEH8)+HANSEN:GFC-2025-v1.13(lossyear>=2021)+OSM:PROTECTED(ODbL-1.0)",
+      "ruleset_epoch": "0x3dbdfe17e558b974077bbcd09521b3fdc2af68f3785c5a1f8bc62ba3fe9e44d3",
       "dataset_epoch": 1
     },
     {
@@ -73,6 +76,7 @@
             ],
             "eudr_loss_years": [],
             "art9_polygon_required": false,
+            "protected_area_hit": null,
             "jrc_source": "/vsicurl/https://data.source.coop/epoch/jrc-global-forest-cover-2020/v4/JRC_GFC2020_V4_COG.tif",
             "hansen_source": "/home/zidan/.cache/tawf-lead/geo-tiles/Hansen_GFC-2025-v1.13_lossyear_00N_100E.tif"
           }
@@ -85,11 +89,12 @@
       "hansen_loss_post2020_ha": 2.22,
       "eudr_deforestation_ha": 0.0,
       "eudr_deforestation_pct": 0.0,
+      "protected_area_hit": null,
       "loss_years": [
         2021
       ],
-      "ruleset_id": "EUDR-2023-1115-ART2-ART9-V1+JRC:GFC2020-V4(doi:10.2905/JRC.3KATEH8)+HANSEN:GFC-2025-v1.13(lossyear>=2021)",
-      "ruleset_epoch": "0x5dbdf064cabb299bd3de10afc05d3563a597e838a04e5b4762d8cb946f1133e7",
+      "ruleset_id": "EUDR-2023-1115-ART2-ART9-V2+JRC:GFC2020-V4(doi:10.2905/JRC.3KATEH8)+HANSEN:GFC-2025-v1.13(lossyear>=2021)+OSM:PROTECTED(ODbL-1.0)",
+      "ruleset_epoch": "0x3dbdfe17e558b974077bbcd09521b3fdc2af68f3785c5a1f8bc62ba3fe9e44d3",
       "dataset_epoch": 1
     },
     {
@@ -116,6 +121,7 @@
             ],
             "eudr_loss_years": [],
             "art9_polygon_required": true,
+            "protected_area_hit": null,
             "jrc_source": "/vsicurl/https://data.source.coop/epoch/jrc-global-forest-cover-2020/v4/JRC_GFC2020_V4_COG.tif",
             "hansen_source": "/home/zidan/.cache/tawf-lead/geo-tiles/Hansen_GFC-2025-v1.13_lossyear_10N_100E.tif"
           }
@@ -128,11 +134,12 @@
       "hansen_loss_post2020_ha": 4.5,
       "eudr_deforestation_ha": 0.0,
       "eudr_deforestation_pct": 0.0,
+      "protected_area_hit": null,
       "loss_years": [
         2023
       ],
-      "ruleset_id": "EUDR-2023-1115-ART2-ART9-V1+JRC:GFC2020-V4(doi:10.2905/JRC.3KATEH8)+HANSEN:GFC-2025-v1.13(lossyear>=2021)",
-      "ruleset_epoch": "0x5dbdf064cabb299bd3de10afc05d3563a597e838a04e5b4762d8cb946f1133e7",
+      "ruleset_id": "EUDR-2023-1115-ART2-ART9-V2+JRC:GFC2020-V4(doi:10.2905/JRC.3KATEH8)+HANSEN:GFC-2025-v1.13(lossyear>=2021)+OSM:PROTECTED(ODbL-1.0)",
+      "ruleset_epoch": "0x3dbdfe17e558b974077bbcd09521b3fdc2af68f3785c5a1f8bc62ba3fe9e44d3",
       "dataset_epoch": 1
     },
     {
@@ -159,6 +166,7 @@
             ],
             "eudr_loss_years": [],
             "art9_polygon_required": false,
+            "protected_area_hit": null,
             "jrc_source": "/vsicurl/https://data.source.coop/epoch/jrc-global-forest-cover-2020/v4/JRC_GFC2020_V4_COG.tif",
             "hansen_source": "/home/zidan/.cache/tawf-lead/geo-tiles/Hansen_GFC-2025-v1.13_lossyear_10N_100E.tif"
           }
@@ -171,11 +179,12 @@
       "hansen_loss_post2020_ha": 0.1,
       "eudr_deforestation_ha": 0.0,
       "eudr_deforestation_pct": 0.0,
+      "protected_area_hit": null,
       "loss_years": [
         2022
       ],
-      "ruleset_id": "EUDR-2023-1115-ART2-ART9-V1+JRC:GFC2020-V4(doi:10.2905/JRC.3KATEH8)+HANSEN:GFC-2025-v1.13(lossyear>=2021)",
-      "ruleset_epoch": "0x5dbdf064cabb299bd3de10afc05d3563a597e838a04e5b4762d8cb946f1133e7",
+      "ruleset_id": "EUDR-2023-1115-ART2-ART9-V2+JRC:GFC2020-V4(doi:10.2905/JRC.3KATEH8)+HANSEN:GFC-2025-v1.13(lossyear>=2021)+OSM:PROTECTED(ODbL-1.0)",
+      "ruleset_epoch": "0x3dbdfe17e558b974077bbcd09521b3fdc2af68f3785c5a1f8bc62ba3fe9e44d3",
       "dataset_epoch": 1
     },
     {
@@ -203,24 +212,25 @@
       "hansen_loss_post2020_ha": null,
       "eudr_deforestation_ha": null,
       "eudr_deforestation_pct": null,
+      "protected_area_hit": null,
       "loss_years": [],
-      "ruleset_id": "EUDR-2023-1115-ART2-ART9-V1+JRC:GFC2020-V4(doi:10.2905/JRC.3KATEH8)+HANSEN:GFC-2025-v1.13(lossyear>=2021)",
-      "ruleset_epoch": "0x5dbdf064cabb299bd3de10afc05d3563a597e838a04e5b4762d8cb946f1133e7",
+      "ruleset_id": "EUDR-2023-1115-ART2-ART9-V2+JRC:GFC2020-V4(doi:10.2905/JRC.3KATEH8)+HANSEN:GFC-2025-v1.13(lossyear>=2021)+OSM:PROTECTED(ODbL-1.0)",
+      "ruleset_epoch": "0x3dbdfe17e558b974077bbcd09521b3fdc2af68f3785c5a1f8bc62ba3fe9e44d3",
       "dataset_epoch": 1
     },
     {
       "plot_id": "protected_or_baseline-061",
       "category": "protected_or_baseline",
-      "verdict": "Pass",
-      "status": "compliant",
+      "verdict": "Review",
+      "status": "review",
       "reason_codes": [
-        "eudr_clear"
+        "protected_area_intersection"
       ],
-      "reason": "No EUDR deforestation: 1.364 ha JRC 2020 forest with 0.000 ha Hansen post-2020 loss.",
+      "reason": "Overlaps OpenStreetMap protected area (Hutan Rizab Bukit Hantu).",
       "reasons": [
         {
-          "code": "eudr_clear",
-          "messageEn": "No EUDR deforestation: 1.364 ha JRC 2020 forest with 0.000 ha Hansen post-2020 loss.",
+          "code": "protected_area_intersection",
+          "messageEn": "Overlaps OpenStreetMap protected area (Hutan Rizab Bukit Hantu).",
           "inputs": {
             "plot_ha": 1.364,
             "jrc_forest_2020_ha": 1.364,
@@ -230,6 +240,7 @@
             "hansen_loss_years": [],
             "eudr_loss_years": [],
             "art9_polygon_required": false,
+            "protected_area_hit": "Hutan Rizab Bukit Hantu",
             "jrc_source": "/vsicurl/https://data.source.coop/epoch/jrc-global-forest-cover-2020/v4/JRC_GFC2020_V4_COG.tif",
             "hansen_source": "/home/zidan/.cache/tawf-lead/geo-tiles/Hansen_GFC-2025-v1.13_lossyear_10N_100E.tif"
           }
@@ -242,9 +253,10 @@
       "hansen_loss_post2020_ha": 0.0,
       "eudr_deforestation_ha": 0.0,
       "eudr_deforestation_pct": 0.0,
+      "protected_area_hit": "Hutan Rizab Bukit Hantu",
       "loss_years": [],
-      "ruleset_id": "EUDR-2023-1115-ART2-ART9-V1+JRC:GFC2020-V4(doi:10.2905/JRC.3KATEH8)+HANSEN:GFC-2025-v1.13(lossyear>=2021)",
-      "ruleset_epoch": "0x5dbdf064cabb299bd3de10afc05d3563a597e838a04e5b4762d8cb946f1133e7",
+      "ruleset_id": "EUDR-2023-1115-ART2-ART9-V2+JRC:GFC2020-V4(doi:10.2905/JRC.3KATEH8)+HANSEN:GFC-2025-v1.13(lossyear>=2021)+OSM:PROTECTED(ODbL-1.0)",
+      "ruleset_epoch": "0x3dbdfe17e558b974077bbcd09521b3fdc2af68f3785c5a1f8bc62ba3fe9e44d3",
       "dataset_epoch": 1
     }
   ]

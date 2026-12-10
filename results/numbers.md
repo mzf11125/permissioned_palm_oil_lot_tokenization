@@ -71,17 +71,18 @@ Source: `results/eval/geospatial-claim.txt:39-55`, logged by `eval/test/Geospati
 | main.tex:73, 154, 231 | 10,000 runs, depth 32, 320,000 calls per invariant, 16 functions, 5 properties, 0 reverts | `foundry.toml:12-14`, `results/eval/invariant-fix-claim-gate/default.txt`, `strict.txt` | 10000 / 32 / 320000 / 16 / 5 / 0 | MATCHES |
 | main.tex:231 | 47 backend checks plus 4 base checks (Halmos) | `results/eval/halmos-fix-claim-gate.txt:1099,2198,3300,4399,5490,6579` | 47 + 4 | MATCHES |
 | main.tex:231 | 156 Slither findings, 10 entry contracts, 0 High (44 M, 73 L, 23 I, 16 O) | `results/eval/slither-fix-claim-gate/*.json` | 156 / 10 / 0 High | MATCHES |
-| main.tex:205 | Pass Anvil E2E receipt gas (transfer 155,703, split 621,318, merge 259,651, retire 112,540) | `results/geospatial-e2e/anvil-gatefix/gates.csv:4-7` | 155703 / 621318 / 259651 / 112540 | MATCHES |
-| main.tex:205 | Pre-fix Anvil probes (generic claim 101,994, flagged retire 99,051) | `results/geospatial-e2e/anvil/findings.csv:2-3` | 101994 / 99051 | MATCHES |
-| main.tex:205 | Post-fix Anvil probes (generic claim 31,020, flagged retire 47,187) | `results/geospatial-e2e/anvil-gatefix/findings.csv:2-3` | 31020 / 47187 | MATCHES |
+| main.tex:204 | Pass Anvil E2E receipt gas (transfer 155,703, split 621,318, merge 259,651, retire 112,540) | `results/geospatial-e2e/anvil-gatefix/gates.csv:4-7` | 155703 / 621318 / 259651 / 112540 | MATCHES |
+| main.tex:204 | Pre-fix Anvil probes (generic claim 101,994, flagged retire 99,051) | `results/geospatial-e2e/anvil/findings.csv:2-3` | 101994 / 99051 | MATCHES |
+| main.tex:204 | Post-fix Anvil probes (generic claim 31,032, flagged retire 47,187) | `results/geospatial-e2e/anvil-gatefix/findings.csv:2-3` | 31032 / 47187 | MATCHES |
 
 ## 6. External Verifier Parameters, Illustrative Examples, and Regulatory Figures
 
 | Paper line | Number | Source | Status |
 |---|---|---|---|
 | main.tex:112 | ~30 m Hansen pixel resolution | `hansen2013` (DOI `10.1126/science.1244693`) | EXTERNAL |
-| main.tex:96 | `< 0.01 ha` geometry minimum area, `> 4 ha` polygon requirement | `script/eudr_verifier.py` (`MIN_AREA_HA = 0.01`, `ART9_POLYGON_THRESHOLD_HA = 4.0`) | MATCHES |
+| main.tex:96 | `< 6` decimals, `< 0.01 ha` minimum area, `> 4 ha` polygon requirement (Point allowed `<= 4 ha`) | `script/eudr_verifier.py` (`ART9_MIN_DECIMALS = 6`, `MIN_AREA_HA = 0.01`, `ART9_POLYGON_THRESHOLD_HA = 4.0`) | MATCHES |
 | main.tex:97-98 | `max(0.1 ha, 5%)` material EUDR deforestation threshold | `script/eudr_verifier.py` (`MATERIAL_MIN_HA = 0.1`, `MATERIAL_FRACTION = 0.05`) | MATCHES |
+| main.tex:99 | Any OSM protected area overlap -> Review | `script/eudr_verifier.py` (`script/layer_protected.geojson`) | MATCHES |
 | main.tex:94, 99 | Illustrative loss example (`lambda = 0.05`, 1,000 kg -> 950 kg) and worked 1,000 kg batch (400, 350, 250 kg, 600+400 kg, 200 kg) | Shape 1 in `results/gas.csv:2-5` and illustrative arithmetic | DERIVED / ILLUSTRATIVE |
 | main.tex:36 | EUDR 2023/1115, 31 December 2020, Art. 2(28) (>4 ha, 6 decimal digits) | `eudr2023` | EXTERNAL |
 | main.tex:36 | Regulation 2025/2650, 30 December 2026 and 30 June 2027, Art. 38(2) | `reg20252650` | EXTERNAL |

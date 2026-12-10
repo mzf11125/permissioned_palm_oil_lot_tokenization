@@ -2,12 +2,12 @@
   "network": "anvil",
   "chain_id": 31337,
   "contracts": {
-    "IdentityRegistry": "0x2B0d36FACD61B71CC05ab8F3D2355ec3631C0dd5",
-    "Compliance": "0xfbC22278A96299D91d41C453234d97b4F5Eb9B2d",
-    "OnchainIDInvestorA": "0x46b142DD1E924FAb83eCc3c08e4D46E82f005e0E",
-    "OnchainIDInvestorB": "0xC9a43158891282A2B1475592D5719c001986Aaec",
-    "GeospatialClaimToken": "0x1c85638e118b37167e9298c2268758e058DdfDA0"
+    "IdentityRegistry": "0x66F625B8c4c635af8b74ECe2d7eD0D58b4af3C3d",
+    "Compliance": "0x8bCe54ff8aB45CB075b044AE117b8fD91F9351aB",
+    "OnchainIDInvestorA": "0x74Cf9087AD26D541930BaC724B7ab21bA8F00a27",
+    "OnchainIDInvestorB": "0xefAB0Beb0A557E452b398035eA964948c750b2Fd",
+    "GeospatialClaimToken": "0xaca81583840B1bf2dDF6CDe824ada250C1936B4D"
   },
   "verifier_address": "0xe059cA0EDd3cf8391090Eb59008c2070aCCD51A4",
-  "created_at": "2026-12-10T15:48:05.458186+00:00"
+  "created_at": "2026-12-10T16:58:52.926766+00:00"
 }

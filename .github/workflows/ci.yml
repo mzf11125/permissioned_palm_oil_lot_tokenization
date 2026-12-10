@@ -108,6 +108,23 @@ jobs:
           echo "main.pdf has $pages pages"
           test "$pages" -le 6
 
+  eudr-verifier:
+    name: EUDR verifier tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python geospatial test dependencies
+        run: python3 -m pip install --no-cache-dir rasterio shapely pyproj numpy pycryptodome
+
+      - name: Run EUDR verifier unit tests
+        run: python3 -m unittest -v tests/test_eudr_verifier.py
+
       - name: Check anonymous PDF has no identifying strings
         working-directory: paper
         run: |

@@ -164,7 +164,7 @@ def main() -> None:
         S.text(
             vcx,
             ry + 13.0,
-            "EUDR geospatial verifier (outside this paper)",
+            "EUDR geospatial verifier (in repo, off chain)",
             S.TITLE_PT,
             bold=True,
             anchor="middle",
@@ -174,7 +174,7 @@ def main() -> None:
         S.text(
             vcx,
             ry + 24.5,
-            "Checks plots: Hansen GFC, JRC GFC2020, OSM, Descals 2024",
+            "Checks plots: JRC GFC2020, Hansen GFC, OSM",
             S.BODY_PT,
             anchor="middle",
         )
@@ -189,7 +189,6 @@ def main() -> None:
             italic=True,
         )
     )
-    # Wait: no semicolon in labels! Replace semicolon in line above!
 
     # One clean dashed arrow from verifier box up to the gate banner
     s.append(S.arrow(vcx, ry - 0.5, vcx, gy + gh + 1.5, S.DASH_PATTERN))
