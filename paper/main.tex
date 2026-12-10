@@ -33,7 +33,7 @@ Blockchain, tokenization, palm oil, EU Deforestation Regulation, supply chain tr
 
 \section{Introduction}
 
-Palm oil passes through mills, terminals, and refiners, so mixing obscures where each batch came from. The European Union (EU) Deforestation Regulation 2023/1115 (EUDR) requires deforestation-free production after 31 December 2020, legal land use, and plot geolocation with at least six decimal digits and polygons above 4~ha under Article 2(28) \cite{eudr2023, pratamevia2025, palevi2026, kothke2023}. Regulation (EU) 2025/2650 sets application dates of 30 December 2026 for large and medium operators and 30 June 2027 for micro and small undertakings \cite{reg20252650}. The Roundtable on Sustainable Palm Oil (RSPO) scheme adds chain of custody models \cite{rspo2020}. Custody records are not the geospatial evidence that establishes plot compliance.
+Palm oil passes through mills, terminals, and refiners, so mixing obscures where each batch came from. The European Union (EU) Deforestation Regulation 2023/1115 (EUDR) requires deforestation-free production after 31 December 2020 and legal land use \cite{eudr2023, pratamevia2025, palevi2026, kothke2023}. Under Article 2(28) of Regulation (EU) 2023/1115, plots above 4~ha require polygons with at least six decimal digits \cite{eudr2023}. Regulation (EU) 2025/2650 sets application dates of 30 December 2026 for large and medium operators and 30 June 2027 for micro and small undertakings per Article 38(2) as amended \cite{reg20252650}. The Roundtable on Sustainable Palm Oil (RSPO) scheme adds chain of custody models \cite{rspo2020}. Custody records are not the geospatial evidence that establishes plot compliance.
 
 \begin{table*}[t]
 \centering
@@ -58,7 +58,7 @@ EU buyers, exporters, mills, traders, refiners, smallholders, and regulators eac
 
 Blockchain traceability has been proposed for agri food \cite{dossantos2021, yao2022, marchese2022, astuti2023, ellahi2023} and palm oil \cite{adisetya2024, falgenti2022, afrianto2022, afrianto2025}, including green bond financing in Malaysia \cite{tee2025} and greenhouse gas accounting \cite{elhathat2023}. Surveys cover asset tokenization \cite{luo2026} and real estate tokenization \cite{alhumaimeedy2026}.
 
-Fig. \ref{fig:standards} summarizes the four designs: ERC-1155 is a multi token standard, ERC-1400 a partitioned security token, ERC-3643 a permissioned identity gated token, and ERC-7518 a partitioned security token with dynamic compliance rules and optional signed vouchers. We build the gate on the ERC-3643 style design provisionally, for its identity gating semantics only. A conformant ERC-3643 deployment needs one contract per lot or a wrapper \cite{erc3643}, but our prototype, an ERC-20 plus a lot ledger, uses an internal ledger. Its higher registration gas is a small fraction of typical ledger operations, so the real onboarding burden for smallholders (41\% of Indonesian oil palm area \cite{ostfeld2024}) is the identity checks, which this paper does not measure.
+Fig. \ref{fig:standards} summarizes the four designs: ERC-1155 is a multi token standard, ERC-1400 a partitioned security token, ERC-3643 a permissioned identity gated token, and ERC-7518 a partitioned security token with dynamic compliance rules and optional signed vouchers. We build the gate on the ERC-3643 style design provisionally, for its identity gating semantics only. A conformant ERC-3643 deployment needs one contract per lot or a wrapper \cite{erc3643}, but our prototype, an ERC-20 plus a lot ledger, uses an internal ledger. Its onboarding cost (467,360 gas in test) is 17.5 times that of ERC-1400 and ERC-7518 style (Table~\ref{tab:deploy}), while the real onboarding burden for smallholders (who produce 41\% of Indonesian palm oil \cite{ostfeld2024}) is the identity checks, which this paper does not measure.
 
 We see three gaps. Token standards have not been compared for physical commodity lots in the peer-reviewed literature we searched. Searching OpenAlex and Crossref on 30 November 2026 (14 queries, 213 peer-reviewed records, grey literature not searched), we found no comparison of these token designs on palm oil batches, and gas, deployment cost, and conservation rules remain unmeasured under one commodity workload.
 
@@ -235,7 +235,7 @@ ERC-3643 style uses an internal ledger over ERC-20 \cite{eip20} because the refe
 
 \subsection{Cost of Registering a Participant}
 
-Registration cost is measured in test (Table \ref{tab:deploy}), and one ERC-3643 style identity claim step alone costs 119,950 gas. The real onboarding cost for smallholders, who manage 41\% of Indonesian oil palm area \cite{ostfeld2024}, is the unmeasured identity checks.
+Registration cost is measured in test (Table \ref{tab:deploy}), and one ERC-3643 style identity claim step alone costs 119,950 gas. The real onboarding cost for smallholders, who produce 41\% of Indonesian palm oil \cite{ostfeld2024}, is the unmeasured identity checks.
 
 Registration is free on ERC-1155, similar on ERC-1400 and ERC-7518 style, and 11 to 17 times costlier in gas on ERC-3643 style (573,656 vs. 52,554 isolated, 467,360 vs. 26,665 in test).
 
