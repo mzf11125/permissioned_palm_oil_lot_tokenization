@@ -87,9 +87,9 @@
 <text x="47.5" y="120.5" text-anchor="middle" font-family="TeX Gyre Termes, Nimbus Roman, Liberation Serif, Times New Roman, serif" font-size="8.5" font-style="italic" fill="#000000">export or consume,</text>
 <text x="47.5" y="129.3" text-anchor="middle" font-family="TeX Gyre Termes, Nimbus Roman, Liberation Serif, Times New Roman, serif" font-size="8.5" font-style="italic" fill="#000000">no verdict needed</text>
 <rect x="265.0" y="172.0" width="250.0" height="36.0" rx="5.0" fill="#e6e6e6" stroke="#000000" stroke-width="1.5" stroke-dasharray="4 3"/>
-<text x="390.0" y="183.0" text-anchor="middle" font-family="TeX Gyre Termes, Nimbus Roman, Liberation Serif, Times New Roman, serif" font-size="10.0" font-weight="bold" fill="#000000">Geospatial layer: an external verifier</text>
+<text x="390.0" y="183.0" text-anchor="middle" font-family="TeX Gyre Termes, Nimbus Roman, Liberation Serif, Times New Roman, serif" font-size="10.0" font-weight="bold" fill="#000000">Geospatial layer: companion verifier</text>
 <text x="390.0" y="193.0" text-anchor="middle" font-family="TeX Gyre Termes, Nimbus Roman, Liberation Serif, Times New Roman, serif" font-size="9.0" fill="#000000">checks the plots and signs a Pass or Fail verdict</text>
-<text x="390.0" y="202.0" text-anchor="middle" font-family="TeX Gyre Termes, Nimbus Roman, Liberation Serif, Times New Roman, serif" font-size="8.5" font-style="italic" fill="#000000">not done by this paper</text>
+<text x="390.0" y="202.0" text-anchor="middle" font-family="TeX Gyre Termes, Nimbus Roman, Liberation Serif, Times New Roman, serif" font-size="8.5" font-style="italic" fill="#000000">Hansen GFC, JRC GFC2020, OSM, Descals 2024</text>
 <line x1="468.5" y1="171.0" x2="468.5" y2="159.5" stroke="#000000" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#head)"/>
 <text x="462.5" y="167.0" text-anchor="end" font-family="TeX Gyre Termes, Nimbus Roman, Liberation Serif, Times New Roman, serif" font-size="8.5" font-style="italic" fill="#000000">Pass verdict needed to move the lot</text>
 <rect x="1.0" y="167.0" width="16.0" height="10.0" rx="3.0" fill="#e6e6e6" stroke="#000000" stroke-width="1.2" stroke-dasharray="4 3"/>
@@ -97,5 +97,5 @@
 <rect x="1.0" y="180.5" width="16.0" height="10.0" rx="3.0" fill="#ffffff" stroke="#000000" stroke-width="1.2"/>
 <text x="22.0" y="188.5" text-anchor="start" font-family="TeX Gyre Termes, Nimbus Roman, Liberation Serif, Times New Roman, serif" font-size="9.0" fill="#000000">recorded on the blockchain</text>
 <line x1="1.0" y1="199.0" x2="20.0" y2="199.0" stroke="#000000" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#head)"/>
-<text x="25.0" y="202.0" text-anchor="start" font-family="TeX Gyre Termes, Nimbus Roman, Liberation Serif, Times New Roman, serif" font-size="9.0" fill="#000000">dashed arrow: signed verdict from the external verifier</text>
+<text x="25.0" y="202.0" text-anchor="start" font-family="TeX Gyre Termes, Nimbus Roman, Liberation Serif, Times New Roman, serif" font-size="9.0" fill="#000000">dashed arrow: signed verdict from companion verifier</text>
 </svg>
