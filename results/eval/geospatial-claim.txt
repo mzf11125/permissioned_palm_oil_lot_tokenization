@@ -1,4 +1,7 @@
-Bounded token layer measurements for signed geospatial verdict binding (5 Dec 2026)
+Bounded token layer measurements for signed geospatial verdict binding (10 Dec 2026)
+Claim gate fix rerun: Fail verdicts are recorded and freeze the lot, generic claims cannot open a
+flagged geospatial lot or overwrite a stored Pass, binding is pinned after a verdict, and retire of
+a flagged lot needs the same valid Pass. Both gated and ungated baselines are reported below.
 This is not an audit. The geospatial verification layer, its zero knowledge proof, spatial verdict
 engine and JRC, Hansen and Descals evaluation are prior work. This file measures only the token
 layer and the binding of external signed verdicts to ERC-3643 lot identifiers.
@@ -6,9 +9,12 @@ layer and the binding of external signed verdicts to ERC-3643 lot identifiers.
 Commands (from repo root):
   python3 script/geospatial_commit.py
   FOUNDRY_CONFIG=eval/foundry.toml forge build
-  FOUNDRY_CONFIG=eval/foundry.toml forge test --match-contract GeospatialClaimTest -vv
+  FOUNDRY_CONFIG=eval/foundry.toml forge test --match-contract 'Geospatial' -vv
   FOUNDRY_CONFIG=eval/foundry.toml forge test
   forge test
+  python3 script/run_benchmarks.py
+  python3 eval/gas_isolated.py
+  python3 eval/onboarding_gas.py
 
 Plot commitments
 Input: thesis-paper/prototype/data/corpus/corpus.geojson, read only, six real plots.
@@ -29,33 +35,46 @@ Verdict values used in the token tests are signer inputs, not new geospatial res
 categories above identify the source polygons only.
 
 Gas (callee side frame gas from vm.lastCallGas, excludes 21,000 intrinsic and calldata cost)
-  metric                              gas
-  acceptGeospatialClaimCold           90973
-  acceptGeospatialClaimWarm            9373
-  transferLotGateDisabled             13620
-  transferLotGateEnabled              13605
-  splitWithClaimGate                 332221
-  mergeWithClaimGate                 177593
-The transfer gate comparison uses the same warmed lot with only claimRequired toggled, so the
-difference is the cost of reading the stored claim fields. Split and merge measurements use lots
-whose claimRequired is set and whose signed claim has been accepted.
+  metric                        after fix   before fix
+  acceptGeospatialClaimCold       178528        90973
+  acceptGeospatialClaimWarm         11186         9373
+  transferLotGateDisabled           13488        13620
+  transferLotGateEnabled            14085        13605
+  splitWithClaimGate               560254       332221
+  splitWithoutClaimGate            253257            n/a
+  mergeWithClaimGate               178727       177593
+  mergeWithoutClaimGate            116556            n/a
+The ungated baselines now use separate lots with no plot binding and no flag. A flagged lot with a
+stored geospatial claim can no longer have its flag cleared, so the old toggle based comparison is
+not possible after the fix. Gated split and merge lots carry a signed Pass for their bound plot.
+A second Pass with a higher ruleset epoch replaces the first in the warm measurement.
 
 Bytecode (deployed, solc 0.8.24, eval profile, optimizer 200 runs)
-  GeospatialClaimToken  16585 bytes
-  ERC3643LotToken       15069 bytes
-  delta                  1516 bytes
+  GeospatialClaimToken  18427 bytes
+  ERC3643LotToken       15921 bytes
+  delta                  2506 bytes
   EIP-170 limit         24576 bytes
 
 Tests
   GeospatialClaimTest        9 passed, 0 failed
     acceptance, transfer enforcement, split and merge enforcement, expiry, nonce replay,
-    invalid signature, wrong plot binding, wrong lot binding, verdict must pass, commitment match,
-    gas measurement
-  Eval suite                 105 passed, 0 failed (11 suites, was 96 before this module)
+    invalid signature, wrong plot binding, wrong lot binding, Fail recorded and freeze lifted,
+    commitment match, gated and ungated gas measurement
+  GeospatialGateFixTest      9 passed, 0 failed
+    generic claim refused on a flagged geospatial lot, generic nonce cannot preempt a verdict,
+    generic claim cannot overwrite a Pass, Fail freezes four operations and locks the flag,
+    freeze lift needs a newer Pass for the same plot and higher epoch, rebind refused after a
+    verdict, stale plot claim refused before a verdict, flagged retire needs a Pass,
+    split children inherit the binding, unflagged lots keep the legacy behaviour
+  Eval suite                 114 passed, 0 failed (12 suites, was 105 before this fix)
   Shipped suite              103 passed, 0 failed (unchanged)
+  Invariants                 16 passed per profile, 10,000 runs and 320,000 calls per property,
+                             0 reverted calls in both default and strict fail_on_revert profiles
+  Halmos                     47 backend checks plus 4 base checks passed, 0 failed
+  Slither 0.11.5            156 results across 10 entry contracts, no High impact findings
 
 Limits
   No on chain geometry, zero knowledge proof, verdict engine or geospatial evaluation. No thesis
   figures, tables or measured geospatial results are reproduced here. One holder and one recipient,
-  fixed issuer key, one epoch identifier, one signature scheme, no operator transfers, no batch
-  claims, no expiry refresh beyond a second signed claim, no reentrancy, no audit.
+  fixed issuer key, one signature scheme, two ruleset epochs in the gas and lift tests, no
+  operator transfers, no batch claims, no reentrancy, no audit.

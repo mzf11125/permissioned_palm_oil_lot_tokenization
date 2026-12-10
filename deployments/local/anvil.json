@@ -1,18 +1,18 @@
 {
-  "block": 10,
+  "block": 86,
   "chain_id": 31337,
-  "commit_hash": "7b95636770dc1d8d0af6c27690b399188d1fe446",
+  "commit_hash": "16647ff00f2cb4f83cc75f4cbd9653aefe401c11",
   "compiler_version": "0.8.24",
   "compliance_owner": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
   "contracts": {
     "Compliance": "0x71C95911E9a5D330f4D621842EC243EE1343292e",
     "ComplianceVoucherValidator": "0x712516e61C8B383dF4A63CFe83d7701Bce54B03e",
-    "ERC1155LotToken": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
-    "ERC1400LotToken": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+    "ERC1155LotToken": "0x8198f5d8F8CfFE8f9C413d98a0A55aEB8ab9FbB7",
+    "ERC1400LotToken": "0x0355B7B8cb128fA5692729Ab3AAa199C1753f726",
     "ERC1400TokensValidator": "0x948B3c65b89DF0B4894ABE91E6D02FE579834F8F",
-    "ERC3643LotToken": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
-    "ERC7518LotToken": "0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9",
-    "GeospatialClaimToken": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
+    "ERC3643LotToken": "0x202CCe504e04bEd6fC0521238dDf04Bc9E8E15aB",
+    "ERC7518LotToken": "0x172076E0166D1F9Cc711C77Adf8488051744980C",
+    "GeospatialClaimToken": "0xf4B146FbA71F41E0592668ffbF264F1D186b2Ca8",
     "IdentityRegistry": "0x8464135c8F25Da09e49BC8782676a84730C318bC",
     "OnchainIDAgent": "0xC6bA8C3233eCF65B761049ef63466945c362EdD2",
     "OnchainIDInvestorA": "0xbCF26943C0197d2eE0E5D05c716Be60cc2761508",
@@ -20,8 +20,8 @@
   },
   "deployer": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
   "network": "anvil",
-  "primary_deploy_gas_used": 3515042,
-  "primary_deploy_tx": "0x7343f15d6e5dea8380db839be395557e135022e6617d87c2a5479261d1fd6629",
+  "primary_deploy_gas_used": 3699291,
+  "primary_deploy_tx": "0xb114df21484561f9f555c56328369220cf80d8f680600d12d128dcb8b232f7c2",
   "roles": {
     "admin": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
     "agent": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
@@ -31,16 +31,16 @@
     "issuer": "0x90F79bf6EB2c4f870365E785982E1f101E93b906"
   },
   "tx_hashes": {
-    "Compliance": "0x55b61a6a440a467eb94ca105e720e762e4e606321d71d06246b51ab1114e4057",
-    "ComplianceVoucherValidator": "0x6d3dbeb52cb9499d518706c75f41c4a2efed40db9605c662e9469d2f1aa9b364",
-    "ERC1155LotToken": "0xbffb9f8b5444c21b348911b7c2227f24fb1b5350ce24fa533c73824d584a9015",
-    "ERC1400LotToken": "0x53475f9b483270364578b0fd81ef1414f985a383b4d7111c48e074c8bad39538",
-    "ERC1400TokensValidator": "0x153eda74d9173aed76ba7e54934483f5888881a2e390fdd50437af71621d75fa",
-    "ERC3643LotToken": "0x7343f15d6e5dea8380db839be395557e135022e6617d87c2a5479261d1fd6629",
-    "ERC7518LotToken": "0x5c7af94279299c2b70e19d8ac4ddb2646634e8544579cbae97d78439bca51dbd",
-    "GeospatialClaimToken": "0x8c304cee3d63c40e55bac7724bee693889fc959cf41da3777ecf33641230556f",
-    "IdentityRegistry": "0x402e8ec2d3070b6ab0c739511d5fdd8136ada0269507a8a13db00b3f925a7717",
-    "OnchainID": "0xdf6eb6f8d2a5b2d8cf8c308c8ec1b8841d212123c14c73556b7f289f74c9fed4"
+    "Compliance": "0x1a6f4963e0bfecb03aafea51f5d762c4f0d342db798939057ecf8c125442d1e5",
+    "ComplianceVoucherValidator": "0xf9d1a9f0f94c52695cab6b8678ae0b60f7a36922f59b5557cc0e394bb1708c9b",
+    "ERC1155LotToken": "0x6204be3ff8f1d5d1d4a412505ea229493c4103d83fb9fcb96fc6feb75c81f121",
+    "ERC1400LotToken": "0xf15748dca42424d7b5d43c9f4770479e1ead4b2b63b61f5480cd61395710d7f7",
+    "ERC1400TokensValidator": "0xf46561219d5d30110b918ce2218305dfaba1aeefa0afc13baff4d6e3ac5c082b",
+    "ERC3643LotToken": "0xb114df21484561f9f555c56328369220cf80d8f680600d12d128dcb8b232f7c2",
+    "ERC7518LotToken": "0x52f4644bb34d5035a763d99c99ebbf508eadc5ab41ea231cff9558564d5ecb07",
+    "GeospatialClaimToken": "0x2f88bee41b7b7a8f44191fd02225861fc7ddc5f45adc6327be0f528203b3ef0d",
+    "IdentityRegistry": "0x82a57df181e4d14c6aebcc29fad755fd07d86b5faff0f76137f031bfaf7882a4",
+    "OnchainID": "0xedbe0c65f14094696507b80ed2ea09e8739a293156c57e5f051378457ebb40c6"
   },
   "verification": "forge script --verify populates explorer entries"
 }

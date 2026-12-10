@@ -46,6 +46,13 @@ interface ILotToken {
     error ComplianceClaimRequired(uint256 lotId);
     error InvalidNonce(uint256 expected, uint256 actual);
     error Unauthorized();
+    error GeospatialClaimRequired(uint256 lotId);
+    error GeospatialClaimPlotMismatch(uint256 lotId, bytes32 expected, bytes32 actual);
+    error FailVerdictActive(uint256 lotId);
+    error GeospatialClaimActive(uint256 lotId);
+    error GenericClaimNotAllowed(uint256 lotId);
+    error PlotAlreadyClaimed(uint256 lotId);
+    error RulesetEpochNotHigher(uint256 lotId, bytes32 current, bytes32 incoming);
 
     /**
      * @notice Mints a new palm oil lot with physical mass and cryptographic origin hash.

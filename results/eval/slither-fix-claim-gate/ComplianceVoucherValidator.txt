@@ -1,0 +1,25 @@
+'forge clean' running (wd: /tmp/opencode/palm-claim-gate)
+'forge config --json' running
+'forge build --build-info src/standards/erc7518/ComplianceVoucherValidator.sol' running (wd: /tmp/opencode/palm-claim-gate)
+INFO:Detectors:
+Detector: missing-zero-check
+ComplianceVoucherValidator.constructor(address)._complianceSigner (src/standards/erc7518/ComplianceVoucherValidator.sol#37) lacks a zero-check on :
+		- complianceSigner = _complianceSigner (src/standards/erc7518/ComplianceVoucherValidator.sol#39)
+ComplianceVoucherValidator.setComplianceSigner(address)._signer (src/standards/erc7518/ComplianceVoucherValidator.sol#47) lacks a zero-check on :
+		- complianceSigner = _signer (src/standards/erc7518/ComplianceVoucherValidator.sol#48)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#missing-zero-address-validation
+INFO:Detectors:
+Detector: timestamp
+ComplianceVoucherValidator.verifyVoucher(address,address,address,uint256,uint256,bytes) (src/standards/erc7518/ComplianceVoucherValidator.sol#67-106) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp > validUntil (src/standards/erc7518/ComplianceVoucherValidator.sol#96)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+INFO:Detectors:
+Detector: naming-convention
+Parameter ComplianceVoucherValidator.setComplianceSigner(address)._signer (src/standards/erc7518/ComplianceVoucherValidator.sol#47) is not in mixedCase
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#conformance-to-solidity-naming-conventions
+INFO:Detectors:
+Detector: immutable-states
+ComplianceVoucherValidator.owner (src/standards/erc7518/ComplianceVoucherValidator.sol#14) should be immutable 
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#state-variables-that-could-be-declared-immutable
+INFO:Slither:src/standards/erc7518/ComplianceVoucherValidator.sol analyzed (12 contracts with 101 detectors), 5 result(s) found

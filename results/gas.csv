@@ -1,21 +1,21 @@
 Operation,ERC1155,ERC1400,ERC3643,ERC7518
-"mintLot (Shape 1: 1000 kg, cold)",187677,325692,291286,196059
-"split (Shape 1: 1 -> 3 child lots: 400, 350, 250, cold)",359477,642087,365035,374276
-"merge (Shape 1: 2 lots: 600 + 400 -> 1000 kg, cold)",166708,271467,178041,190066
-"retire (Shape 1: 200 kg consumed, cold)",70529,82712,99539,85327
-"freeze (lot immobilisation, cold)",49757,49712,49690,73289
-"unfreeze (lot reactivation, cold)",27785,27852,27829,31375
-"transferLot (to verified holder, cold)",67800,118400,149429,89969
-"acceptSignedClaim (EIP-712 compliance claim, cold)",107423,107504,107412,107539
-mintLot (Shape 1: warm repeat),146971,250786,173988,155353
-split (Shape 1: warm repeat),359462,642072,365020,374261
-merge (Shape 1: warm repeat),166699,271458,178032,190057
-retire (Shape 1: warm repeat),53429,65612,82439,68227
-freeze (warm repeat),49757,49712,49690,73289
-unfreeze (warm repeat),27785,27852,27829,31375
-transferLot (warm repeat),48697,54930,85720,70866
-acceptSignedClaim (warm repeat),102901,102958,102889,103004
-split (Shape 2: 1 -> 5 child lots of 1000 kg),567042,1026721,569343,581841
-merge (Shape 2: 3 lots of 1000 kg -> 3000 kg),184277,288219,196150,216198
-split (Shape 3: 1 -> 2 child lots of 5000 kg),256222,450296,263407,271021
-merge (Shape 3: 4 lots of 2500 kg -> 10000 kg),201569,304693,213980,242052
+"mintLot (Shape 1: 1000 kg, cold)",187677,325692,291286,196037
+"split (Shape 1: 1 -> 3 child lots: 400, 350, 250, cold)",413497,696107,419169,428274
+"merge (Shape 1: 2 lots: 600 + 400 -> 1000 kg, cold)",166730,271467,182313,190044
+"retire (Shape 1: 200 kg consumed, cold)",74931,87114,103941,89707
+"freeze (lot immobilisation, cold)",49690,49712,49690,73334
+"unfreeze (lot reactivation, cold)",27807,27785,27829,31375
+"transferLot (to verified holder, cold)",69958,120536,151565,92105
+"acceptSignedClaim (EIP-712 compliance claim, cold)",109646,109705,109745,109762
+mintLot (Shape 1: warm repeat),146971,250786,173988,155331
+split (Shape 1: warm repeat),413482,696092,419154,428259
+merge (Shape 1: warm repeat),166721,271458,182304,190035
+retire (Shape 1: warm repeat),57831,70014,86841,72607
+freeze (warm repeat),49690,49712,49690,73334
+unfreeze (warm repeat),27807,27785,27829,31375
+transferLot (warm repeat),50855,57066,87856,73002
+acceptSignedClaim (warm repeat),105124,105159,105222,105227
+split (Shape 2: 1 -> 5 child lots of 1000 kg),648171,1107850,650586,662949
+merge (Shape 2: 3 lots of 1000 kg -> 3000 kg),184299,288219,202558,216176
+split (Shape 3: 1 -> 2 child lots of 5000 kg),296688,490762,303987,311465
+merge (Shape 3: 4 lots of 2500 kg -> 10000 kg),201591,304693,222524,242030

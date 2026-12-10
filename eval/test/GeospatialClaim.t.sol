@@ -24,6 +24,7 @@ contract GeospatialClaimTest is Test {
     bytes32 internal constant EPOCH = keccak256("jrc-hansen-descals-epoch");
     bytes32 internal constant VERDICT_PASS = keccak256("Pass");
     bytes32 internal constant VERDICT_FAIL = keccak256("Fail");
+    bytes32 internal constant EPOCH_2 = bytes32(uint256(EPOCH) + 1);
 
     bytes32 internal constant PLOT_COMPLIANT =
         0xb7832b358af64c7a44e29a789581e8fa7fcab0705727058ebe83386070fec7d2;
@@ -93,6 +94,24 @@ contract GeospatialClaimTest is Test {
         return abi.encodePacked(r, s, v);
     }
 
+    function _claimWithEpoch(
+        uint256 id,
+        bytes32 commitment,
+        bytes32 verdict,
+        uint256 validUntil,
+        uint256 nonce,
+        bytes32 epoch
+    ) internal pure returns (GeospatialClaimToken.GeospatialClaim memory c) {
+        c = GeospatialClaimToken.GeospatialClaim({
+            lotId: id,
+            plotCommitment: commitment,
+            verdict: verdict,
+            rulesetEpoch: epoch,
+            validUntil: validUntil,
+            nonce: nonce
+        });
+    }
+
     function _accept(GeospatialClaimToken.GeospatialClaim memory c) internal {
         token.acceptGeospatialClaim(c.lotId, c, _sign(c));
     }
@@ -103,14 +122,14 @@ contract GeospatialClaimTest is Test {
         vm.prank(admin);
         token.setClaimRequired(id, true);
         vm.prank(alice);
-        vm.expectRevert(abi.encodeWithSelector(ILotToken.ComplianceClaimRequired.selector, id));
+        vm.expectRevert(abi.encodeWithSelector(ILotToken.GeospatialClaimRequired.selector, id));
         token.transferLot(bob, id, 10);
 
         _accept(_claim(id, PLOT_COMPLIANT, VERDICT_PASS, block.timestamp + 1 days, 0));
         ILotToken.LotMetadata memory lot = token.getLot(id);
         assertTrue(lot.complianceClaimHash != bytes32(0));
         assertTrue(lot.claimRequired);
-        assertEq(token.claimNonces(id), 1);
+        assertEq(token.geospatialClaimNonces(id), 1);
 
         vm.prank(alice);
         token.transferLot(bob, id, 10);
@@ -132,14 +151,14 @@ contract GeospatialClaimTest is Test {
         masses[0] = 40;
         masses[1] = 60;
         vm.prank(alice);
-        vm.expectRevert(abi.encodeWithSelector(ILotToken.ComplianceClaimRequired.selector, parent));
+        vm.expectRevert(abi.encodeWithSelector(ILotToken.GeospatialClaimRequired.selector, parent));
         token.split(parent, masses);
 
         uint256[] memory pair = new uint256[](2);
         pair[0] = parent;
         pair[1] = other;
         vm.prank(alice);
-        vm.expectRevert(abi.encodeWithSelector(ILotToken.ComplianceClaimRequired.selector, parent));
+        vm.expectRevert(abi.encodeWithSelector(ILotToken.GeospatialClaimRequired.selector, parent));
         token.merge(pair);
 
         _accept(_claim(parent, PLOT_COMPLIANT, VERDICT_PASS, block.timestamp + 1 days, 0));
@@ -217,14 +236,38 @@ contract GeospatialClaimTest is Test {
         token.acceptGeospatialClaim(id, wrongLot, lotSig);
     }
 
-    function test_geospatial_verdictMustPass() public {
+    function test_geospatial_failVerdictRecordedAndFreezes() public {
         uint256 id = _mint(alice, 100);
         _bind(id, PLOT_COMPLIANT);
         GeospatialClaimToken.GeospatialClaim memory c =
             _claim(id, PLOT_COMPLIANT, VERDICT_FAIL, block.timestamp + 1 days, 0);
-        bytes memory sig = _sign(c);
-        vm.expectRevert(abi.encodeWithSelector(GeospatialClaimToken.VerdictNotPass.selector, VERDICT_FAIL));
-        token.acceptGeospatialClaim(id, c, sig);
+        _accept(c);
+
+        LotTokenBase.GeospatialClaimState memory g = token.getGeospatialClaim(id);
+        assertTrue(g.digest != bytes32(0));
+        assertTrue(g.failed);
+        assertEq(g.rulesetEpoch, EPOCH);
+        assertEq(g.validUntil, block.timestamp + 1 days);
+        assertTrue(token.isLotFrozen(id));
+        assertTrue(token.getLot(id).claimRequired);
+
+        vm.prank(alice);
+        vm.expectRevert(abi.encodeWithSelector(ILotToken.LotIsFrozen.selector, id));
+        token.transferLot(bob, id, 1);
+        vm.prank(admin);
+        vm.expectRevert(abi.encodeWithSelector(ILotToken.FailVerdictActive.selector, id));
+        token.unfreeze(id);
+        vm.prank(admin);
+        vm.expectRevert(abi.encodeWithSelector(ILotToken.FailVerdictActive.selector, id));
+        token.setClaimRequired(id, false);
+
+        // The only lift path: newer Pass for the same plot with a higher ruleset epoch.
+        _accept(_claimWithEpoch(id, PLOT_COMPLIANT, VERDICT_PASS, block.timestamp + 2 days, 1, EPOCH_2));
+        assertFalse(token.isLotFrozen(id));
+        assertFalse(token.getGeospatialClaim(id).failed);
+        vm.prank(alice);
+        token.transferLot(bob, id, 1);
+        assertEq(token.lotBalanceOf(bob, id), 1);
     }
 
     function test_geospatial_commitmentMatchesOnChainHelper() public view {
@@ -241,69 +284,85 @@ contract GeospatialClaimTest is Test {
     }
 
     function test_geospatial_gasRegistrationAndEnforcement() public {
+        uint256[8] memory g;
         uint256 gated = _mint(alice, 100);
         _bind(gated, PLOT_COMPLIANT);
         vm.prank(admin);
         token.setClaimRequired(gated, true);
         _accept(_claim(gated, PLOT_COMPLIANT, VERDICT_PASS, block.timestamp + 1 days, 0));
 
-        uint256 enforce = _mint(alice, 100);
-        _bind(enforce, PLOT_COMPLIANT);
-        vm.prank(admin);
-        token.setClaimRequired(enforce, true);
-        _accept(_claim(enforce, PLOT_COMPLIANT, VERDICT_PASS, block.timestamp + 1 days, 0));
+        // Ungated baselines use a lot with no binding and no flag. The flag can no longer be
+        // cleared on a lot with a stored geospatial claim, which is the intended gate fix.
+        uint256 plain = _mint(alice, 100);
 
         uint256 coldLot = _mint(alice, 100);
         _bind(coldLot, PLOT_COMPLIANT);
-        GeospatialClaimToken.GeospatialClaim memory cold =
-            _claim(coldLot, PLOT_COMPLIANT, VERDICT_PASS, block.timestamp + 1 days, 0);
-        bytes memory coldSig = _sign(cold);
-        token.acceptGeospatialClaim(coldLot, cold, coldSig);
-        uint256 coldGas = vm.lastCallGas().gasTotalUsed;
+        {
+            GeospatialClaimToken.GeospatialClaim memory cold =
+                _claim(coldLot, PLOT_COMPLIANT, VERDICT_PASS, block.timestamp + 1 days, 0);
+            bytes memory coldSig = _sign(cold);
+            token.acceptGeospatialClaim(coldLot, cold, coldSig);
+            g[0] = vm.lastCallGas().gasTotalUsed;
+        }
+        {
+            // Same lot and warmed storage for both measurements. Epoch rises, the second Pass
+            // is a legal replacement of the first one under the no downgrade rule.
+            GeospatialClaimToken.GeospatialClaim memory warm =
+                _claimWithEpoch(coldLot, PLOT_COMPLIANT, VERDICT_PASS, block.timestamp + 2 days, 1, EPOCH_2);
+            bytes memory warmSig = _sign(warm);
+            token.acceptGeospatialClaim(coldLot, warm, warmSig);
+            g[1] = vm.lastCallGas().gasTotalUsed;
+        }
 
-        GeospatialClaimToken.GeospatialClaim memory warm =
-            _claim(coldLot, PLOT_COMPLIANT, VERDICT_PASS, block.timestamp + 1 days, 1);
-        bytes memory warmSig = _sign(warm);
-        token.acceptGeospatialClaim(coldLot, warm, warmSig);
-        uint256 warmGas = vm.lastCallGas().gasTotalUsed;
+        vm.prank(alice);
+        token.transferLot(bob, gated, 1);
+        vm.prank(alice);
+        token.transferLot(bob, gated, 1);
+        g[3] = vm.lastCallGas().gasTotalUsed;
 
-        // Same lot and warmed storage for both measurements. Only the gate flag changes.
         vm.prank(alice);
-        token.transferLot(bob, enforce, 1);
+        token.transferLot(bob, plain, 1);
         vm.prank(alice);
-        token.transferLot(bob, enforce, 1);
-        uint256 gatedGas = vm.lastCallGas().gasTotalUsed;
+        token.transferLot(bob, plain, 1);
+        g[2] = vm.lastCallGas().gasTotalUsed;
 
-        vm.prank(admin);
-        token.setClaimRequired(enforce, false);
-        vm.prank(alice);
-        token.transferLot(bob, enforce, 1);
-        vm.prank(alice);
-        token.transferLot(bob, enforce, 1);
-        uint256 plainGas = vm.lastCallGas().gasTotalUsed;
-
-        vm.prank(admin);
-        token.setClaimRequired(enforce, true);
         uint256[] memory masses = new uint256[](2);
         masses[0] = 10;
         masses[1] = 90;
-        vm.prank(alice);
-        uint256[] memory kids = token.split(gated, masses);
-        uint256 splitGas = vm.lastCallGas().gasTotalUsed;
-
         uint256[] memory ids = new uint256[](2);
+        // Split needs a lot whose full mass is still held by the caller, so use fresh lots.
+        uint256 splitGated = _mint(alice, 100);
+        _bind(splitGated, PLOT_COMPLIANT);
+        _accept(_claim(splitGated, PLOT_COMPLIANT, VERDICT_PASS, block.timestamp + 1 days, 0));
+        vm.prank(alice);
+        uint256[] memory kids = token.split(splitGated, masses);
+        g[4] = vm.lastCallGas().gasTotalUsed;
+
         ids[0] = kids[0];
         ids[1] = kids[1];
         vm.prank(alice);
         token.merge(ids);
-        uint256 mergeGas = vm.lastCallGas().gasTotalUsed;
+        g[6] = vm.lastCallGas().gasTotalUsed;
+
+        uint256 splitPlain = _mint(alice, 100);
+        vm.prank(alice);
+        uint256[] memory plainKids = token.split(splitPlain, masses);
+        g[5] = vm.lastCallGas().gasTotalUsed;
+
+        ids[0] = plainKids[0];
+        ids[1] = plainKids[1];
+        vm.prank(alice);
+        token.merge(ids);
+        g[7] = vm.lastCallGas().gasTotalUsed;
 
         console2.log("GEO_TABLE metric,gas");
-        console2.log("GEO_TABLE acceptGeospatialClaimCold", coldGas);
-        console2.log("GEO_TABLE acceptGeospatialClaimWarm", warmGas);
-        console2.log("GEO_TABLE transferLotGateDisabled", plainGas);
-        console2.log("GEO_TABLE transferLotGateEnabled", gatedGas);
-        console2.log("GEO_TABLE splitWithClaimGate", splitGas);
-        console2.log("GEO_TABLE mergeWithClaimGate", mergeGas);
+        console2.log("GEO_TABLE acceptGeospatialClaimCold", g[0]);
+        console2.log("GEO_TABLE acceptGeospatialClaimWarm", g[1]);
+        console2.log("GEO_TABLE transferLotGateDisabled", g[2]);
+        console2.log("GEO_TABLE transferLotGateEnabled", g[3]);
+        console2.log("GEO_TABLE splitWithClaimGate", g[4]);
+        console2.log("GEO_TABLE splitWithoutClaimGate", g[5]);
+        console2.log("GEO_TABLE mergeWithClaimGate", g[6]);
+        console2.log("GEO_TABLE mergeWithoutClaimGate", g[7]);
     }
 }
