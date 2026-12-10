@@ -26,7 +26,7 @@ jobs:
           git clone --depth 1 --branch v5.1.0 https://github.com/OpenZeppelin/openzeppelin-contracts lib/openzeppelin-contracts
 
       - name: Build
-        run: forge build
+        run: forge build -D warnings
 
       - name: Unit, benchmark and invariant tests
         run: forge test
@@ -36,6 +36,32 @@ jobs:
 
       - name: Evaluation suite
         run: FOUNDRY_CONFIG=eval/foundry.toml forge test
+
+  testnet-dry-run:
+    name: Local testnet dry run
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+
+      - name: Fetch dependencies
+        run: |
+          mkdir -p lib
+          git clone --depth 1 --branch v1.16.2 https://github.com/foundry-rs/forge-std lib/forge-std
+          git clone --depth 1 --branch v5.1.0 https://github.com/OpenZeppelin/openzeppelin-contracts lib/openzeppelin-contracts
+
+      - name: Run local dry run
+        run: bash script/dry-run-local.sh
+
+      - name: Check dry run artifacts
+        run: |
+          test -s deployments/local/anvil.json
+          test -s results/local/anvil/scenarios.csv
+          test -s results/local/anvil/gas-timing.csv
+          jq -e '.contracts.ERC3643LotToken and .block and .commit_hash' deployments/local/anvil.json
 
   paper:
     name: Paper build
