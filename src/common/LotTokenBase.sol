@@ -21,7 +21,25 @@ abstract contract LotTokenBase is ILotToken, EIP712 {
 
     uint256 internal _nextLotId = 1;
     mapping(uint256 => LotMetadata) internal _lots;
+    // Generic and geospatial claims use different EIP-712 typehashes and different nonce streams,
+    // so a signed generic claim cannot consume the nonce of a signed geospatial verdict.
     mapping(uint256 => uint256) public claimNonces;
+    mapping(uint256 => uint256) public geospatialClaimNonces;
+
+    struct GeospatialClaimState {
+        bytes32 digest;
+        bytes32 plotCommitment;
+        bytes32 rulesetEpoch;
+        uint256 validUntil;
+        bool failed;
+    }
+
+    /// Geospatial verdicts live outside LotMetadata. A signed generic claim can never replace a
+    /// stored verdict, and the claim gate reads this record instead of the generic claim fields.
+    mapping(uint256 => GeospatialClaimState) internal _geospatialClaims;
+    /// Agent supplied binding from a lot id to the commitment of a real plot. Kept in the base
+    /// so the gate can compare the verdict plot with the lot's current binding.
+    mapping(uint256 => bytes32) public lotPlotCommitment;
 
     uint256 public override totalActiveMass;
     uint256 public totalMintedMass;
@@ -58,6 +76,10 @@ abstract contract LotTokenBase is ILotToken, EIP712 {
 
     function setClaimRequired(uint256 lotId, bool required) external override onlyAgent {
         if (_lots[lotId].createdAt == 0) revert LotNotFound(lotId);
+        if (!required) {
+            if (_geospatialClaims[lotId].failed) revert FailVerdictActive(lotId);
+            if (_geospatialClaims[lotId].digest != bytes32(0)) revert GeospatialClaimActive(lotId);
+        }
         _lots[lotId].claimRequired = required;
         emit ClaimRequirementSet(lotId, required);
     }
@@ -91,6 +113,12 @@ abstract contract LotTokenBase is ILotToken, EIP712 {
     ) external virtual override {
         if (_lots[lotId].createdAt == 0) revert LotNotFound(lotId);
         if (claim.lotId != lotId) revert LotNotFound(claim.lotId);
+        // A flagged geospatial lot must be opened by a signed geospatial verdict. Accepting a
+        // generic claim here used to overwrite the stored Pass and open the lot.
+        if (
+            _lots[lotId].claimRequired
+                && (lotPlotCommitment[lotId] != bytes32(0) || _geospatialClaims[lotId].digest != bytes32(0))
+        ) revert GenericClaimNotAllowed(lotId);
         if (block.timestamp > claim.validUntil) revert ClaimExpired(claim.validUntil, block.timestamp);
         if (claim.nonce != claimNonces[lotId]) revert InvalidNonce(claimNonces[lotId], claim.nonce);
 
@@ -108,13 +136,25 @@ abstract contract LotTokenBase is ILotToken, EIP712 {
     }
 
     function _checkClaimGate(uint256 lotId) internal view {
-        if (_lots[lotId].claimRequired) {
-            if (_lots[lotId].complianceClaimHash == bytes32(0)) revert ComplianceClaimRequired(lotId);
-            if (block.timestamp > _lots[lotId].claimExpiry) {
-                revert ClaimExpired(_lots[lotId].claimExpiry, block.timestamp);
+        LotMetadata storage lot = _lots[lotId];
+        GeospatialClaimState storage geo = _geospatialClaims[lotId];
+        if (geo.failed) revert FailVerdictActive(lotId);
+
+        if (lot.claimRequired) {
+            if (lotPlotCommitment[lotId] != bytes32(0) || geo.digest != bytes32(0)) {
+                // A flagged geospatial lot needs an unexpired Pass for its own bound plot.
+                if (geo.digest == bytes32(0)) revert GeospatialClaimRequired(lotId);
+                if (geo.plotCommitment != lotPlotCommitment[lotId]) {
+                    revert GeospatialClaimPlotMismatch(lotId, lotPlotCommitment[lotId], geo.plotCommitment);
+                }
+                if (block.timestamp > geo.validUntil) revert ClaimExpired(geo.validUntil, block.timestamp);
+            } else {
+                // Generic compliance claim path. Unflagged lots keep the old expiry check below.
+                if (lot.complianceClaimHash == bytes32(0)) revert ComplianceClaimRequired(lotId);
+                if (block.timestamp > lot.claimExpiry) revert ClaimExpired(lot.claimExpiry, block.timestamp);
             }
-        } else if (_lots[lotId].claimExpiry > 0 && block.timestamp > _lots[lotId].claimExpiry) {
-            revert ClaimExpired(_lots[lotId].claimExpiry, block.timestamp);
+        } else if (lot.claimExpiry > 0 && block.timestamp > lot.claimExpiry) {
+            revert ClaimExpired(lot.claimExpiry, block.timestamp);
         }
     }
 
@@ -163,6 +203,8 @@ abstract contract LotTokenBase is ILotToken, EIP712 {
         bytes32 parentClaim = _lots[parentLotId].complianceClaimHash;
         uint256 parentExpiry = _lots[parentLotId].claimExpiry;
         bool parentRequired = _lots[parentLotId].claimRequired;
+        GeospatialClaimState memory parentGeo = _geospatialClaims[parentLotId];
+        bytes32 parentPlot = lotPlotCommitment[parentLotId];
         _lots[parentLotId].mass = 0;
 
         newLotIds = new uint256[](masses.length);
@@ -178,6 +220,8 @@ abstract contract LotTokenBase is ILotToken, EIP712 {
                 claimExpiry: parentExpiry,
                 claimRequired: parentRequired
             });
+            _geospatialClaims[childLotId] = parentGeo;
+            lotPlotCommitment[childLotId] = parentPlot;
             newLotIds[i] = childLotId;
         }
 
@@ -236,6 +280,9 @@ abstract contract LotTokenBase is ILotToken, EIP712 {
 
     function _baseRetire(uint256 lotId, uint256 amount) internal {
         if (_lots[lotId].createdAt == 0) revert LotNotFound(lotId);
+        // Export is the regulated step. A flagged lot must satisfy the same gate as a transfer.
+        // The extra check is skipped for unflagged lots to keep their gas profile unchanged.
+        if (_lots[lotId].claimRequired || _geospatialClaims[lotId].failed) _checkClaimGate(lotId);
         if (_lots[lotId].isFrozen) revert LotIsFrozen(lotId);
         if (amount == 0 || amount > _lots[lotId].mass) {
             revert InsufficientLotBalance(lotId, _lots[lotId].mass, amount);

@@ -104,15 +104,16 @@ contract GeospatialE2ETest is Test {
     }
 
     function _expectBlocked(uint256 id) private {
+        // A flagged geospatial lot with no accepted verdict needs a geospatial Pass.
         vm.prank(alice);
-        vm.expectRevert(abi.encodeWithSelector(ILotToken.ComplianceClaimRequired.selector, id));
+        vm.expectRevert(abi.encodeWithSelector(ILotToken.GeospatialClaimRequired.selector, id));
         token.transferLot(bob, id, 10);
 
         uint256[] memory masses = new uint256[](2);
         masses[0] = 40;
         masses[1] = 60;
         vm.prank(alice);
-        vm.expectRevert(abi.encodeWithSelector(ILotToken.ComplianceClaimRequired.selector, id));
+        vm.expectRevert(abi.encodeWithSelector(ILotToken.GeospatialClaimRequired.selector, id));
         token.split(id, masses);
     }
 
@@ -160,29 +161,43 @@ contract GeospatialE2ETest is Test {
             pair[0] = first;
             pair[1] = second;
             vm.prank(alice);
-            vm.expectRevert(abi.encodeWithSelector(ILotToken.ComplianceClaimRequired.selector, first));
+            vm.expectRevert(abi.encodeWithSelector(ILotToken.GeospatialClaimRequired.selector, first));
             token.merge(pair);
         }
     }
 
-    /// Two Fail plots: loss overlap rejects the claim, transfer/split/merge stay blocked.
+    /// Two Fail plots: the verdict is recorded, the lot freezes, all four operations stay blocked.
     function test_real_fail_stays_blocked() public {
         bytes32[2] memory plots = [PLOT_NON_COMPLIANT, PLOT_BOUNDARY];
         for (uint256 i = 0; i < plots.length; i++) {
             uint256 first = _lot(plots[i]);
             uint256 second = _lot(plots[i]);
             GeospatialClaimToken.GeospatialClaim memory c = _claim(first, plots[i], VERDICT_FAIL, 0);
-            bytes memory signature = _sign(c);
-            vm.expectRevert(abi.encodeWithSelector(GeospatialClaimToken.VerdictNotPass.selector, VERDICT_FAIL));
-            token.acceptGeospatialClaim(first, c, signature);
-            _expectBlocked(first);
+            token.acceptGeospatialClaim(first, c, _sign(c));
+            assertTrue(token.getGeospatialClaim(first).failed);
+            assertTrue(token.isLotFrozen(first));
+
+            vm.prank(alice);
+            vm.expectRevert(abi.encodeWithSelector(ILotToken.LotIsFrozen.selector, first));
+            token.transferLot(bob, first, 10);
+
+            uint256[] memory masses = new uint256[](2);
+            masses[0] = 40;
+            masses[1] = 60;
+            vm.prank(alice);
+            vm.expectRevert(abi.encodeWithSelector(ILotToken.FailVerdictActive.selector, first));
+            token.split(first, masses);
 
             uint256[] memory pair = new uint256[](2);
             pair[0] = first;
             pair[1] = second;
             vm.prank(alice);
-            vm.expectRevert(abi.encodeWithSelector(ILotToken.ComplianceClaimRequired.selector, first));
+            vm.expectRevert(abi.encodeWithSelector(ILotToken.FailVerdictActive.selector, first));
             token.merge(pair);
+
+            vm.prank(alice);
+            vm.expectRevert(abi.encodeWithSelector(ILotToken.FailVerdictActive.selector, first));
+            token.retire(first, 10);
         }
     }
 
@@ -198,12 +213,12 @@ contract GeospatialE2ETest is Test {
         pair[0] = first;
         pair[1] = second;
         vm.prank(alice);
-        vm.expectRevert(abi.encodeWithSelector(ILotToken.ComplianceClaimRequired.selector, first));
+        vm.expectRevert(abi.encodeWithSelector(ILotToken.GeospatialClaimRequired.selector, first));
         token.merge(pair);
     }
 
-    /// Finding a: a generic claim from the same issuer key opens the gate on a Fail plot.
-    function test_finding_generic_claim_opens_flagged_lot() public {
+    /// Finding a, now fixed: a generic claim from the same issuer key cannot open a flagged lot.
+    function test_finding_generic_claim_cannot_open_flagged_lot() public {
         uint256 id = _lot(PLOT_NON_COMPLIANT);
         assertEq(token.getLot(id).claimRequired, true);
         assertEq(token.getLot(id).complianceClaimHash, bytes32(0));
@@ -215,22 +230,26 @@ contract GeospatialE2ETest is Test {
             validUntil: block.timestamp + 1 hours,
             nonce: 0
         });
-        token.acceptSignedClaim(id, generic, _signGeneric(generic));
+        bytes memory signature = _signGeneric(generic);
+        vm.expectRevert(abi.encodeWithSelector(ILotToken.GenericClaimNotAllowed.selector, id));
+        token.acceptSignedClaim(id, generic, signature);
 
         vm.prank(alice);
+        vm.expectRevert(abi.encodeWithSelector(ILotToken.GeospatialClaimRequired.selector, id));
         token.transferLot(bob, id, 10);
-        assertEq(token.lotBalanceOf(bob, id), 10);
+        assertEq(token.lotBalanceOf(bob, id), 0);
     }
 
-    /// Finding b: retire has no claim gate and succeeds on a Fail lot with no accepted claim.
-    function test_finding_retire_flagged_lot_succeeds() public {
+    /// Finding b, now fixed: retire of a flagged lot needs the same valid geospatial Pass.
+    function test_finding_retire_flagged_lot_blocked() public {
         uint256 id = _lot(PLOT_NON_COMPLIANT);
         assertEq(token.getLot(id).claimRequired, true);
         assertEq(token.getLot(id).complianceClaimHash, bytes32(0));
 
         vm.prank(alice);
+        vm.expectRevert(abi.encodeWithSelector(ILotToken.GeospatialClaimRequired.selector, id));
         token.retire(id, 10);
-        assertEq(token.getLot(id).mass, 90);
+        assertEq(token.getLot(id).mass, 100);
     }
 
     function _coords(int256[8] memory values) private pure returns (int256[] memory out) {

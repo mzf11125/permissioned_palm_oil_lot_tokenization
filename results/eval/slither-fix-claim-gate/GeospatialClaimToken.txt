@@ -1,0 +1,115 @@
+'forge clean' running (wd: /tmp/opencode/palm-claim-gate)
+'forge config --json' running
+'forge build --build-info src/standards/erc3643/GeospatialClaimToken.sol' running (wd: /tmp/opencode/palm-claim-gate)
+INFO:Detectors:
+Detector: incorrect-equality
+LotTokenBase._baseMerge(uint256[]) (src/common/LotTokenBase.sol#231-279) uses a dangerous strict equality:
+	- _lots[id].createdAt == 0 (src/common/LotTokenBase.sol#243)
+LotTokenBase._baseMerge(uint256[]) (src/common/LotTokenBase.sol#231-279) uses a dangerous strict equality:
+	- _lots[id].mass == 0 (src/common/LotTokenBase.sol#245)
+LotTokenBase._baseMerge(uint256[]) (src/common/LotTokenBase.sol#231-279) uses a dangerous strict equality:
+	- _lots[id].complianceClaimHash == bytes32(0) || block.timestamp > _lots[id].claimExpiry (src/common/LotTokenBase.sol#249)
+LotTokenBase._baseRetire(uint256,uint256) (src/common/LotTokenBase.sol#281-296) uses a dangerous strict equality:
+	- _lots[lotId].createdAt == 0 (src/common/LotTokenBase.sol#282)
+LotTokenBase._baseSplit(uint256,uint256[]) (src/common/LotTokenBase.sol#184-229) uses a dangerous strict equality:
+	- _lots[parentLotId].createdAt == 0 (src/common/LotTokenBase.sol#188)
+GeospatialClaimToken.acceptGeospatialClaim(uint256,GeospatialClaimToken.GeospatialClaim,bytes) (src/standards/erc3643/GeospatialClaimToken.sol#72-138) uses a dangerous strict equality:
+	- _lots[lotId].createdAt == 0 (src/standards/erc3643/GeospatialClaimToken.sol#77)
+LotTokenBase.acceptSignedClaim(uint256,ILotToken.ComplianceClaim,bytes) (src/common/LotTokenBase.sol#109-136) uses a dangerous strict equality:
+	- _lots[lotId].createdAt == 0 (src/common/LotTokenBase.sol#114)
+LotTokenBase.getLot(uint256) (src/common/LotTokenBase.sol#87-90) uses a dangerous strict equality:
+	- _lots[lotId].createdAt == 0 (src/common/LotTokenBase.sol#88)
+LotTokenBase.isLotFrozen(uint256) (src/common/LotTokenBase.sol#92-95) uses a dangerous strict equality:
+	- _lots[lotId].createdAt == 0 (src/common/LotTokenBase.sol#93)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#dangerous-strict-equalities
+INFO:Detectors:
+Detector: missing-zero-check
+LotTokenBase.setTrustedClaimIssuer(address)._issuer (src/common/LotTokenBase.sol#73) lacks a zero-check on :
+		- trustedClaimIssuer = _issuer (src/common/LotTokenBase.sol#74)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#missing-zero-address-validation
+INFO:Detectors:
+Detector: reentrancy-events
+Reentrancy in ERC3643LotToken.mintLot(address,uint256,bytes32) (src/standards/erc3643/ERC3643LotToken.sol#76-94):
+	External calls:
+	- compliance.created(to,mass) (src/standards/erc3643/ERC3643LotToken.sol#90)
+	Event emitted after the call(s):
+	- Transfer(address(0),to,mass) (src/standards/erc3643/ERC3643LotToken.sol#93)
+Reentrancy in ERC3643LotToken.retire(uint256,uint256) (src/standards/erc3643/ERC3643LotToken.sol#143-160):
+	External calls:
+	- compliance.destroyed(msg.sender,amount) (src/standards/erc3643/ERC3643LotToken.sol#156)
+	Event emitted after the call(s):
+	- Transfer(msg.sender,address(0),amount) (src/standards/erc3643/ERC3643LotToken.sol#159)
+Reentrancy in ERC3643LotToken.transferLot(address,uint256,uint256) (src/standards/erc3643/ERC3643LotToken.sol#162-197):
+	External calls:
+	- compliance.transferred(msg.sender,to,amount) (src/standards/erc3643/ERC3643LotToken.sol#193)
+	Event emitted after the call(s):
+	- Transfer(msg.sender,to,amount) (src/standards/erc3643/ERC3643LotToken.sol#196)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-4
+INFO:Detectors:
+Detector: timestamp
+LotTokenBase.getLot(uint256) (src/common/LotTokenBase.sol#87-90) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _lots[lotId].createdAt == 0 (src/common/LotTokenBase.sol#88)
+LotTokenBase.isLotFrozen(uint256) (src/common/LotTokenBase.sol#92-95) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _lots[lotId].createdAt == 0 (src/common/LotTokenBase.sol#93)
+LotTokenBase.acceptSignedClaim(uint256,ILotToken.ComplianceClaim,bytes) (src/common/LotTokenBase.sol#109-136) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _lots[lotId].createdAt == 0 (src/common/LotTokenBase.sol#114)
+	- _lots[lotId].claimRequired && (lotPlotCommitment[lotId] != bytes32(0) || _geospatialClaims[lotId].digest != bytes32(0)) (src/common/LotTokenBase.sol#119-120)
+	- block.timestamp > claim.validUntil (src/common/LotTokenBase.sol#122)
+LotTokenBase._checkClaimGate(uint256) (src/common/LotTokenBase.sol#138-159) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp > geo.validUntil (src/common/LotTokenBase.sol#150)
+	- block.timestamp > lot.claimExpiry (src/common/LotTokenBase.sol#154)
+	- lot.claimExpiry > 0 && block.timestamp > lot.claimExpiry (src/common/LotTokenBase.sol#156)
+LotTokenBase._baseSplit(uint256,uint256[]) (src/common/LotTokenBase.sol#184-229) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _lots[parentLotId].createdAt == 0 (src/common/LotTokenBase.sol#188)
+	- totalChildMass != parentMass (src/common/LotTokenBase.sol#198)
+LotTokenBase._baseMerge(uint256[]) (src/common/LotTokenBase.sol#231-279) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _lots[id].createdAt == 0 (src/common/LotTokenBase.sol#243)
+	- _lots[id].mass == 0 (src/common/LotTokenBase.sol#245)
+	- _lots[id].complianceClaimHash == bytes32(0) || block.timestamp > _lots[id].claimExpiry (src/common/LotTokenBase.sol#249)
+	- _lots[id].claimExpiry < minExpiry (src/common/LotTokenBase.sol#251)
+LotTokenBase._baseRetire(uint256,uint256) (src/common/LotTokenBase.sol#281-296) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _lots[lotId].createdAt == 0 (src/common/LotTokenBase.sol#282)
+	- _lots[lotId].claimRequired || _geospatialClaims[lotId].failed (src/common/LotTokenBase.sol#285)
+	- amount == 0 || amount > _lots[lotId].mass (src/common/LotTokenBase.sol#287)
+ERC3643LotToken.split(uint256,uint256[]) (src/standards/erc3643/ERC3643LotToken.sol#96-117) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _lotBalances[lotId][msg.sender] < lotMass (src/standards/erc3643/ERC3643LotToken.sol#105)
+ERC3643LotToken.merge(uint256[]) (src/standards/erc3643/ERC3643LotToken.sol#119-141) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _lotBalances[id][msg.sender] < m (src/standards/erc3643/ERC3643LotToken.sol#130)
+GeospatialClaimToken.acceptGeospatialClaim(uint256,GeospatialClaimToken.GeospatialClaim,bytes) (src/standards/erc3643/GeospatialClaimToken.sol#72-138) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _lots[lotId].createdAt == 0 (src/standards/erc3643/GeospatialClaimToken.sol#77)
+	- block.timestamp > claim.validUntil (src/standards/erc3643/GeospatialClaimToken.sol#84)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+INFO:Detectors:
+Detector: cyclomatic-complexity
+GeospatialClaimToken.acceptGeospatialClaim(uint256,GeospatialClaimToken.GeospatialClaim,bytes) (src/standards/erc3643/GeospatialClaimToken.sol#72-138) has a high cyclomatic complexity (14).
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#cyclomatic-complexity
+INFO:Detectors:
+Detector: naming-convention
+Parameter LotTokenBase.setTrustedClaimIssuer(address)._issuer (src/common/LotTokenBase.sol#73) is not in mixedCase
+Parameter Compliance.setMaxHolders(uint256)._maxHolders (src/standards/erc3643/Compliance.sol#35) is not in mixedCase
+Parameter ERC3643LotToken.setIdentityRegistry(address)._identityRegistry (src/standards/erc3643/ERC3643LotToken.sol#64) is not in mixedCase
+Parameter ERC3643LotToken.setCompliance(address)._compliance (src/standards/erc3643/ERC3643LotToken.sol#69) is not in mixedCase
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#conformance-to-solidity-naming-conventions
+INFO:Detectors:
+Detector: unindexed-event-address
+Event IERC3643Lot.UpdatedTokenInformation(string,string,uint8,string,address) (src/interfaces/IERC3643Lot.sol#13) has address parameters but no indexed parameters
+Event IERC3643Lot.Paused(address) (src/interfaces/IERC3643Lot.sol#19) has address parameters but no indexed parameters
+Event IERC3643Lot.Unpaused(address) (src/interfaces/IERC3643Lot.sol#20) has address parameters but no indexed parameters
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#unindexed-event-address-parameters
+INFO:Detectors:
+Detector: immutable-states
+Compliance.owner (src/standards/erc3643/Compliance.sol#11) should be immutable 
+IdentityRegistry.owner (src/standards/erc3643/IdentityRegistry.sol#12) should be immutable 
+LotTokenBase.owner (src/common/LotTokenBase.sol#17) should be immutable 
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#state-variables-that-could-be-declared-immutable
+INFO:Slither:src/standards/erc3643/GeospatialClaimToken.sol analyzed (22 contracts with 101 detectors), 34 result(s) found
