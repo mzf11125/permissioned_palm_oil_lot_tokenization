@@ -1,8 +1,8 @@
 \begin{tikzpicture}[x=1cm, y=1cm]
   % Top band: Geospatial layer (external)
   \node[verifierbox, minimum width=8.7cm, minimum height=2.0cm] (topband) at (4.35, 6.6) {};
-  \node[lanelabel] at (0.2, 7.3) {Geospatial layer (external verifier: Hansen \& JRC)};
-  \node[onbox, minimum width=2.25cm, minimum height=1.18cm] (g1) at (1.35, 6.32) {Satellite \&\\oil palm plots};
+  \node[lanelabel] at (0.2, 7.3) {Geospatial layer (in repo verifier, off chain: JRC and Hansen)};
+  \node[onbox, minimum width=2.25cm, minimum height=1.18cm] (g1) at (1.35, 6.32) {Satellite and\\oil palm plots};
   \node[onbox, minimum width=1.85cm, minimum height=1.18cm] (g2) at (4.15, 6.32) {\textbf{Verifier}};
   \node[onbox, minimum width=2.45cm, minimum height=1.18cm] (g3) at (7.15, 6.32) {Signed verdict:\\\textbf{Pass}};
   \draw[diagarrow] (g1.east) -- (g2.west);

@@ -10,22 +10,22 @@
   \draw[diagarrow] (a3.east) -- (a4.west);
 
   % Lane B: Token lifecycle (on chain)
-  \node[lanelabel] at (2.0, 4.95) {Lane B: Token lifecycle (on chain)};
-  \node[onbox, minimum width=3.0cm, minimum height=1.35cm] (b1) at (1.5, 4.0) {\textbf{Mint lot}\\\textit{origin hash,}\\\textit{plot bound}};
-  \node[onbox, minimum width=3.0cm, minimum height=1.35cm] (b2) at (5.2, 4.0) {\textbf{Transfer}\\\textit{flagged lot}\\\textit{needs Pass}};
-  \node[onbox, minimum width=3.0cm, minimum height=1.35cm] (b3) at (8.9, 4.0) {\textbf{Split}\\\textit{flagged lot}\\\textit{needs Pass}};
-  \node[onbox, minimum width=3.0cm, minimum height=1.35cm] (b4) at (12.6, 4.0) {\textbf{Merge}\\\textit{flagged lot}\\\textit{needs Pass}};
-  \node[onbox, minimum width=3.0cm, minimum height=1.35cm] (b5) at (16.3, 4.0) {\textbf{Retire}\\\textit{flagged lot}\\\textit{needs Pass}};
+  \node[lanelabel] at (0, 4.95) {Lane B: Token lifecycle (on chain)};
+  \node[onbox, minimum width=3.0cm, minimum height=1.35cm] (b1) at (1.5, 3.78) {\textbf{Mint lot}\\\textit{origin hash,}\\\textit{plot bound}};
+  \node[onbox, minimum width=3.0cm, minimum height=1.35cm] (b2) at (5.2, 3.78) {\textbf{Transfer}\\\textit{flagged lot}\\\textit{needs Pass}};
+  \node[onbox, minimum width=3.0cm, minimum height=1.35cm] (b3) at (8.9, 3.78) {\textbf{Split}\\\textit{flagged lot}\\\textit{needs Pass}};
+  \node[onbox, minimum width=3.0cm, minimum height=1.35cm] (b4) at (12.6, 3.78) {\textbf{Merge}\\\textit{flagged lot}\\\textit{needs Pass}};
+  \node[onbox, minimum width=3.0cm, minimum height=1.35cm] (b5) at (16.3, 3.78) {\textbf{Retire}\\\textit{flagged lot}\\\textit{needs Pass}};
   \draw[diagarrow] (b1.east) -- (b2.west);
   \draw[diagarrow] (b2.east) -- (b3.west);
   \draw[diagarrow] (b3.east) -- (b4.west);
   \draw[diagarrow] (b4.east) -- (b5.west);
 
-  % Elbow arrow from Mill to CPO down into Mint lot
-  \draw[diagarrow] (a3.south) -- ++(0, -0.32) -| (b1.north);
+  % Elbow arrow from Mill to CPO down into Mint lot (routed clear of Lane B label)
+  \draw[diagarrow] (a3.south) -- (11.3, 5.15) -- (5.0, 5.15) -- (5.0, 4.68) -- (1.5, 4.68) -- (b1.north);
 
   % Gate rule banner under Transfer, Split, Merge, Retire
-  \node[gatebanner, minimum width=14.1cm, minimum height=0.88cm] (gate) at (10.75, 2.55) {\textbf{Flagged lot: Transfer, Split, Merge and Retire need an unexpired Pass.}\\\textit{Fail freezes the lot. Review is not accepted on chain.}};
+  \node[gatebanner, minimum width=14.1cm, minimum height=0.88cm] (gate) at (10.75, 2.40) {\textbf{Flagged lot: Transfer, Split, Merge and Retire need an unexpired Pass.}\\\textit{Fail freezes the lot. Review is not accepted on chain.}};
   \foreach \bx in {b2, b3, b4, b5} {
     \draw[line width=0.7pt] (\bx.south) -- (\bx.south |- gate.north);
   }
