@@ -9,6 +9,10 @@
 \usepackage{url}
 \usepackage{xurl}
 \usepackage{enumitem}
+\usepackage{array}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
 
 \setlist[itemize]{noitemsep,topsep=1pt,leftmargin=1.1em}
 \setlist[enumerate]{noitemsep,topsep=1pt,leftmargin=1.1em}
@@ -87,17 +91,21 @@ Table~\ref{tab:verdict_rules} summarizes the verifier's deterministic EUDR rules
 \caption{EUDR Geospatial Verifier Rules}
 \label{tab:verdict_rules}
 \centering
-\fontsize{7}{8}\selectfont
-\setlength{\tabcolsep}{1.2pt}
-\begin{tabular}{llll}
+\fontsize{7}{8.5}\selectfont
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}L{0.19\columnwidth}L{0.20\columnwidth}L{0.35\columnwidth}L{0.16\columnwidth}@{}}
 \toprule
-Check & Dataset & Threshold & Outcome \\
+Check & Data & Rule & Outcome \\
 \midrule
-Art. 9 & Geometry & Invalid, $<6$ dec., $>4$~ha pt & Fail (unsigned) \\
-Deforestation & JRC + Hansen $\ge 21$ & $\ge\max(0.1\text{ ha}, 5\%)$ & Fail \\
-Minor overlap & JRC + Hansen $\ge 21$ & $>0$ and $<$ threshold & Review \\
-OSM protected & OSM \cite{osmextract2026} & Any overlap & Review \\
-All clear & All layers & $0$~ha overlap & Pass \\
+Plot location (EUDR Art. 9) & Plot geometry & Polygon invalid, fewer than 6 decimal places, or a single point for a plot above 4~ha & Fail, not signed \\
+\addlinespace[2pt]
+Deforestation & JRC 2020 forest map and Hansen loss from 2021 & Loss inside 2020 forest at least $\max(0.1\text{ ha}, 5\%\text{ of plot})$ & Fail \\
+\addlinespace[2pt]
+Minor overlap & JRC 2020 forest map and Hansen loss from 2021 & Some loss inside 2020 forest, below that threshold & Review \\
+\addlinespace[2pt]
+Protected area & OpenStreetMap \cite{osmextract2026} & Plot overlaps an OSM protected area & Review \\
+\addlinespace[2pt]
+All clear & All layers & No overlap with 2020 forest loss or protected areas & Pass \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -131,12 +139,12 @@ For gas conventions, Tables~\ref{tab:deploy} and~\ref{tab:ops} report in test \t
 The shipped suite passes 110 tests across 11 suites (45 unit, 16 invariant, 49 benchmark), and the evaluation suite passes 114 tests across 12 suites (including 9 tests in \texttt{GeospatialClaimTest} and 9 gap-closure tests in \texttt{GeospatialGateFixTest}). Under EIP-170 \cite{eip170} (which caps deployed bytecode at 24,576 bytes), all contracts stay below the limit (Table~\ref{tab:deploy}). Full stack deployment (token plus registry, compliance, or validator contracts) on ERC-1155 (2,875,415 gas) is 9 gas below standalone token deployment (2,875,424) due to the single contract harness setup.
 
 \begin{table}[htbp]
-\caption{Footprint and setup cost (in-test \texttt{gasleft()} deltas)}
+\caption{Contract size and deployment cost}
 \label{tab:deploy}
 \centering
-\fontsize{7}{8}\selectfont
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{lrrrr}
+\fontsize{7}{8.5}\selectfont
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}L{0.33\columnwidth}R{0.14\columnwidth}R{0.14\columnwidth}R{0.14\columnwidth}R{0.14\columnwidth}@{}}
 \toprule
 Metric & ERC-1155 & ERC-1400 & ERC-3643* & ERC-7518* \\
 \midrule
@@ -146,35 +154,41 @@ Token deployment gas & 2,875,424 & 2,854,364 & 3,407,623 & 3,985,081 \\
 Full stack deployment gas & 2,875,415 & 3,050,582 & 4,162,539 & 4,871,834 \\
 Participant onboarding gas & 0 & 26,663 & 467,360 & 26,665 \\
 \bottomrule
-\multicolumn{5}{l}{\scriptsize Footprint in bytes, cost in gas (lower is cheaper). *Simplified style backends.}
 \end{tabular}
+\par\vspace{2pt}
+\begin{minipage}{\columnwidth}
+\scriptsize Footprint in bytes, cost in gas (lower is cheaper). Gas is measured inside Foundry tests as the difference in \texttt{gasleft()}, excluding the 21,000 base fee and calldata. EIP-170 headroom is bytes left under the 24,576 byte contract size limit. *Simplified prototype backends on a shared base.
+\end{minipage}
 \end{table}
 
 \begin{table}[htbp]
-\caption{Isolated operation gas (in-test \texttt{gasleft()} deltas)}
+\caption{Gas per lot operation}
 \label{tab:ops}
 \centering
-\fontsize{7}{8}\selectfont
-\setlength{\tabcolsep}{1.8pt}
-\begin{tabular}{lrrrr}
+\fontsize{7}{8.5}\selectfont
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}L{0.33\columnwidth}R{0.14\columnwidth}R{0.14\columnwidth}R{0.14\columnwidth}R{0.14\columnwidth}@{}}
 \toprule
 Operation & ERC-1155 & ERC-1400 & ERC-3643* & ERC-7518* \\
 \midrule
-Mint (Shape 1, cold) & 187,677 & 325,692 & 291,286 & 196,037 \\
-Mint (Shape 1, warm) & 146,971 & 250,786 & 173,988 & 155,331 \\
-Split (Shape 1, cold) & 413,497 & 696,107 & 419,169 & 428,274 \\
-Split (Shape 2, cold) & 648,171 & 1,107,850 & 650,586 & 662,949 \\
-Merge (Shape 1, cold) & 166,730 & 271,467 & 182,313 & 190,044 \\
-Merge (Shape 2, cold) & 184,299 & 288,219 & 202,558 & 216,176 \\
-Retire (200 kg, cold) & 74,931 & 87,114 & 103,941 & 89,707 \\
-Freeze (cold) & 49,690 & 49,712 & 49,690 & 73,334 \\
-Unfreeze (cold) & 27,807 & 27,785 & 27,829 & 31,375 \\
-Transfer, verified (cold) & 69,958 & 120,536 & 151,565 & 92,105 \\
-Transfer (warm) & 50,855 & 57,066 & 87,856 & 73,002 \\
-Accept signed claim (cold) & 109,646 & 109,705 & 109,745 & 109,762 \\
+Mint (1,000~kg, cold) & \textbf{187,677} & 325,692 & 291,286 & 196,037 \\
+Mint (1,000~kg, warm) & \textbf{146,971} & 250,786 & 173,988 & 155,331 \\
+Split (3 child lots, cold) & \textbf{413,497} & 696,107 & 419,169 & 428,274 \\
+Split (5 child lots, cold) & \textbf{648,171} & 1,107,850 & 650,586 & 662,949 \\
+Merge (2 lots, cold) & \textbf{166,730} & 271,467 & 182,313 & 190,044 \\
+Merge (3 lots, cold) & \textbf{184,299} & 288,219 & 202,558 & 216,176 \\
+Retire (200~kg, cold) & \textbf{74,931} & 87,114 & 103,941 & 89,707 \\
+Freeze (cold) & \textbf{49,690} & 49,712 & \textbf{49,690} & 73,334 \\
+Unfreeze (cold) & 27,807 & \textbf{27,785} & 27,829 & 31,375 \\
+Transfer, verified (cold) & \textbf{69,958} & 120,536 & 151,565 & 92,105 \\
+Transfer (warm) & \textbf{50,855} & 57,066 & 87,856 & 73,002 \\
+Accept signed claim (cold) & \textbf{109,646} & 109,705 & 109,745 & 109,762 \\
 \bottomrule
-\multicolumn{5}{l}{\scriptsize Lower is cheaper. Excludes 21,000 base cost and calldata. *Simplified style backends.}
 \end{tabular}
+\par\vspace{2pt}
+\begin{minipage}{\columnwidth}
+\scriptsize Gas measured inside Foundry tests (difference in \texttt{gasleft()}), excluding the 21,000 base fee and calldata (lower is cheaper, lowest per row in bold). Cold means first access to storage, warm means repeat access. Shape~1 uses 1,000~kg (3 child split of 400, 350, 250~kg, and 2 lot merge of 600 and 400~kg). Shape~2 uses 5 child split of 1,000~kg each and 3 lot merge of 1,000~kg each. *Simplified prototype backends on a shared base.
+\end{minipage}
 \end{table}
 
 Table~\ref{tab:geo} reports the hardened geospatial module (18,427 bytes deployed, adding 2,506 bytes over ERC-3643). Because flag clearing is blocked once a geospatial verdict stands, the ungated transfer baseline uses a separate unflagged lot, making enabled transfer 597 gas higher.
