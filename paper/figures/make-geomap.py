@@ -2,18 +2,20 @@
 """Render IEEE double-column geospatial reference map (overview + 6 plot insets).
 
 Outputs:
-  - paper/figures/fig-geomap.pdf (TeX Gyre Termes 8 pt via matplotlib pgf backend)
-  - docs/fig-geomap.png (200 dpi copy for repository README)
-  - ~/.cache/tawf-lead/palm-geomap-preview.png (200 dpi preview)
+  - paper/figures/fig-geomap.pdf (TeX Gyre Termes 8 pt; vector overview + native-raster insets)
+  - docs/fig-geomap.png (300 dpi copy for repository README)
+  - ~/.cache/tawf-lead/palm-geomap-preview.png (300 dpi preview)
 """
 
 from __future__ import annotations
 
 import csv
 import json
+import math
 import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -24,9 +26,45 @@ from matplotlib.collections import PatchCollection
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch, Polygon as MplPolygon
 import matplotlib.gridspec as gridspec
+import numpy as np
+import rasterio
+from rasterio.windows import bounds as win_bounds, from_bounds
 from shapely.geometry import box, shape
 
 ROOT = Path(__file__).resolve().parent.parent.parent
+DEFAULT_TILES_DIR = Path(
+    os.environ.get("EUDR_TILES_DIR", str(Path.home() / ".cache/tawf-lead/geo-tiles"))
+)
+JRC_COG_URL = (
+    "/vsicurl/https://data.source.coop/epoch/jrc-global-forest-cover-2020/v4/"
+    "JRC_GFC2020_V4_COG.tif"
+)
+HANSEN_BASE_URL = (
+    "/vsicurl/https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13"
+)
+
+
+def open_jrc_dataset(tiles_dir: Path, lat: float):
+    local_name = "JRC_GFC2020_V4_N10_E100.tif" if lat >= 0 else "JRC_GFC2020_V4_N0_E100.tif"
+    local_path = tiles_dir / local_name
+    source = str(local_path) if local_path.exists() else JRC_COG_URL
+    return rasterio.open(source), source
+
+
+def hansen_tile_name(lon: float, lat: float) -> str:
+    lat_deg = (math.floor(lat / 10.0) + 1) * 10
+    lat_hemi = "N" if lat_deg >= 0 else "S"
+    lon_deg = math.floor(lon / 10.0) * 10
+    lon_hemi = "E" if lon_deg >= 0 else "W"
+    return f"{abs(lat_deg):02d}{lat_hemi}_{abs(lon_deg):03d}{lon_hemi}"
+
+
+def open_hansen_dataset(tiles_dir: Path, lon: float, lat: float):
+    tile = hansen_tile_name(lon, lat)
+    filename = f"Hansen_GFC-2025-v1.13_lossyear_{tile}.tif"
+    local_path = tiles_dir / filename
+    source = str(local_path) if local_path.exists() else f"{HANSEN_BASE_URL}/{filename}"
+    return rasterio.open(source), source
 LAYERS_DIR = Path(
     os.environ.get(
         "EUDR_LAYERS_DIR",
@@ -214,51 +252,85 @@ def main() -> None:
         "invalid_geometry-052": "Invalid geometry",
         "protected_or_baseline-061": "Protected or baseline",
     }
-    pad_deg = 0.0042  # ~460 m half-width (~920 m window)
+    pad_deg = 0.0045  # ~500 m half-width (~1 km x 1 km window)
+    jrc_cache = {}
+    hansen_cache = {}
 
-    for idx, feat in enumerate(plots_raw):
-        pid = feat["properties"]["id"]
-        verdict = verdicts[pid]["verdict"]
-        st = VERDICT_STYLE[verdict]
-        shp = shape(feat["geometry"])
-        cx, cy = shp.centroid.x, shp.centroid.y
-        ibounds = (cx - pad_deg, cy - pad_deg, cx + pad_deg, cy + pad_deg)
-        ibox = box(*ibounds)
+    try:
+        for idx, feat in enumerate(plots_raw):
+            pid = feat["properties"]["id"]
+            verdict = verdicts[pid]["verdict"]
+            st = VERDICT_STYLE[verdict]
+            shp = shape(feat["geometry"])
+            cx, cy = shp.centroid.x, shp.centroid.y
+            ibounds = (cx - pad_deg, cy - pad_deg, cx + pad_deg, cy + pad_deg)
+            ibox = box(*ibounds)
 
-        ax = fig.add_subplot(insets_gs[idx // 2, idx % 2])
-        ax.set_facecolor(COL_LAND)
+            ax = fig.add_subplot(insets_gs[idx // 2, idx % 2])
+            ax.set_facecolor(COL_LAND)
 
-        f_sub = [g.intersection(ibox) for g in forest_geoms if g.intersects(ibox)]
-        p_sub = [g.intersection(ibox) for g in prot_geoms if g.intersects(ibox)]
-        l_sub = [g.intersection(ibox) for g in loss_geoms if g.intersects(ibox)]
+            # Native 10 m JRC GFC2020 v4 forest mask (Map == 1)
+            jrc_key = "N" if cy >= 0 else "S"
+            if jrc_key not in jrc_cache:
+                jrc_cache[jrc_key] = open_jrc_dataset(DEFAULT_TILES_DIR, cy)[0]
+            jrc_ds = jrc_cache[jrc_key]
+            jrc_win = from_bounds(*ibounds, jrc_ds.transform).round_offsets().round_lengths()
+            jrc_arr = jrc_ds.read(1, window=jrc_win)
+            jl, jb, jr, jt = win_bounds(jrc_win, jrc_ds.transform)
+            jrc_rgba = np.zeros((jrc_arr.shape[0], jrc_arr.shape[1], 4), dtype=np.uint8)
+            jrc_rgba[jrc_arr == 1] = (184, 213, 192, 230)
+            ax.imshow(
+                jrc_rgba, origin="upper", extent=(jl, jr, jb, jt),
+                interpolation="none", rasterized=True, zorder=1,
+            )
 
-        if f_sub:
-            ax.add_collection(_geom_patches(f_sub, facecolor=COL_FOREST, edgecolor="none", alpha=0.9, zorder=1))
-        if p_sub:
-            ax.add_collection(_geom_patches(p_sub, facecolor="none", edgecolor=COL_PROT, hatch="////", linewidths=0.5, zorder=2))
-        if l_sub:
-            ax.add_collection(_geom_patches(l_sub, facecolor=COL_LOSS, edgecolor="none", alpha=0.85, zorder=3))
+            # OSM protected areas (vector)
+            p_sub = [g.intersection(ibox) for g in prot_geoms if g.intersects(ibox)]
+            if p_sub:
+                ax.add_collection(_geom_patches(p_sub, facecolor="none", edgecolor=COL_PROT, hatch="////", linewidths=0.5, zorder=2))
 
-        # Plot outline (render exterior ring cleanly even for self-intersecting bowtie)
-        if shp.geom_type == "Polygon":
-            xs, ys = shp.exterior.xy
-            ax.plot(xs, ys, color=st["color"], linestyle=st["ls"], linewidth=st["lw"], zorder=5)
-        elif shp.geom_type == "Point":
-            ax.plot(shp.x, shp.y, marker=st["marker"], color=st["color"], ms=5, zorder=5)
+            # Native 30 m Hansen GFC-2025-v1.13 lossyear (2021 to 2025 -> values 21..25)
+            h_key = hansen_tile_name(cx, cy)
+            if h_key not in hansen_cache:
+                hansen_cache[h_key] = open_hansen_dataset(DEFAULT_TILES_DIR, cx, cy)[0]
+            han_ds = hansen_cache[h_key]
+            han_win = from_bounds(*ibounds, han_ds.transform).round_offsets().round_lengths()
+            han_arr = han_ds.read(1, window=han_win)
+            hl, hb, hr, ht = win_bounds(han_win, han_ds.transform)
+            han_rgba = np.zeros((han_arr.shape[0], han_arr.shape[1], 4), dtype=np.uint8)
+            han_rgba[(han_arr >= 21) & (han_arr <= 25)] = (192, 64, 56, 220)
+            ax.imshow(
+                han_rgba, origin="upper", extent=(hl, hr, hb, ht),
+                interpolation="none", rasterized=True, zorder=3,
+            )
 
-        ax.set_xlim(ibounds[0], ibounds[2])
-        ax.set_ylim(ibounds[1], ibounds[3])
-        ax.set_aspect("equal", adjustable="box")
-        ax.set_xticks([])
-        ax.set_yticks([])
+            print(f"inset {idx + 1} ({pid}): jrc={jrc_arr.shape}, hansen={han_arr.shape}")
 
-        ax.set_title(f"{idx + 1}. {inset_labels[pid]} ({verdict})", fontsize=7.0, pad=2.5)
+            # Plot outline (render exterior ring cleanly even for self-intersecting bowtie)
+            if shp.geom_type == "Polygon":
+                xs, ys = shp.exterior.xy
+                ax.plot(xs, ys, color=st["color"], linestyle=st["ls"], linewidth=st["lw"], zorder=5)
+            elif shp.geom_type == "Point":
+                ax.plot(shp.x, shp.y, marker=st["marker"], color=st["color"], ms=5, zorder=5)
 
-        # Tiny 200 m scale bar (~0.0018 deg) in bottom-left of first inset
-        if idx == 0:
-            sbx, sby = ibounds[0] + 0.0007, ibounds[1] + 0.0009
-            ax.plot([sbx, sbx + 0.0018], [sby, sby], color="#111111", lw=1.2, zorder=6)
-            ax.text(sbx + 0.0009, sby + 0.00035, "200 m", ha="center", va="bottom", fontsize=5.8, zorder=6)
+            ax.set_xlim(ibounds[0], ibounds[2])
+            ax.set_ylim(ibounds[1], ibounds[3])
+            ax.set_aspect(1.0 / math.cos(math.radians(cy)), adjustable="box")
+            ax.set_xticks([])
+            ax.set_yticks([])
+
+            ax.set_title(f"{idx + 1}. {inset_labels[pid]} ({verdict})", fontsize=7.0, pad=2.5)
+
+            # Tiny 200 m scale bar (~0.0018 deg) in bottom-left of first inset
+            if idx == 0:
+                sbx, sby = ibounds[0] + 0.0007, ibounds[1] + 0.0009
+                ax.plot([sbx, sbx + 0.0018], [sby, sby], color="#111111", lw=1.2, zorder=6)
+                ax.text(sbx + 0.0009, sby + 0.00035, "200 m", ha="center", va="bottom", fontsize=5.8, zorder=6)
+    finally:
+        for ds in jrc_cache.values():
+            ds.close()
+        for ds in hansen_cache.values():
+            ds.close()
 
     fig.text(
         0.5, 0.015,
@@ -273,9 +345,9 @@ def main() -> None:
     fig.savefig(OUT_PDF, bbox_inches="tight", pad_inches=0.04)
     plt.close(fig)
 
-    # Render exact 200 dpi PNG from the TeX-compiled PDF so fonts match 1:1
+    # Render exact 300 dpi PNG from the PDF so fonts match 1:1
     subprocess.run(
-        ["pdftoppm", "-png", "-r", "200", "-singlefile", str(OUT_PDF), str(OUT_PREVIEW_PNG.with_suffix(""))],
+        ["pdftoppm", "-png", "-r", "300", "-singlefile", str(OUT_PDF), str(OUT_PREVIEW_PNG.with_suffix(""))],
         check=True,
     )
     shutil.copyfile(OUT_PREVIEW_PNG, OUT_DOCS_PNG)
