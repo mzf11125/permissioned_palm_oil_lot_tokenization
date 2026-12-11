@@ -79,18 +79,18 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             texlive-latex-base texlive-latex-recommended texlive-latex-extra \
-            texlive-publishers texlive-fonts-recommended texlive-science \
-            texlive-bibtex-extra poppler-utils
+            texlive-publishers texlive-fonts-recommended texlive-fonts-extra \
+            texlive-plain-generic texlive-science texlive-bibtex-extra poppler-utils
 
       - name: Build paper and anonymous copy
         working-directory: paper
         run: |
-          bash make-anon.sh build
+          bash make-anon.sh build || { tail -n 50 main-anon.log; exit 1; }
           for t in main main-anon; do
-            pdflatex -interaction=nonstopmode "$t.tex" > /dev/null
+            pdflatex -interaction=nonstopmode "$t.tex" > /dev/null || { tail -n 50 "$t.log"; exit 1; }
             bibtex "$t" > /dev/null
-            pdflatex -interaction=nonstopmode "$t.tex" > /dev/null
-            pdflatex -interaction=nonstopmode "$t.tex" > /dev/null
+            pdflatex -interaction=nonstopmode "$t.tex" > /dev/null || { tail -n 50 "$t.log"; exit 1; }
+            pdflatex -interaction=nonstopmode "$t.tex" > /dev/null || { tail -n 50 "$t.log"; exit 1; }
           done
 
       - name: Check for undefined references or citations

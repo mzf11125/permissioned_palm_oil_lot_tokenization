@@ -49,23 +49,11 @@ def card(
 
 
 def main() -> None:
-    s = S.svg_open(W, 270.0)
-
-    # Figure title
-    s.append(
-        S.text(
-            W / 2,
-            11.0,
-            "Palm oil process flow and token lifecycle",
-            S.TITLE_PT,
-            bold=True,
-            anchor="middle",
-        )
-    )
+    s = S.svg_open(W, 258.0)
 
     # ---------------- Lane A: Physical supply chain (off chain)
-    s.append(S.text(4.0, 23.0, "Lane A: Physical supply chain (off chain)", S.BODY_PT, bold=True))
-    ay = 28.0
+    s.append(S.text(4.0, 11.0, "Lane A: Physical supply chain (off chain)", S.BODY_PT, bold=True))
+    ay = 16.0
     aw, ah, agap = 110.0, 38.0, 24.0
     lane_a = [
         ("Harvest FFB", ["fresh fruit bunches"]),

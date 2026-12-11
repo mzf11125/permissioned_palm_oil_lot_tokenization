@@ -16,10 +16,10 @@ from pathlib import Path
 
 FONT = "TeX Gyre Termes, Nimbus Roman, Liberation Serif, Times New Roman, serif"
 
-TITLE_PT = 10.0
-BODY_PT = 9.0
-EDGE_PT = 8.5
-CAPTION_PT = 10.0
+TITLE_PT = 9.0
+BODY_PT = 8.0
+EDGE_PT = 8.0
+CAPTION_PT = 8.0
 
 INK = "#000000"
 FILL_WHITE = "#ffffff"

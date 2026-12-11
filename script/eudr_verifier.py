@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import sys
 from pathlib import Path
@@ -54,17 +55,15 @@ HANSEN_BASE_URL = (
 )
 
 RULESET_ID = (
-    "EUDR-2023-1115-ART2-ART9-V2"
+    "EUDR-2023-1115-ART2-ART9-V3"
     "+JRC:GFC2020-V4(doi:10.2905/JRC.3KATEH8)"
     "+HANSEN:GFC-2025-v1.13(lossyear>=2021)"
     "+OSM:PROTECTED(ODbL-1.0)"
 )
 DATASET_EPOCH = 1
-MIN_AREA_HA = 0.01
-ART9_POLYGON_THRESHOLD_HA = 4.0
-ART9_MIN_DECIMALS = 6
-MATERIAL_MIN_HA = 0.1
-MATERIAL_FRACTION = 0.05
+MIN_AREA_HA = 0.01  # internal minimum polygon area setting (ha)
+ART9_POLYGON_THRESHOLD_HA = 4.0  # EUDR Art. 9(1)(d) polygon threshold (ha)
+ART9_MIN_DECIMALS = 6  # EUDR Art. 2(28) coordinate decimal precision
 
 GEOD = Geod(ellps="WGS84")
 
@@ -108,11 +107,25 @@ def check_six_decimals(geometry: dict) -> bool:
 
 
 def hansen_tile_name(lon: float, lat: float) -> str:
-    lat_deg = 10 if lat >= 0 else 0
-    lat_hemi = "N"
-    lon_deg = int(lon // 10) * 10
+    lat_deg = (math.floor(lat / 10.0) + 1) * 10
+    lat_hemi = "N" if lat_deg >= 0 else "S"
+    lon_deg = math.floor(lon / 10.0) * 10
     lon_hemi = "E" if lon_deg >= 0 else "W"
-    return f"{lat_deg:02d}{lat_hemi}_{abs(lon_deg):03d}{lon_hemi}"
+    return f"{abs(lat_deg):02d}{lat_hemi}_{abs(lon_deg):03d}{lon_hemi}"
+
+
+def hansen_tiles_for_bounds(minx: float, miny: float, maxx: float, maxy: float) -> list[str]:
+    """Return every 10x10 degree Hansen tile intersecting the bounding box."""
+    eps = 1e-12
+    lon_start = math.floor(minx / 10.0) * 10
+    lon_end = math.floor(max(minx, maxx - eps) / 10.0) * 10
+    lat_start = math.floor(miny / 10.0) * 10
+    lat_end = math.floor(max(miny, maxy - eps) / 10.0) * 10
+    tiles = []
+    for lat_base in range(lat_start, lat_end + 10, 10):
+        for lon_base in range(lon_start, lon_end + 10, 10):
+            tiles.append(hansen_tile_name(lon_base + 0.5, lat_base + 0.5))
+    return tiles
 
 
 def open_jrc_dataset(tiles_dir: Path, lat: float):
@@ -256,10 +269,15 @@ def evaluate_plot(
         jrc_cache[jrc_key] = open_jrc_dataset(tiles_dir, miny)
     jrc_ds, jrc_src = jrc_cache[jrc_key]
 
-    h_tile = hansen_tile_name(minx, miny)
-    if h_tile not in hansen_cache:
-        hansen_cache[h_tile] = open_hansen_dataset(tiles_dir, minx, miny)
-    h_ds, h_src = hansen_cache[h_tile]
+    h_tiles = hansen_tiles_for_bounds(minx, miny, maxx, maxy)
+    h_sources = []
+    for h_tile in h_tiles:
+        if h_tile not in hansen_cache:
+            lat_num = int(h_tile[:2]) * (1 if h_tile[2] == "N" else -1) - 5
+            lon_num = int(h_tile[4:7]) * (1 if h_tile[7] == "E" else -1) + 5
+            hansen_cache[h_tile] = open_hansen_dataset(tiles_dir, lon_num, lat_num)
+        h_sources.append(hansen_cache[h_tile])
+    h_src = ", ".join(src for _, src in h_sources)
 
     if is_point:
         row, col = jrc_ds.index(minx, miny)
@@ -278,15 +296,18 @@ def evaluate_plot(
         raise RuntimeError(f"Plot {plot_id} covered 0 pixels at 10 m JRC grid")
 
     hansen_on_jrc = np.zeros(jrc_arr.shape, dtype=np.uint8)
-    reproject(
-        source=rasterio.band(h_ds, 1),
-        destination=hansen_on_jrc,
-        src_transform=h_ds.transform,
-        src_crs=h_ds.crs,
-        dst_transform=jrc_tr,
-        dst_crs=jrc_ds.crs,
-        resampling=Resampling.nearest,
-    )
+    for h_ds, _ in h_sources:
+        tile_buf = np.zeros(jrc_arr.shape, dtype=np.uint8)
+        reproject(
+            source=rasterio.band(h_ds, 1),
+            destination=tile_buf,
+            src_transform=h_ds.transform,
+            src_crs=h_ds.crs,
+            dst_transform=jrc_tr,
+            dst_crs=jrc_ds.crs,
+            resampling=Resampling.nearest,
+        )
+        hansen_on_jrc = np.maximum(hansen_on_jrc, tile_buf)
 
     jrc_forest_mask = (jrc_arr == 1) & mask
     hansen_loss_mask = (hansen_on_jrc >= 21) & mask
@@ -302,8 +323,7 @@ def evaluate_plot(
 
     protected_hit = next((name for name, pgeom in protected_layers if pgeom.intersects(shp)), None)
 
-    material_limit = max(MATERIAL_MIN_HA, eff_ha * MATERIAL_FRACTION)
-    if (not is_point and eudr_def_ha >= material_limit) or (is_point and int(eudr_def_mask.sum()) > 0):
+    if int(eudr_def_mask.sum()) > 0:
         verdict = "Fail"
         status = "rejected"
         code = "eudr_deforestation_detected"
@@ -311,13 +331,13 @@ def evaluate_plot(
             f"Post-2020 deforestation on 2020 JRC forest baseline: "
             f"{eudr_def_ha:.3f} ha ({eudr_def_pct:.1f}%) in {eudr_years}."
         )
-    elif eudr_def_ha > 0.0:
+    elif int(hansen_loss_mask.sum()) > 0:
         verdict = "Review"
         status = "review"
-        code = "eudr_minor_deforestation_overlap"
+        code = "hansen_loss_outside_jrc_forest"
         reason = (
-            f"Minor post-2020 deforestation overlap on 2020 JRC forest baseline: "
-            f"{eudr_def_ha:.3f} ha ({eudr_def_pct:.2f}%)."
+            f"Post-2020 Hansen tree cover loss ({hansen_loss_ha:.3f} ha in {hansen_years}) "
+            f"falls outside JRC 2020 forest baseline."
         )
     elif protected_hit is not None:
         verdict = "Review"
@@ -328,12 +348,7 @@ def evaluate_plot(
         verdict = "Pass"
         status = "compliant"
         code = "eudr_clear"
-        if hansen_loss_ha > 0 and jrc_forest_ha == 0:
-            reason = (
-                f"No EUDR deforestation: 0.000 ha JRC 2020 forest; Hansen loss "
-                f"({hansen_loss_ha:.3f} ha in {hansen_years}) is outside 2020 forest baseline."
-            )
-        elif jrc_forest_ha > 0 and hansen_loss_ha == 0:
+        if jrc_forest_ha > 0:
             reason = (
                 f"No EUDR deforestation: {jrc_forest_ha:.3f} ha JRC 2020 forest with "
                 f"0.000 ha Hansen post-2020 loss."

@@ -91,3 +91,10 @@ Source: `results/eval/geospatial-claim.txt:39-55`, logged by `eval/test/Geospati
 | main.tex:41 | 41% Indonesian smallholder production share | `ostfeld2024` (Perspective quoting Solidaridad 2023) | EXTERNAL |
 | main.tex:123, 127 | Solidity 0.8.24, 200 runs, Cancun, Shapes 1 to 3 | `foundry.toml:5-8`, `test/benchmark/GasBenchmark.t.sol:693-860` | MATCHES |
 | main.tex:204 | Sepolia Glamsterdam fork (`activationTime` 1791294816, 6 Oct 2026), EIP-8037 (~77,920/slot: +2,112,848 split, +618,776 merge) | `eth_config`, `eip8037`, `eip8038`, `cast run --quick` (`621,318` Cancun replay) | MATCHES |
+
+## 7. Updated Verifier V3 (Zero De Minimis) and 67-Plot Corpus Run
+
+| Metric | Artifact source | Artifact value | Status |
+|---|---|---|---|
+| 67-plot corpus run (Pass 16, Review 39, Fail 12; 32/67 exact match, 47.8%) | `results/eudr-corpus/verdicts.csv`, `results/eudr-corpus/README.md` | 16 / 39 / 12 (32/67) | MATCHES |
+| Six-plot Anvil V3 rerun (1 Pass: compliant-000; 4 Review: non_compliant-012, boundary_overlap-024, adjacent_to_loss-040, protected_or_baseline-061; 1 unsigned Fail: invalid_geometry-052) | `results/geospatial-e2e/anvil-gatefix/summary.csv:2-7` | 1 Pass / 4 Review / 1 Fail | MATCHES |

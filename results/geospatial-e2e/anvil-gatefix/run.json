@@ -2,15 +2,15 @@
   "network": "anvil",
   "chain_id": 31337,
   "rpc": "http://127.0.0.1:8545",
-  "token": "0xaca81583840B1bf2dDF6CDe824ada250C1936B4D",
+  "token": "0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9",
   "domain": {
     "name": "ERC3643LotToken",
     "version": "1",
     "chainId": 31337,
-    "verifyingContract": "0xaca81583840B1bf2dDF6CDe824ada250C1936B4D"
+    "verifyingContract": "0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9"
   },
   "dataset_epoch": 1,
-  "ruleset_id": "EUDR-2023-1115-ART2-ART9-V2+JRC:GFC2020-V4(doi:10.2905/JRC.3KATEH8)+HANSEN:GFC-2025-v1.13(lossyear>=2021)+OSM:PROTECTED(ODbL-1.0)",
+  "ruleset_id": "EUDR-2023-1115-ART2-ART9-V3+JRC:GFC2020-V4(doi:10.2905/JRC.3KATEH8)+HANSEN:GFC-2025-v1.13(lossyear>=2021)+OSM:PROTECTED(ODbL-1.0)",
   "results": [
     {
       "plot_id": "compliant-000",
@@ -28,61 +28,61 @@
       },
       "frozen": false,
       "retire_status": "success",
-      "ruleset_id": "EUDR-2023-1115-ART2-ART9-V2+JRC:GFC2020-V4(doi:10.2905/JRC.3KATEH8)+HANSEN:GFC-2025-v1.13(lossyear>=2021)+OSM:PROTECTED(ODbL-1.0)"
+      "ruleset_id": "EUDR-2023-1115-ART2-ART9-V3+JRC:GFC2020-V4(doi:10.2905/JRC.3KATEH8)+HANSEN:GFC-2025-v1.13(lossyear>=2021)+OSM:PROTECTED(ODbL-1.0)"
     },
     {
       "plot_id": "non_compliant-012",
-      "verdict": "Pass",
-      "reason": "No EUDR deforestation: 0.000 ha JRC 2020 forest; Hansen loss (2.220 ha in [2021]) is outside 2020 forest baseline.",
-      "gate_outcome": "opened",
+      "verdict": "Review",
+      "reason": "Post-2020 Hansen tree cover loss (2.220 ha in [2021]) falls outside JRC 2020 forest baseline.",
+      "gate_outcome": "blocked",
       "invalid_geometry": false,
       "claimed_lot_ids": [
         6,
         7
       ],
       "claim_statuses": {
-        "6": "success",
-        "7": "success"
+        "6": "reverted",
+        "7": "reverted"
       },
       "frozen": false,
-      "retire_status": "success",
-      "ruleset_id": "EUDR-2023-1115-ART2-ART9-V2+JRC:GFC2020-V4(doi:10.2905/JRC.3KATEH8)+HANSEN:GFC-2025-v1.13(lossyear>=2021)+OSM:PROTECTED(ODbL-1.0)"
+      "retire_status": "reverted",
+      "ruleset_id": "EUDR-2023-1115-ART2-ART9-V3+JRC:GFC2020-V4(doi:10.2905/JRC.3KATEH8)+HANSEN:GFC-2025-v1.13(lossyear>=2021)+OSM:PROTECTED(ODbL-1.0)"
     },
     {
       "plot_id": "boundary_overlap-024",
-      "verdict": "Pass",
-      "reason": "No EUDR deforestation: 0.000 ha JRC 2020 forest; Hansen loss (4.500 ha in [2023]) is outside 2020 forest baseline.",
-      "gate_outcome": "opened",
+      "verdict": "Review",
+      "reason": "Post-2020 Hansen tree cover loss (4.500 ha in [2023]) falls outside JRC 2020 forest baseline.",
+      "gate_outcome": "blocked",
       "invalid_geometry": false,
       "claimed_lot_ids": [
-        11,
-        12
+        8,
+        9
       ],
       "claim_statuses": {
-        "11": "success",
-        "12": "success"
+        "8": "reverted",
+        "9": "reverted"
       },
       "frozen": false,
-      "retire_status": "success",
-      "ruleset_id": "EUDR-2023-1115-ART2-ART9-V2+JRC:GFC2020-V4(doi:10.2905/JRC.3KATEH8)+HANSEN:GFC-2025-v1.13(lossyear>=2021)+OSM:PROTECTED(ODbL-1.0)"
+      "retire_status": "reverted",
+      "ruleset_id": "EUDR-2023-1115-ART2-ART9-V3+JRC:GFC2020-V4(doi:10.2905/JRC.3KATEH8)+HANSEN:GFC-2025-v1.13(lossyear>=2021)+OSM:PROTECTED(ODbL-1.0)"
     },
     {
       "plot_id": "adjacent_to_loss-040",
-      "verdict": "Pass",
-      "reason": "No EUDR deforestation: 0.000 ha JRC 2020 forest; Hansen loss (0.100 ha in [2022]) is outside 2020 forest baseline.",
-      "gate_outcome": "opened",
+      "verdict": "Review",
+      "reason": "Post-2020 Hansen tree cover loss (0.100 ha in [2022]) falls outside JRC 2020 forest baseline.",
+      "gate_outcome": "blocked",
       "invalid_geometry": false,
       "claimed_lot_ids": [
-        16,
-        17
+        10,
+        11
       ],
       "claim_statuses": {
-        "16": "success",
-        "17": "success"
+        "10": "reverted",
+        "11": "reverted"
       },
       "frozen": false,
-      "retire_status": "success",
-      "ruleset_id": "EUDR-2023-1115-ART2-ART9-V2+JRC:GFC2020-V4(doi:10.2905/JRC.3KATEH8)+HANSEN:GFC-2025-v1.13(lossyear>=2021)+OSM:PROTECTED(ODbL-1.0)"
+      "retire_status": "reverted",
+      "ruleset_id": "EUDR-2023-1115-ART2-ART9-V3+JRC:GFC2020-V4(doi:10.2905/JRC.3KATEH8)+HANSEN:GFC-2025-v1.13(lossyear>=2021)+OSM:PROTECTED(ODbL-1.0)"
     },
     {
       "plot_id": "invalid_geometry-052",
@@ -91,16 +91,16 @@
       "gate_outcome": "blocked",
       "invalid_geometry": true,
       "claimed_lot_ids": [
-        21,
-        22
+        12,
+        13
       ],
       "claim_statuses": {
-        "21": "not signed",
-        "22": "not signed"
+        "12": "not signed",
+        "13": "not signed"
       },
       "frozen": false,
       "retire_status": "reverted",
-      "ruleset_id": "EUDR-2023-1115-ART2-ART9-V2+JRC:GFC2020-V4(doi:10.2905/JRC.3KATEH8)+HANSEN:GFC-2025-v1.13(lossyear>=2021)+OSM:PROTECTED(ODbL-1.0)"
+      "ruleset_id": "EUDR-2023-1115-ART2-ART9-V3+JRC:GFC2020-V4(doi:10.2905/JRC.3KATEH8)+HANSEN:GFC-2025-v1.13(lossyear>=2021)+OSM:PROTECTED(ODbL-1.0)"
     },
     {
       "plot_id": "protected_or_baseline-061",
@@ -109,16 +109,16 @@
       "gate_outcome": "blocked",
       "invalid_geometry": false,
       "claimed_lot_ids": [
-        23,
-        24
+        14,
+        15
       ],
       "claim_statuses": {
-        "23": "reverted",
-        "24": "reverted"
+        "14": "reverted",
+        "15": "reverted"
       },
       "frozen": false,
       "retire_status": "reverted",
-      "ruleset_id": "EUDR-2023-1115-ART2-ART9-V2+JRC:GFC2020-V4(doi:10.2905/JRC.3KATEH8)+HANSEN:GFC-2025-v1.13(lossyear>=2021)+OSM:PROTECTED(ODbL-1.0)"
+      "ruleset_id": "EUDR-2023-1115-ART2-ART9-V3+JRC:GFC2020-V4(doi:10.2905/JRC.3KATEH8)+HANSEN:GFC-2025-v1.13(lossyear>=2021)+OSM:PROTECTED(ODbL-1.0)"
     }
   ],
   "findings": [
@@ -126,28 +126,28 @@
       "probe": "a_non_geospatial_generic_claim",
       "plot_id": "invalid_geometry-052",
       "verdict": "Fail",
-      "lot_id": 21,
+      "lot_id": 12,
       "description": "generic ComplianceClaim signed by the same verifier key on a flagged lot",
       "gate_outcome": "blocked",
       "status": "reverted",
-      "tx_hash": "87947636e460fe284e4d99ea0b861a7216c5a66dd6407a181f6783f65859b799",
+      "tx_hash": "0x3a70504b852ec01097ac102a083cd2a4304225336f3d591a50926010bf1e615f",
       "gas_used": 31032,
-      "revert_reason": "GenericClaimNotAllowed(21)",
-      "transfer_tx": "6836dabc2415fc5d4b91f6c28af45ca5943657dbfc4d2389c9acfaf79b29c455",
+      "revert_reason": "GenericClaimNotAllowed(12)",
+      "transfer_tx": "0x7215c9b4af2188c322918d165ed2477456143d04195188baa16af29ac1d60465",
       "transfer_gas_used": 68073,
-      "claim_digest": "0x6b0a93fce8ecec3cd2e6cf5516fa6c4bd2048b6ff68c1a042b0f3b6f399f0e96"
+      "claim_digest": "0x52bad22dd8a064b1e470aa630f3bc4565e0a5ecbe6c68656aa8ed3a2198ae6d8"
     },
     {
       "probe": "b_retire_flagged_lot",
-      "plot_id": "protected_or_baseline-061",
+      "plot_id": "non_compliant-012",
       "verdict": "Review",
-      "lot_id": 23,
+      "lot_id": 6,
       "description": "retire 10 units from a flagged lot with no accepted geospatial claim",
       "gate_outcome": "blocked",
       "status": "reverted",
-      "tx_hash": "f194c8f566126fc5cdf7c396b729a8c836f8e6ba0384c6076e743ecb141e6917",
+      "tx_hash": "0x1e64730473bd7be43c4428c58d0717268ea66438d7be5ec8ba35be5e363147c6",
       "gas_used": 47187,
-      "revert_reason": "GeospatialClaimRequired(23)",
+      "revert_reason": "GeospatialClaimRequired(6)",
       "transfer_tx": "",
       "transfer_gas_used": 0,
       "claim_digest": ""
