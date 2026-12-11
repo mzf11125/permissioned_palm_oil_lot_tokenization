@@ -228,11 +228,11 @@ Blocked transfer (invalid geom.) & 68,073 & 62,873 \\
 
 \section{Discussion and Conclusion}
 
-In isolated calls, ERC-3643 style onboarding costs 573,656 gas (with 119,950 gas per identity claim) versus 52,554 gas for ERC-7518 style, though off-chain smallholder identity checks remain unmeasured. ERC-1155 \cite{erc1155} and ERC-3643 \cite{erc3643} hold Final status while ERC-7518 \cite{erc7518} is in Review and ERC-1400 \cite{erc1400} is a Draft.
+In isolated calls, ERC-3643 style onboarding costs 573,656 gas (with 119,950 gas per identity claim) versus 52,554 gas for ERC-7518 style, though off-chain smallholder identity checks remain unmeasured. ERC-1155 \cite{erc1155} and ERC-3643 \cite{erc3643} are Final while ERC-7518 \cite{erc7518} is in Review and ERC-1400 \cite{erc1400} is a Draft.
 
 Threats to validity: ERC-3643 and ERC-7518 backends are simplified prototypes on a shared base, voucher paths are unmeasured, the Anvil and Sepolia runs cover six synthetic plots with one test key on a public testnet without a deforestation Fail plot on chain, merged blends store only a derived hash, and no regulatory compliance is claimed.
 
-We compared four token designs under exact mass conservation (RQ1, RQ2) and hardened the geospatial verdict gate so flagged lots require a valid Pass for transfer, split, merge, and retire while Fail freezes the lot (RQ3). For an exporter, the tool offers a tamper-resistant log of batch moves that refuses moves failing a satellite plot screen. It does not replace EUDR due diligence or smallholder legality records. Future work is a testnet run with independent verifiers and non-zero processing loss ($\lambda > 0$).
+We compared four token designs under exact mass conservation (RQ1, RQ2) and hardened the geospatial verdict gate so flagged lots require a valid Pass for transfer, split, merge, and retire while Fail freezes the lot (RQ3). For an exporter, the tool keeps a tamper-resistant log of batch moves that refuses moves failing a satellite plot screen. It does not replace EUDR due diligence or smallholder legality records. Future work is a testnet run with independent verifiers and non-zero processing loss ($\lambda > 0$).
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs-A}
