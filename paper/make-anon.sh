@@ -11,7 +11,7 @@ out = []
 for line in src.split("\n"):
     # author block: no name, affiliation or email
     if line.lstrip().startswith(r"\author{"):
-        line = r"\author{\IEEEauthorblockN{Anonymous Author(s)}}"
+        line = r"\author{}"
     # drop acknowledgements / funding lines
     if re.match(r"\s*\\(section\*?|IEEEPARstart)?\{?\s*Acknowledg", line, re.I) or re.match(r"\s*\\thanks", line):
         continue
