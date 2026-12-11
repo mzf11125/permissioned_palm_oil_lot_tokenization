@@ -258,6 +258,15 @@ These are the versions the reported results were produced with (forge-std 1.16.2
 
 Overview of Riau province and zoomed views of the six synthetic test plots (`script/plots.geojson`) against the four external screening layers (`paper/figures/make-geomap.py`, source PDF at `paper/figures/fig-geomap.pdf`). Plots are synthetic test shapes, not real farms.
 
+| Inset | Label | Plot ID | Verdict | Reason |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | Compliant | `compliant-000` | Pass | `eudr_clear` |
+| 2 | Non compliant | `non_compliant-012` | Review | `hansen_loss_outside_jrc_forest` |
+| 3 | Boundary overlap | `boundary_overlap-024` | Review | `hansen_loss_outside_jrc_forest` |
+| 4 | Adjacent to loss | `adjacent_to_loss-040` | Review | `hansen_loss_outside_jrc_forest` |
+| 5 | Invalid geometry | `invalid_geometry-052` | Fail | `self_intersection` |
+| 6 | Protected or baseline | `protected_or_baseline-061` | Review | `protected_area_intersection` |
+
 Layer sources and licences:
 * Region boundary: Natural Earth 1:10m cultural boundaries (Public domain).
 * Forest baseline (31 Dec 2020): JRC GFC2020 v4 (`10.2905/JRC.3KATEH8`).

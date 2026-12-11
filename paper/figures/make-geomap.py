@@ -124,10 +124,10 @@ def main() -> None:
         for r in csv.DictReader(VERDICTS_PATH.open(encoding="utf-8"))
     }
 
-    fig = plt.figure(figsize=(7.16, 4.35))
+    fig = plt.figure(figsize=(7.16, 3.85))
     outer = gridspec.GridSpec(
-        1, 2, figure=fig, width_ratios=[1.12, 1.0], wspace=0.18,
-        left=0.06, right=0.985, top=0.93, bottom=0.14
+        1, 2, figure=fig, width_ratios=[1.22, 1.0], wspace=0.14,
+        left=0.055, right=0.985, top=0.935, bottom=0.105
     )
 
     # ---------------- Left: Riau overview ----------------
@@ -192,7 +192,7 @@ def main() -> None:
     # Legend inside bottom-left / upper-left clear area
     handles = [
         Patch(facecolor=COL_FOREST, edgecolor="none", label="JRC 2020 forest"),
-        Patch(facecolor=COL_LOSS, edgecolor="none", label="Hansen loss 2021-2025"),
+        Patch(facecolor=COL_LOSS, edgecolor="none", label="Hansen loss 2021 to 2025"),
         Patch(facecolor="none", edgecolor=COL_PROT, hatch="////", label="OSM protected"),
         Line2D([0], [0], marker="o", color=VERDICT_STYLE["Pass"]["color"], ls="-", ms=4.5, lw=1.2, label="Pass (1)"),
         Line2D([0], [0], marker="s", color=VERDICT_STYLE["Review"]["color"], ls="--", ms=4.5, lw=1.2, label="Review (4)"),
@@ -205,7 +205,15 @@ def main() -> None:
     )
 
     # ---------------- Right: 2x3 zoomed insets ----------------
-    insets_gs = gridspec.GridSpecFromSubplotSpec(3, 2, subplot_spec=outer[1], hspace=0.40, wspace=0.16)
+    insets_gs = gridspec.GridSpecFromSubplotSpec(3, 2, subplot_spec=outer[1], hspace=0.32, wspace=0.12)
+    inset_labels = {
+        "compliant-000": "Compliant",
+        "non_compliant-012": "Non compliant",
+        "boundary_overlap-024": "Boundary overlap",
+        "adjacent_to_loss-040": "Adjacent to loss",
+        "invalid_geometry-052": "Invalid geometry",
+        "protected_or_baseline-061": "Protected or baseline",
+    }
     pad_deg = 0.0042  # ~460 m half-width (~920 m window)
 
     for idx, feat in enumerate(plots_raw):
@@ -244,8 +252,7 @@ def main() -> None:
         ax.set_xticks([])
         ax.set_yticks([])
 
-        short_name = pid.replace("_", " ")
-        ax.set_title(f"{idx + 1}. {short_name} ({verdict})", fontsize=7.0, pad=2.5)
+        ax.set_title(f"{idx + 1}. {inset_labels[pid]} ({verdict})", fontsize=7.0, pad=2.5)
 
         # Tiny 200 m scale bar (~0.0018 deg) in bottom-left of first inset
         if idx == 0:
@@ -254,9 +261,9 @@ def main() -> None:
             ax.text(sbx + 0.0009, sby + 0.00035, "200 m", ha="center", va="bottom", fontsize=5.8, zorder=6)
 
     fig.text(
-        0.5, 0.025,
-        "Plots are synthetic test shapes, not real farms. Sources: JRC GFC2020 v4, Hansen et al. (CC BY 4.0), © OpenStreetMap contributors (ODbL 1.0), Natural Earth.",
-        ha="center", va="bottom", fontsize=7.0,
+        0.5, 0.015,
+        "Plots are synthetic test shapes, not real farms. Insets 1 to 6 share the 200 m scale. Sources: JRC GFC2020 v4, Hansen et al. (CC BY 4.0), © OpenStreetMap contributors (ODbL 1.0), Natural Earth.",
+        ha="center", va="bottom", fontsize=6.8,
     )
 
     OUT_PDF.parent.mkdir(parents=True, exist_ok=True)
