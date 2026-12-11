@@ -85,12 +85,12 @@ jobs:
       - name: Build paper and anonymous copy
         working-directory: paper
         run: |
-          bash make-anon.sh build
+          bash make-anon.sh build || { tail -n 50 main-anon.log; exit 1; }
           for t in main main-anon; do
-            pdflatex -interaction=nonstopmode "$t.tex" > /dev/null
+            pdflatex -interaction=nonstopmode "$t.tex" > /dev/null || { tail -n 50 "$t.log"; exit 1; }
             bibtex "$t" > /dev/null
-            pdflatex -interaction=nonstopmode "$t.tex" > /dev/null
-            pdflatex -interaction=nonstopmode "$t.tex" > /dev/null
+            pdflatex -interaction=nonstopmode "$t.tex" > /dev/null || { tail -n 50 "$t.log"; exit 1; }
+            pdflatex -interaction=nonstopmode "$t.tex" > /dev/null || { tail -n 50 "$t.log"; exit 1; }
           done
 
       - name: Check for undefined references or citations
