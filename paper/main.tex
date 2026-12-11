@@ -38,11 +38,11 @@
 \maketitle
 
 \begin{abstract}
-Palm oil exporters to the European Union must keep auditable plot records under the EU Deforestation Regulation (EUDR). We compare four blockchain token designs on one mint, transfer, split, merge, freeze, and retire workflow built as simplified prototypes on a shared base, and add a signed geospatial verdict gate to the identity-gated design. On a flagged geospatial lot (marked for gate checks with a bound plot hash or verdict), transfer, split, merge, and retire require an unexpired Pass from an off-chain verifier. A Pass is a satellite screening result, not an EUDR compliance finding. A Fail verdict freezes the lot on chain, generic claims cannot open a geospatial lot, and plot rebinding is refused after any verdict. Recording a verdict costs 178,528 gas on first access (11,186 on repeat access), while gating adds 597 gas on transfer (over a separate unflagged lot), 306,997 gas on split, and 62,171 gas on merge. Running six synthetic corpus plots on a local test chain (Anvil) under zero de minimis yielded one Pass (opening all four gated operations), four Review outcomes rejected on chain, and one invalid geometry refused before signing. Fail freezes are unit tested only, and all claims use one test key.
+Palm oil exporters to the European Union must keep auditable plot records under the EU Deforestation Regulation (EUDR). We compare four blockchain token designs as simplified prototypes on a shared mint, transfer, split, merge, freeze, and retire workflow, adding a signed geospatial verdict gate to the identity-gated design. On a flagged geospatial lot, transfer, split, merge, and retire require an unexpired Pass from an off-chain verifier, which is a satellite screening result rather than an EUDR compliance finding. A Fail verdict freezes the lot on chain, generic claims cannot open a geospatial lot, and plot rebinding is refused after any verdict. Recording a verdict costs 178,528 gas cold (11,186 warm), while gating adds 597 gas on transfer (against an unflagged lot), 306,997 on split, and 62,171 on merge. Running six synthetic corpus plots on Anvil (a local test chain) under zero de minimis yielded one Pass (opening all four gated operations), four Review outcomes rejected on chain, and one invalid geometry refused before signing. Fail freezes are unit tested only, and all claims use one test key.
 \end{abstract}
 
 \begin{IEEEkeywords}
-Blockchain, tokenization, palm oil, EU Deforestation Regulation, supply chain traceability, due diligence, token standards, mass balance, gas cost.
+Blockchain, token standards, palm oil, EU Deforestation Regulation, supply chain traceability.
 \end{IEEEkeywords}
 
 \section{Introduction}
