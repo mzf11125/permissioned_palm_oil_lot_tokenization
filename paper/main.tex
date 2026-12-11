@@ -10,6 +10,20 @@
 \usepackage{url}
 \usepackage{xurl}
 \usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{
+  diagbox/.style={draw=black, rounded corners=3pt, line width=0.8pt, align=center, font=\footnotesize, inner sep=4pt},
+  offbox/.style={diagbox, fill=black!10},
+  onbox/.style={diagbox, fill=white},
+  verifierbox/.style={offbox, dashed},
+  gatebanner/.style={diagbox, fill=white, line width=0.7pt, inner sep=3pt},
+  diagarrow/.style={-{Stealth[length=4.5pt,width=3.5pt]}, line width=0.8pt, draw=black},
+  claimarrow/.style={diagarrow, dashed},
+  lanelabel/.style={font=\footnotesize\bfseries, anchor=west},
+  edgelabel/.style={font=\footnotesize\itshape},
+  stepbadge/.style={circle, fill=black, text=white, font=\scriptsize\bfseries, inner sep=1.2pt, minimum size=11pt},
+}
 
 \setlist[itemize]{noitemsep,topsep=1pt,leftmargin=1.1em}
 \setlist[enumerate]{noitemsep,topsep=1pt,leftmargin=1.1em}
@@ -60,7 +74,7 @@ Any split or merge violating Eq.~\eqref{eq:mass_balance} reverts. For example, a
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/fig-process-flow.pdf}
+\input{figures/fig-process-flow.tex}
 \caption{Palm oil process flow from harvest to export. Lane A shows off-chain physical steps (grey). Lane B shows the on-chain token lifecycle (white) with Freeze as an exception state. An in-repo EUDR geospatial verifier checks plots against JRC GFC2020, Hansen GFC, and OSM and issues Pass, Review, or Fail. Signed Pass or Fail claims go on chain, where flagged lots require an unexpired Pass for Transfer, Split, Merge, and Retire, Fail freezes the lot, and Review is not accepted on chain.}
 \label{fig:lifecycle}
 \end{figure*}
@@ -97,7 +111,7 @@ On a flagged geospatial lot, transfer, split, merge, and retire all require an u
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{figures/fig-claim-flow.pdf}
+\input{figures/fig-claim-flow.tex}
 \caption{Signed verdict flow. An agent binds a 32-byte plot hash to the lot. Before accepting a verdict, the contract checks the signature, lot, plot match, verdict, rule version, expiry, and nonce, then opens transfer, split, merge, and retire on Pass or freezes the lot on Fail.}
 \label{fig:claim-flow}
 \end{figure}

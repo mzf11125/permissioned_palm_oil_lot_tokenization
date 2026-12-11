@@ -1,0 +1,54 @@
+\begin{tikzpicture}[x=1cm, y=1cm]
+  % Lane A: Physical supply chain (off chain)
+  \node[lanelabel] at (0, 6.95) {Lane A: Physical supply chain (off chain)};
+  \node[offbox, minimum width=3.8cm, minimum height=1.25cm] (a1) at (1.9, 6.05) {\textbf{Harvest FFB}\\\textit{fresh fruit bunches}};
+  \node[offbox, minimum width=3.8cm, minimum height=1.25cm] (a2) at (6.6, 6.05) {\textbf{Collection ramp}\\\textit{aggregation}};
+  \node[offbox, minimum width=3.8cm, minimum height=1.25cm] (a3) at (11.3, 6.05) {\textbf{Mill to CPO}\\\textit{crude palm oil}};
+  \node[offbox, minimum width=3.8cm, minimum height=1.25cm] (a4) at (16.0, 6.05) {\textbf{Bulking and storage}\\\textit{off chain, no token action}};
+  \draw[diagarrow] (a1.east) -- (a2.west);
+  \draw[diagarrow] (a2.east) -- (a3.west);
+  \draw[diagarrow] (a3.east) -- (a4.west);
+
+  % Lane B: Token lifecycle (on chain)
+  \node[lanelabel] at (0, 4.95) {Lane B: Token lifecycle (on chain)};
+  \node[onbox, minimum width=3.0cm, minimum height=1.35cm] (b1) at (1.5, 3.78) {\textbf{Mint lot}\\\textit{origin hash,}\\\textit{plot bound}};
+  \node[onbox, minimum width=3.0cm, minimum height=1.35cm] (b2) at (5.2, 3.78) {\textbf{Transfer}\\\textit{flagged lot}\\\textit{needs Pass}};
+  \node[onbox, minimum width=3.0cm, minimum height=1.35cm] (b3) at (8.9, 3.78) {\textbf{Split}\\\textit{flagged lot}\\\textit{needs Pass}};
+  \node[onbox, minimum width=3.0cm, minimum height=1.35cm] (b4) at (12.6, 3.78) {\textbf{Merge}\\\textit{flagged lot}\\\textit{needs Pass}};
+  \node[onbox, minimum width=3.0cm, minimum height=1.35cm] (b5) at (16.3, 3.78) {\textbf{Retire}\\\textit{flagged lot}\\\textit{needs Pass}};
+  \draw[diagarrow] (b1.east) -- (b2.west);
+  \draw[diagarrow] (b2.east) -- (b3.west);
+  \draw[diagarrow] (b3.east) -- (b4.west);
+  \draw[diagarrow] (b4.east) -- (b5.west);
+
+  % Elbow arrow from Mill to CPO down into Mint lot (routed clear of Lane B label)
+  \draw[diagarrow] (a3.south) -- (11.3, 5.15) -- (5.0, 5.15) -- (5.0, 4.68) -- (1.5, 4.68) -- (b1.north);
+
+  % Gate rule banner under Transfer, Split, Merge, Retire
+  \node[gatebanner, minimum width=14.1cm, minimum height=0.88cm] (gate) at (10.75, 2.40) {\textbf{Flagged lot: Transfer, Split, Merge and Retire need an unexpired Pass.}\\\textit{Fail freezes the lot. Review is not accepted on chain.}};
+  \foreach \bx in {b2, b3, b4, b5} {
+    \draw[line width=0.7pt] (\bx.south) -- (\bx.south |- gate.north);
+  }
+
+  % Bottom row: Freeze side state & EUDR geospatial verifier
+  \node[onbox, minimum width=6.8cm, minimum height=1.55cm] (freeze) at (3.4, 0.78) {\textbf{Freeze (exception state)}\\Investigation or stored Fail verdict,\\blocks Transfer, Split, Merge and Retire};
+  \node[verifierbox, minimum width=10.5cm, minimum height=1.55cm] (ver) at (12.65, 0.78) {\textbf{EUDR geospatial verifier (in repo, off chain)}\\Checks plots: JRC GFC2020, Hansen GFC, OSM\\\textit{Issues Pass, Review or Fail. Signed Pass or Fail goes on chain}};
+
+  % Freeze -> gate arrow ("blocks")
+  \draw[diagarrow] (freeze.north) -- ++(0, 0.28) -| ($(gate.south west)+(1.2,0)$);
+  \node[edgelabel, anchor=south east] at ($(freeze.north)+(-0.15, 0.28)$) {blocks};
+
+  % Verifier -> gate dashed arrow ("signed Pass or Fail claim")
+  \draw[claimarrow] (ver.north) -- (ver.north |- gate.south);
+  \node[edgelabel, anchor=west] at ($(ver.north)+(0.18, 0.25)$) {signed Pass or Fail claim};
+
+  % Legend
+  \node[onbox, minimum width=0.45cm, minimum height=0.32cm, inner sep=0pt] (leg1) at (0.25, -0.45) {};
+  \node[font=\footnotesize, anchor=west] at (0.55, -0.45) {on chain};
+  \node[offbox, minimum width=0.45cm, minimum height=0.32cm, inner sep=0pt] (leg2) at (2.7, -0.45) {};
+  \node[font=\footnotesize, anchor=west] at (3.0, -0.45) {off chain physical};
+  \node[verifierbox, minimum width=0.45cm, minimum height=0.32cm, inner sep=0pt] (leg3) at (6.3, -0.45) {};
+  \node[font=\footnotesize, anchor=west] at (6.6, -0.45) {EUDR verifier};
+  \draw[claimarrow] (9.5, -0.45) -- (10.2, -0.45);
+  \node[font=\footnotesize, anchor=west] at (10.35, -0.45) {signed claim};
+\end{tikzpicture}
