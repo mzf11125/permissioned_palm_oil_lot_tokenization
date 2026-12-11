@@ -252,6 +252,18 @@ Building `paper/main.pdf` needs only stock TeX Live (`IEEEtran`, `cite`, `bookta
 
 These are the versions the reported results were produced with (forge-std 1.16.2, OpenZeppelin Contracts 5.1.0).
 
+## Geospatial layers map
+
+![Riau geospatial layers and six synthetic test plots](docs/fig-geomap.png)
+
+Overview of Riau province and zoomed views of the six synthetic test plots (`script/plots.geojson`) against the four external screening layers (`paper/figures/make-geomap.py`, source PDF at `paper/figures/fig-geomap.pdf`). Plots are synthetic test shapes, not real farms.
+
+Layer sources and licences:
+* Region boundary: Natural Earth 1:10m cultural boundaries (Public domain).
+* Forest baseline (31 Dec 2020): JRC GFC2020 v4 (`10.2905/JRC.3KATEH8`).
+* Tree cover loss (2021 to 2025): Hansen et al. GFC-2025-v1.13 (CC BY 4.0).
+* Protected areas: © OpenStreetMap contributors (ODbL 1.0).
+
 ## License
 
 This project is licensed under the Apache License, Version 2.0. See LICENSE for the full text and NOTICE for the copyright notice.

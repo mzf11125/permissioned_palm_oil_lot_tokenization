@@ -1,0 +1,279 @@
+#!/usr/bin/env python3
+"""Render IEEE double-column geospatial reference map (overview + 6 plot insets).
+
+Outputs:
+  - paper/figures/fig-geomap.pdf (TeX Gyre Termes 8 pt via matplotlib pgf backend)
+  - docs/fig-geomap.png (200 dpi copy for repository README)
+  - ~/.cache/tawf-lead/palm-geomap-preview.png (200 dpi preview)
+"""
+
+from __future__ import annotations
+
+import csv
+import json
+import os
+import shutil
+import subprocess
+from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+from matplotlib import font_manager
+import matplotlib.pyplot as plt
+from matplotlib.collections import PatchCollection
+from matplotlib.lines import Line2D
+from matplotlib.patches import Patch, Polygon as MplPolygon
+import matplotlib.gridspec as gridspec
+from shapely.geometry import box, shape
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+LAYERS_DIR = Path(
+    os.environ.get(
+        "EUDR_LAYERS_DIR",
+        str(Path.home() / "Documents/Github/thesis-paper/prototype/data/layers"),
+    )
+)
+PLOTS_PATH = ROOT / "script/plots.geojson"
+VERDICTS_PATH = ROOT / "results/geospatial-e2e/anvil-gatefix/summary.csv"
+OUT_PDF = ROOT / "paper/figures/fig-geomap.pdf"
+OUT_DOCS_PNG = ROOT / "docs/fig-geomap.png"
+OUT_PREVIEW_PNG = Path.home() / ".cache/tawf-lead/palm-geomap-preview.png"
+
+for _font_file in (
+    "/usr/share/fonts/texlive-newtx/TeXGyreTermesX-Regular.otf",
+    "/usr/share/fonts/texlive-newtx/TeXGyreTermesX-Bold.otf",
+    "/usr/share/fonts/texlive-newtx/TeXGyreTermesX-Italic.otf",
+):
+    if Path(_font_file).exists():
+        font_manager.fontManager.addfont(_font_file)
+font_manager.fontManager.ttflist = [
+    f for f in font_manager.fontManager.ttflist
+    if not (f.name == "TeX Gyre TermesX" and "Slanted" in f.fname)
+]
+
+plt.rcParams.update({
+    "text.usetex": False,
+    "pdf.fonttype": 42,
+    "ps.fonttype": 42,
+    "font.family": "TeX Gyre TermesX",
+    "font.size": 8.0,
+    "axes.titlesize": 8.0,
+    "axes.labelsize": 8.0,
+    "xtick.labelsize": 7.0,
+    "ytick.labelsize": 7.0,
+    "legend.fontsize": 7.0,
+    "axes.linewidth": 0.6,
+})
+
+# Palette (colour + greyscale-safe hatching / line styles)
+COL_LAND = "#EFEFE8"
+COL_LAND_EDGE = "#8C8C82"
+COL_FOREST = "#B7D5BE"
+COL_LOSS = "#B83A2D"
+COL_PROT = "#6A8D7D"
+
+VERDICT_STYLE = {
+    "Pass": {"color": "#1F6B54", "ls": "-", "marker": "o", "lw": 1.6},
+    "Review": {"color": "#B36B00", "ls": "--", "marker": "s", "lw": 1.6},
+    "Fail": {"color": "#9E1B1B", "ls": ":", "marker": "^", "lw": 1.8},
+}
+
+
+def _geom_patches(geoms, **kwargs) -> PatchCollection:
+    patches = []
+    for geom in geoms:
+        if geom.is_empty:
+            continue
+        if geom.geom_type == "Polygon":
+            patches.append(MplPolygon(list(geom.exterior.coords), closed=True))
+        elif geom.geom_type == "MultiPolygon":
+            for part in geom.geoms:
+                patches.append(MplPolygon(list(part.exterior.coords), closed=True))
+    return PatchCollection(patches, **kwargs)
+
+
+def _load_geoms(path: Path, clip_box=None):
+    data = json.loads(path.read_text(encoding="utf-8"))
+    out = []
+    for feat in data.get("features", []):
+        geom = feat.get("geometry")
+        if not geom:
+            continue
+        shp = shape(geom)
+        if clip_box is not None:
+            if not shp.intersects(clip_box):
+                continue
+            shp = shp.intersection(clip_box)
+        if not shp.is_empty:
+            out.append(shp)
+    return out
+
+
+def main() -> None:
+    ov_bounds = (99.9, -1.35, 104.1, 2.25)
+    ov_box = box(*ov_bounds)
+
+    land_geoms = _load_geoms(LAYERS_DIR / "layer_supported_region_idn.geojson", ov_box)
+    forest_geoms = _load_geoms(LAYERS_DIR / "layer_forest_baseline.geojson", ov_box)
+    loss_geoms = _load_geoms(LAYERS_DIR / "layer_loss.geojson", ov_box)
+    prot_geoms = _load_geoms(LAYERS_DIR / "layer_protected.geojson", ov_box)
+
+    plots_raw = json.loads(PLOTS_PATH.read_text(encoding="utf-8"))["features"]
+    verdicts = {
+        r["plot_id"]: r
+        for r in csv.DictReader(VERDICTS_PATH.open(encoding="utf-8"))
+    }
+
+    fig = plt.figure(figsize=(7.16, 4.35))
+    outer = gridspec.GridSpec(
+        1, 2, figure=fig, width_ratios=[1.12, 1.0], wspace=0.18,
+        left=0.06, right=0.985, top=0.93, bottom=0.14
+    )
+
+    # ---------------- Left: Riau overview ----------------
+    ax_ov = fig.add_subplot(outer[0])
+    ax_ov.set_facecolor("#DCE7EB")  # subtle sea tint
+    ax_ov.add_collection(_geom_patches(land_geoms, facecolor=COL_LAND, edgecolor=COL_LAND_EDGE, linewidths=0.4, zorder=1))
+    ax_ov.add_collection(_geom_patches(forest_geoms, facecolor=COL_FOREST, edgecolor="none", alpha=0.85, zorder=2))
+    ax_ov.add_collection(_geom_patches(prot_geoms, facecolor="none", edgecolor=COL_PROT, hatch="////", linewidths=0.55, zorder=3))
+    ax_ov.add_collection(_geom_patches(loss_geoms, facecolor=COL_LOSS, edgecolor="none", alpha=0.85, zorder=4))
+
+    label_offsets = {
+        "compliant-000": (-0.28, 0.12),
+        "non_compliant-012": (0.14, 0.05),
+        "boundary_overlap-024": (-0.32, -0.18),
+        "adjacent_to_loss-040": (0.12, -0.16),
+        "invalid_geometry-052": (0.14, 0.04),
+        "protected_or_baseline-061": (-0.32, 0.12),
+    }
+
+    for idx, feat in enumerate(plots_raw, start=1):
+        pid = feat["properties"]["id"]
+        verdict = verdicts[pid]["verdict"]
+        st = VERDICT_STYLE[verdict]
+        shp = shape(feat["geometry"])
+        cx, cy = shp.centroid.x, shp.centroid.y
+        ax_ov.plot(
+            cx, cy, marker=st["marker"], markersize=5.2,
+            color=st["color"], markeredgecolor="#FFFFFF", markeredgewidth=0.6, zorder=6
+        )
+        dx, dy = label_offsets.get(pid, (0.1, 0.1))
+        ax_ov.annotate(
+            f"{idx}", xy=(cx, cy), xytext=(cx + dx, cy + dy),
+            fontsize=7.0, fontweight="bold", color="#111111",
+            bbox=dict(boxstyle="round,pad=0.15", fc="white", ec=st["color"], lw=0.6, alpha=0.92),
+            arrowprops=dict(arrowstyle="-", color="#444444", lw=0.45, shrinkA=0, shrinkB=2),
+            zorder=7,
+        )
+
+    ax_ov.set_xlim(ov_bounds[0], ov_bounds[2])
+    ax_ov.set_ylim(ov_bounds[1], ov_bounds[3])
+    ax_ov.set_aspect("equal", adjustable="box")
+    ax_ov.set_title("Riau overview and six synthetic test plots", pad=4)
+    ax_ov.set_xticks([100, 101, 102, 103, 104])
+    ax_ov.set_xticklabels(["100°E", "101°E", "102°E", "103°E", "104°E"])
+    ax_ov.set_yticks([-1, 0, 1, 2])
+    ax_ov.set_yticklabels(["1°S", "0°", "1°N", "2°N"])
+
+    # North arrow (top-right of overview)
+    ax_ov.annotate(
+        "N", xy=(0.94, 0.94), xytext=(0.94, 0.84),
+        xycoords="axes fraction", textcoords="axes fraction",
+        ha="center", va="center", fontsize=7.5, fontweight="bold",
+        arrowprops=dict(arrowstyle="-|>", lw=0.8, color="#111111"),
+        zorder=8,
+    )
+
+    # Scale bar ~50 km (~0.45 deg lon at equator)
+    sx0, sy0 = 100.12, -1.22
+    ax_ov.plot([sx0, sx0 + 0.45], [sy0, sy0], color="#111111", lw=1.6, zorder=8)
+    ax_ov.text(sx0 + 0.225, sy0 + 0.04, "50 km", ha="center", va="bottom", fontsize=6.5, zorder=8)
+
+    # Legend inside bottom-left / upper-left clear area
+    handles = [
+        Patch(facecolor=COL_FOREST, edgecolor="none", label="JRC 2020 forest"),
+        Patch(facecolor=COL_LOSS, edgecolor="none", label="Hansen loss 2021-2025"),
+        Patch(facecolor="none", edgecolor=COL_PROT, hatch="////", label="OSM protected"),
+        Line2D([0], [0], marker="o", color=VERDICT_STYLE["Pass"]["color"], ls="-", ms=4.5, lw=1.2, label="Pass (1)"),
+        Line2D([0], [0], marker="s", color=VERDICT_STYLE["Review"]["color"], ls="--", ms=4.5, lw=1.2, label="Review (4)"),
+        Line2D([0], [0], marker="^", color=VERDICT_STYLE["Fail"]["color"], ls=":", ms=4.5, lw=1.4, label="Fail (1)"),
+    ]
+    ax_ov.legend(
+        handles=handles, loc="lower left", bbox_to_anchor=(0.01, 0.14),
+        frameon=True, facecolor="white", framealpha=0.92, edgecolor="#CCCCCC",
+        ncol=2, handlelength=1.4, columnspacing=0.8, borderpad=0.35, labelspacing=0.25,
+    )
+
+    # ---------------- Right: 2x3 zoomed insets ----------------
+    insets_gs = gridspec.GridSpecFromSubplotSpec(3, 2, subplot_spec=outer[1], hspace=0.40, wspace=0.16)
+    pad_deg = 0.0042  # ~460 m half-width (~920 m window)
+
+    for idx, feat in enumerate(plots_raw):
+        pid = feat["properties"]["id"]
+        verdict = verdicts[pid]["verdict"]
+        st = VERDICT_STYLE[verdict]
+        shp = shape(feat["geometry"])
+        cx, cy = shp.centroid.x, shp.centroid.y
+        ibounds = (cx - pad_deg, cy - pad_deg, cx + pad_deg, cy + pad_deg)
+        ibox = box(*ibounds)
+
+        ax = fig.add_subplot(insets_gs[idx // 2, idx % 2])
+        ax.set_facecolor(COL_LAND)
+
+        f_sub = [g.intersection(ibox) for g in forest_geoms if g.intersects(ibox)]
+        p_sub = [g.intersection(ibox) for g in prot_geoms if g.intersects(ibox)]
+        l_sub = [g.intersection(ibox) for g in loss_geoms if g.intersects(ibox)]
+
+        if f_sub:
+            ax.add_collection(_geom_patches(f_sub, facecolor=COL_FOREST, edgecolor="none", alpha=0.9, zorder=1))
+        if p_sub:
+            ax.add_collection(_geom_patches(p_sub, facecolor="none", edgecolor=COL_PROT, hatch="////", linewidths=0.5, zorder=2))
+        if l_sub:
+            ax.add_collection(_geom_patches(l_sub, facecolor=COL_LOSS, edgecolor="none", alpha=0.85, zorder=3))
+
+        # Plot outline (render exterior ring cleanly even for self-intersecting bowtie)
+        if shp.geom_type == "Polygon":
+            xs, ys = shp.exterior.xy
+            ax.plot(xs, ys, color=st["color"], linestyle=st["ls"], linewidth=st["lw"], zorder=5)
+        elif shp.geom_type == "Point":
+            ax.plot(shp.x, shp.y, marker=st["marker"], color=st["color"], ms=5, zorder=5)
+
+        ax.set_xlim(ibounds[0], ibounds[2])
+        ax.set_ylim(ibounds[1], ibounds[3])
+        ax.set_aspect("equal", adjustable="box")
+        ax.set_xticks([])
+        ax.set_yticks([])
+
+        short_name = pid.replace("_", " ")
+        ax.set_title(f"{idx + 1}. {short_name} ({verdict})", fontsize=7.0, pad=2.5)
+
+        # Tiny 200 m scale bar (~0.0018 deg) in bottom-left of first inset
+        if idx == 0:
+            sbx, sby = ibounds[0] + 0.0007, ibounds[1] + 0.0009
+            ax.plot([sbx, sbx + 0.0018], [sby, sby], color="#111111", lw=1.2, zorder=6)
+            ax.text(sbx + 0.0009, sby + 0.00035, "200 m", ha="center", va="bottom", fontsize=5.8, zorder=6)
+
+    fig.text(
+        0.5, 0.025,
+        "Plots are synthetic test shapes, not real farms. Sources: JRC GFC2020 v4, Hansen et al. (CC BY 4.0), © OpenStreetMap contributors (ODbL 1.0), Natural Earth.",
+        ha="center", va="bottom", fontsize=7.0,
+    )
+
+    OUT_PDF.parent.mkdir(parents=True, exist_ok=True)
+    OUT_DOCS_PNG.parent.mkdir(parents=True, exist_ok=True)
+    OUT_PREVIEW_PNG.parent.mkdir(parents=True, exist_ok=True)
+
+    fig.savefig(OUT_PDF, bbox_inches="tight", pad_inches=0.04)
+    plt.close(fig)
+
+    # Render exact 200 dpi PNG from the TeX-compiled PDF so fonts match 1:1
+    subprocess.run(
+        ["pdftoppm", "-png", "-r", "200", "-singlefile", str(OUT_PDF), str(OUT_PREVIEW_PNG.with_suffix(""))],
+        check=True,
+    )
+    shutil.copyfile(OUT_PREVIEW_PNG, OUT_DOCS_PNG)
+    print(f"wrote {OUT_PDF}, {OUT_DOCS_PNG}, {OUT_PREVIEW_PNG}")
+
+
+if __name__ == "__main__":
+    main()
