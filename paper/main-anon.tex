@@ -162,7 +162,7 @@ Participant onboarding (gas) & 0 & 26,663 & 467,360 & 26,665 \\
 \end{table}
 
 \begin{table}[htbp]
-\caption{Gas per lot operation (gas units)}
+\caption{Gas per lot operation}
 \label{tab:ops}
 \centering
 \fontsize{7}{8.5}\selectfont
@@ -189,7 +189,7 @@ Accept signed claim (cold) & \textbf{109,646} & 109,705 & 109,745 & 109,762 \\
 \end{tabular}
 \par\vspace{2pt}
 \begin{minipage}{\columnwidth}
-\scriptsize Gas measured inside Foundry tests (difference in \texttt{gasleft()}), excluding the 21,000 base fee and calldata (lower is cheaper, lowest per row in bold). Cold means first access to storage, warm means repeat access. Shape~1 uses 1,000~kg (3 child split of 400, 350, 250~kg, and 2 lot merge of 600 and 400~kg). Shape~2 uses 5 child split of 1,000~kg each and 3 lot merge of 1,000~kg each. *Simplified prototype backends on a shared base.
+\scriptsize Gas measured inside Foundry tests (difference in \texttt{gasleft()}), excluding the 21,000 base fee and calldata (lower is cheaper, lowest per row in bold). Cold means first access to storage, warm means repeat access. 3 child split divides 1,000~kg into 400, 350, and 250~kg, 2 lot merge combines 600 and 400~kg, 5 child split divides 5,000~kg into 1,000~kg lots, and 3 lot merge combines 1,000~kg lots. *Simplified prototype backends on a shared base.
 \end{minipage}
 \end{table}
 
