@@ -95,24 +95,25 @@ class TestEudrVerifier(unittest.TestCase):
         self.assertEqual(res["reason_codes"], ["eudr_deforestation_detected"])
         self.assertGreater(res["eudr_deforestation_ha"], 0.1)
 
-    def test_minor_loss_inside_jrc_forest_reviews(self) -> None:
-        # Narrow polygon spanning JRC=1/Hansen=20 with a 1-pixel sliver into Hansen=22 (~0.02 ha < 0.1 ha) -> Review
+    def test_any_loss_inside_jrc_forest_fails(self) -> None:
+        # Narrow polygon spanning JRC=1/Hansen=20 with a 1-pixel sliver into Hansen=22 (~0.02 ha) -> Fail (no de minimis)
         res = self._eval({
-            "id": "minor-rev",
+            "id": "sliver-fail",
             "properties": {"category": "test"},
             "geometry": _rect_poly(101.000501, 0.990501, 101.000801, 0.995121),
         })
-        self.assertEqual(res["verdict"], "Review")
-        self.assertEqual(res["reason_codes"], ["eudr_minor_deforestation_overlap"])
+        self.assertEqual(res["verdict"], "Fail")
+        self.assertEqual(res["reason_codes"], ["eudr_deforestation_detected"])
 
-    def test_loss_outside_jrc_forest_passes(self) -> None:
-        # Top-right: JRC=0, Hansen=22 -> plantation replanting, not 2020 forest -> Pass
+    def test_loss_outside_jrc_forest_reviews(self) -> None:
+        # Top-right: JRC=0, Hansen=22 -> post-2020 Hansen loss outside 2020 forest baseline -> Review
         res = self._eval({
-            "id": "nonfor-pass",
+            "id": "nonfor-review",
             "properties": {"category": "test"},
             "geometry": _rect_poly(101.005501, 0.996001, 101.007001, 0.997501),
         })
-        self.assertEqual(res["verdict"], "Pass")
+        self.assertEqual(res["verdict"], "Review")
+        self.assertEqual(res["reason_codes"], ["hansen_loss_outside_jrc_forest"])
         self.assertEqual(res["eudr_deforestation_ha"], 0.0)
         self.assertGreater(res["hansen_loss_post2020_ha"], 0.0)
 
@@ -199,6 +200,51 @@ class TestEudrVerifier(unittest.TestCase):
         self.assertEqual(res["verdict"], "Fail")
         self.assertTrue(res["invalid_geometry"])
         self.assertEqual(res["reason_codes"], ["area_too_small"])
+
+    def test_art9_trailing_zero_precision(self) -> None:
+        # One 6-decimal coordinate with remaining 5-decimal coordinates (JSON drops trailing 0) -> accepted
+        self.assertTrue(ev.check_six_decimals({
+            "type": "Polygon",
+            "coordinates": [[[101.00512, 0.99212], [101.00712, 0.99212], [101.00712, 0.994121], [101.00512, 0.99412], [101.00512, 0.99212]]],
+        }))
+        # All 5-decimal coordinates -> rejected
+        self.assertFalse(ev.check_six_decimals({
+            "type": "Polygon",
+            "coordinates": [[[101.00512, 0.99212], [101.00712, 0.99212], [101.00712, 0.99412], [101.00512, 0.99412], [101.00512, 0.99212]]],
+        }))
+
+    def test_hansen_tile_edge_mosaic(self) -> None:
+        # Straddle lon=100.0 (10N_090E west, 10N_100E east) with loss only in the east tile
+        with tempfile.TemporaryDirectory() as edge_dir:
+            edir = Path(edge_dir)
+            jrc = np.ones((100, 100), dtype=np.uint8)
+            _write_raster(edir / "JRC_GFC2020_V4_N10_E100.tif", jrc, 99.995, 1.000, 0.0001)
+            han_w = np.zeros((20, 20), dtype=np.uint8)
+            han_e = np.full((20, 20), 23, dtype=np.uint8)
+            _write_raster(edir / "Hansen_GFC-2025-v1.13_lossyear_10N_090E.tif", han_w, 99.995, 1.000, 0.00025)
+            _write_raster(edir / "Hansen_GFC-2025-v1.13_lossyear_10N_100E.tif", han_e, 100.000, 1.000, 0.00025)
+            jrc_cache, han_cache = {}, {}
+            try:
+                res = ev.evaluate_plot(
+                    {
+                        "id": "tile-edge",
+                        "properties": {"category": "test"},
+                        "geometry": _rect_poly(99.998001, 0.996001, 100.002001, 0.998001),
+                    },
+                    edir,
+                    [],
+                    jrc_cache,
+                    han_cache,
+                )
+            finally:
+                for ds, _ in jrc_cache.values():
+                    ds.close()
+                for ds, _ in han_cache.values():
+                    ds.close()
+            self.assertEqual(res["verdict"], "Fail")
+            self.assertEqual(res["reason_codes"], ["eudr_deforestation_detected"])
+            self.assertIn("10N_090E", han_cache)
+            self.assertIn("10N_100E", han_cache)
 
 
 if __name__ == "__main__":
