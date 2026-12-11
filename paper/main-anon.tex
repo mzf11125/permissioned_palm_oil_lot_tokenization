@@ -9,10 +9,6 @@
 \usepackage{url}
 \usepackage{xurl}
 \usepackage{enumitem}
-\usepackage{array}
-
-\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
-\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
 
 \setlist[itemize]{noitemsep,topsep=1pt,leftmargin=1.1em}
 \setlist[enumerate]{noitemsep,topsep=1pt,leftmargin=1.1em}
@@ -93,11 +89,11 @@ Table~\ref{tab:verdict_rules} summarizes the verifier's deterministic EUDR rules
 \centering
 \fontsize{7}{8.5}\selectfont
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}L{0.19\columnwidth}L{0.20\columnwidth}L{0.35\columnwidth}L{0.16\columnwidth}@{}}
+\begin{tabular}{@{}p{0.19\columnwidth}p{0.20\columnwidth}p{0.35\columnwidth}p{0.16\columnwidth}@{}}
 \toprule
 Check & Data & Rule & Outcome \\
 \midrule
-Plot location (EUDR Art. 9) & Plot geometry & Polygon invalid, fewer than 6 decimal places, or a single point for a plot above 4~ha & Fail, not signed \\
+Plot location\newline (EUDR Art. 9) & Plot geometry & Polygon invalid, fewer than 6 decimal places, or a single point for a plot above 4~ha & Fail, not\newline signed \\
 \addlinespace[2pt]
 Deforestation & JRC 2020 forest map and Hansen loss from 2021 & Loss inside 2020 forest at least $\max(0.1\text{ ha}, 5\%\text{ of plot})$ & Fail \\
 \addlinespace[2pt]
@@ -144,7 +140,7 @@ The shipped suite passes 110 tests across 11 suites (45 unit, 16 invariant, 49 b
 \centering
 \fontsize{7}{8.5}\selectfont
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}L{0.33\columnwidth}R{0.14\columnwidth}R{0.14\columnwidth}R{0.14\columnwidth}R{0.14\columnwidth}@{}}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
 \toprule
 Metric (unit) & ERC-1155 & ERC-1400 & ERC-3643* & ERC-7518* \\
 \midrule
@@ -154,7 +150,7 @@ Token deployment (gas) & 2,875,424 & 2,854,364 & 3,407,623 & 3,985,081 \\
 Full stack deployment (gas) & 2,875,415 & 3,050,582 & 4,162,539 & 4,871,834 \\
 Participant onboarding (gas) & 0 & 26,663 & 467,360 & 26,665 \\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \par\vspace{2pt}
 \begin{minipage}{\columnwidth}
 \scriptsize Footprint in bytes, cost in gas (lower is cheaper). Gas is measured inside Foundry tests as the difference in \texttt{gasleft()}, excluding the 21,000 base fee and calldata. EIP-170 headroom is bytes left under the 24,576 byte contract size limit. *Simplified prototype backends on a shared base.
@@ -167,7 +163,7 @@ Participant onboarding (gas) & 0 & 26,663 & 467,360 & 26,665 \\
 \centering
 \fontsize{7}{8.5}\selectfont
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}L{0.33\columnwidth}R{0.14\columnwidth}R{0.14\columnwidth}R{0.14\columnwidth}R{0.14\columnwidth}@{}}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
 \toprule
  & \multicolumn{4}{c}{Gas used per operation (gas units)} \\
 \cmidrule(lr){2-5}
@@ -186,7 +182,7 @@ Transfer, verified (cold) & \textbf{69,958} & 120,536 & 151,565 & 92,105 \\
 Transfer (warm) & \textbf{50,855} & 57,066 & 87,856 & 73,002 \\
 Accept signed claim (cold) & \textbf{109,646} & 109,705 & 109,745 & 109,762 \\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \par\vspace{2pt}
 \begin{minipage}{\columnwidth}
 \scriptsize Gas measured inside Foundry tests (difference in \texttt{gasleft()}), excluding the 21,000 base fee and calldata (lower is cheaper, lowest per row in bold). Cold means first access to storage, warm means repeat access. 3 child split divides 1,000~kg into 400, 350, and 250~kg, 2 lot merge combines 600 and 400~kg, 5 child split divides 5,000~kg into 1,000~kg lots, and 3 lot merge combines 1,000~kg lots. *Simplified prototype backends on a shared base.
