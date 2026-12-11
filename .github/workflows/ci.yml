@@ -80,7 +80,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             texlive-latex-base texlive-latex-recommended texlive-latex-extra \
             texlive-publishers texlive-fonts-recommended texlive-fonts-extra \
-            texlive-science texlive-bibtex-extra poppler-utils
+            texlive-plain-generic texlive-science texlive-bibtex-extra poppler-utils
 
       - name: Build paper and anonymous copy
         working-directory: paper
