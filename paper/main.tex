@@ -146,13 +146,13 @@ The shipped suite passes 110 tests across 11 suites (45 unit, 16 invariant, 49 b
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}L{0.33\columnwidth}R{0.14\columnwidth}R{0.14\columnwidth}R{0.14\columnwidth}R{0.14\columnwidth}@{}}
 \toprule
-Metric & ERC-1155 & ERC-1400 & ERC-3643* & ERC-7518* \\
+Metric (unit) & ERC-1155 & ERC-1400 & ERC-3643* & ERC-7518* \\
 \midrule
 Deployed bytecode (bytes) & 13,604 & 13,504 & 15,921 & 19,038 \\
 EIP-170 headroom (bytes) & 10,972 & 11,072 & 8,655 & 5,538 \\
-Token deployment gas & 2,875,424 & 2,854,364 & 3,407,623 & 3,985,081 \\
-Full stack deployment gas & 2,875,415 & 3,050,582 & 4,162,539 & 4,871,834 \\
-Participant onboarding gas & 0 & 26,663 & 467,360 & 26,665 \\
+Token deployment (gas) & 2,875,424 & 2,854,364 & 3,407,623 & 3,985,081 \\
+Full stack deployment (gas) & 2,875,415 & 3,050,582 & 4,162,539 & 4,871,834 \\
+Participant onboarding (gas) & 0 & 26,663 & 467,360 & 26,665 \\
 \bottomrule
 \end{tabular}
 \par\vspace{2pt}
@@ -162,13 +162,15 @@ Participant onboarding gas & 0 & 26,663 & 467,360 & 26,665 \\
 \end{table}
 
 \begin{table}[htbp]
-\caption{Gas per lot operation}
+\caption{Gas per lot operation (gas units)}
 \label{tab:ops}
 \centering
 \fontsize{7}{8.5}\selectfont
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}L{0.33\columnwidth}R{0.14\columnwidth}R{0.14\columnwidth}R{0.14\columnwidth}R{0.14\columnwidth}@{}}
 \toprule
+ & \multicolumn{4}{c}{Gas used per operation (gas units)} \\
+\cmidrule(lr){2-5}
 Operation & ERC-1155 & ERC-1400 & ERC-3643* & ERC-7518* \\
 \midrule
 Mint (1,000~kg, cold) & \textbf{187,677} & 325,692 & 291,286 & 196,037 \\
