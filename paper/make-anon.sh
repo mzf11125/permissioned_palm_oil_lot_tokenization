@@ -18,6 +18,7 @@ for line in src.split("\n"):
     out.append(line)
 t = "\n".join(out)
 # self-identifying repo / package names and URLs
+t = re.sub(r"\\footnote\{\\url\{https?://github\.com/mzf11125[^\}]*\}\}", r"\\footnote{Repository link withheld for double blind review.}", t)
 t = re.sub(r"https?://github\.com/mzf11125[^\s}\\]*", "[anonymized repository]", t)
 t = t.replace("@geotrace/zk", "[anonymized package]")
 t = re.sub(r"(?i)sawitai[-_ ]?geotrace|geotrace", "[anonymized]", t)
