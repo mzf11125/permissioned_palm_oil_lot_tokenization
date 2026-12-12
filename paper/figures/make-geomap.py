@@ -87,6 +87,8 @@ OUT_REAL_DOCS_PNG = ROOT / "docs/fig-geomap-real.png"
 OUT_REAL_PREVIEW_PNG = Path.home() / ".cache/tawf-lead/palm-geomap-real-preview.png"
 OUT_COL_PDF = ROOT / "paper/figures/fig-geomap-col.pdf"
 OUT_COL_PREVIEW_PNG = Path.home() / ".cache/tawf-lead/palm-geomap-col-preview.png"
+OUT_WIDE_PDF = ROOT / "paper/figures/fig-geomap-wide.pdf"
+OUT_WIDE_PREVIEW_PNG = Path.home() / ".cache/tawf-lead/palm-geomap-wide-preview.png"
 
 for _font_file in (
     "/usr/share/fonts/texlive-newtx/TeXGyreTermesX-Regular.otf",
@@ -352,9 +354,231 @@ def _render_real_figure(ov_bounds, land_geoms, forest_geoms, prot_geoms, loss_ge
     _export_outputs(fig, OUT_REAL_PDF, OUT_REAL_DOCS_PNG, OUT_REAL_PREVIEW_PNG)
 
 
+def _add_sumatra_locator(ax_ov, ov_bounds) -> None:
+    sum_bounds = (94.8, -6.2, 106.5, 6.2)
+    sum_geoms = _load_geoms(LAYERS_DIR / "layer_supported_region_idn.geojson", box(*sum_bounds))
+    ax_loc = ax_ov.inset_axes([0.02, 0.14, 0.25, 0.30])
+    ax_loc.set_facecolor("#FFFFFF")
+    ax_loc.add_collection(_geom_patches(sum_geoms, facecolor="#DCDCD6", edgecolor="#777777", linewidths=0.3, zorder=1))
+    rx0, ry0, rx1, ry1 = ov_bounds
+    rect = MplPolygon(
+        [(rx0, ry0), (rx1, ry0), (rx1, ry1), (rx0, ry1)],
+        closed=True, facecolor="none", edgecolor="#111111", linewidth=0.9, zorder=3,
+    )
+    ax_loc.add_patch(rect)
+    ax_loc.set_xlim(sum_bounds[0], sum_bounds[2])
+    ax_loc.set_ylim(sum_bounds[1], sum_bounds[3])
+    ax_loc.set_aspect("equal", adjustable="box")
+    ax_loc.set_xticks([])
+    ax_loc.set_yticks([])
+    for sp in ax_loc.spines.values():
+        sp.set_linewidth(0.45)
+        sp.set_color("#666666")
+    ax_loc.text(0.5, 0.06, "Sumatra", transform=ax_loc.transAxes, ha="center", va="bottom", fontsize=5.6, color="#222222")
+
+
+def _render_paper_clean(mode: str, ov_bounds, land_geoms, forest_geoms, prot_geoms, plots_raw, verdicts) -> None:
+    """Clean paper map (fixes 1 to 5): no overview loss speckle, consistent solid outline,
+    plain plot 5 bowtie, Sumatra locator inset, larger insets."""
+    is_wide = mode == "wide"
+    col_sea, col_land, col_ledge = "#FFFFFF", "#F4F4F0", "#7A7A72"
+    col_for, col_los, col_prt = "#C6DFCE", "#B83A2D", "#4F6B5E"
+    for_rgba = (198, 223, 206, 235)
+    los_rgba = (184, 58, 45, 235)
+    vmarker = {"Pass": "o", "Review": "s", "Fail": "^"}
+
+    if is_wide:
+        fig = plt.figure(figsize=(7.16, 2.55))
+        outer = gridspec.GridSpec(
+            2, 2, figure=fig, width_ratios=[1.02, 1.48], height_ratios=[1.0, 0.09],
+            wspace=0.10, hspace=0.18, left=0.045, right=0.99, top=0.985, bottom=0.005,
+        )
+        ax_ov = fig.add_subplot(outer[0, 0])
+        ax_leg = fig.add_subplot(outer[1, :])
+        insets_gs = gridspec.GridSpecFromSubplotSpec(2, 3, subplot_spec=outer[0, 1], hspace=0.26, wspace=0.08)
+        out_pdf, out_prev = OUT_WIDE_PDF, OUT_WIDE_PREVIEW_PNG
+    else:
+        fig = plt.figure(figsize=(3.5, 5.45))
+        outer = gridspec.GridSpec(
+            3, 1, figure=fig, height_ratios=[1.22, 0.16, 1.56],
+            hspace=0.12, left=0.10, right=0.98, top=0.98, bottom=0.015,
+        )
+        ax_ov = fig.add_subplot(outer[0])
+        ax_leg = fig.add_subplot(outer[1])
+        insets_gs = gridspec.GridSpecFromSubplotSpec(3, 2, subplot_spec=outer[2], hspace=0.26, wspace=0.10)
+        out_pdf, out_prev = OUT_COL_PDF, OUT_COL_PREVIEW_PNG
+
+    # Overview: forest, protected areas, six plots (NO Hansen speckle)
+    ax_ov.set_facecolor(col_sea)
+    ax_ov.add_collection(_geom_patches(land_geoms, facecolor=col_land, edgecolor=col_ledge, linewidths=0.45, zorder=1))
+    ax_ov.add_collection(_geom_patches(forest_geoms, facecolor=col_for, edgecolor="none", alpha=0.90, zorder=2))
+    ax_ov.add_collection(_geom_patches(prot_geoms, facecolor="none", edgecolor=col_prt, hatch="////", linewidths=0.42, zorder=3))
+
+    col_marker_offsets = {"compliant-000": (-0.12, 0.0), "invalid_geometry-052": (0.12, 0.0)}
+    label_offsets = {
+        "compliant-000": (-0.52, 0.26),
+        "non_compliant-012": (0.32, 0.08),
+        "boundary_overlap-024": (-0.02, 0.32),
+        "adjacent_to_loss-040": (0.04, -0.38),
+        "invalid_geometry-052": (0.38, -0.18),
+        "protected_or_baseline-061": (-0.44, 0.22),
+    }
+
+    for idx, feat in enumerate(plots_raw, start=1):
+        pid = feat["properties"]["id"]
+        verdict = verdicts[pid]["verdict"]
+        shp = shape(feat["geometry"])
+        cx, cy = shp.centroid.x, shp.centroid.y
+        mdx, mdy = col_marker_offsets.get(pid, (0.0, 0.0))
+        mx, my = cx + mdx, cy + mdy
+        if mdx or mdy:
+            ax_ov.plot([cx, mx], [cy, my], color="#222222", lw=0.55, zorder=5)
+            ax_ov.plot(cx, cy, marker=".", markersize=2.6, color="#111111", zorder=5)
+        ax_ov.plot(
+            mx, my, marker=vmarker[verdict], markersize=6.8 if is_wide else 7.0,
+            markerfacecolor="#FFFFFF", markeredgecolor="#111111", markeredgewidth=1.4, zorder=6,
+        )
+        dx, dy = label_offsets.get(pid, (0.1, 0.1))
+        ax_ov.annotate(
+            f"{idx}", xy=(mx, my), xytext=(cx + dx, cy + dy),
+            fontsize=7.2 if is_wide else 7.4, fontweight="bold", color="#111111",
+            bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="#111111", lw=0.6, alpha=0.96),
+            arrowprops=dict(arrowstyle="-", color="#222222", lw=0.55, shrinkA=0, shrinkB=2.5),
+            zorder=7,
+        )
+
+    ax_ov.set_xlim(ov_bounds[0], ov_bounds[2])
+    ax_ov.set_ylim(ov_bounds[1], ov_bounds[3])
+    ax_ov.set_aspect("equal", adjustable="box")
+    ax_ov.spines["top"].set_visible(False)
+    ax_ov.spines["right"].set_visible(False)
+    for sp in ("left", "bottom"):
+        ax_ov.spines[sp].set_linewidth(0.4)
+        ax_ov.spines[sp].set_color("#666666")
+    ax_ov.set_xticks([100, 102, 104])
+    ax_ov.set_xticklabels(["100°E", "102°E", "104°E"])
+    ax_ov.set_yticks([-1, 0, 1, 2])
+    ax_ov.set_yticklabels(["1°S", "0°", "1°N", "2°N"])
+    ax_ov.tick_params(width=0.4, length=2.2, colors="#444444", labelsize=6.8)
+    ax_ov.annotate(
+        "N", xy=(0.94, 0.94), xytext=(0.94, 0.82),
+        xycoords="axes fraction", textcoords="axes fraction",
+        ha="center", va="center", fontsize=6.8, fontweight="bold",
+        arrowprops=dict(arrowstyle="-|>", lw=0.65, color="#333333"), zorder=8,
+    )
+    sx0, sy0 = 100.12, -1.22
+    ax_ov.plot([sx0, sx0 + 0.45], [sy0, sy0], color="#222222", lw=1.2, zorder=8)
+    ax_ov.text(sx0 + 0.225, sy0 + 0.04, "50 km", ha="center", va="bottom", fontsize=6.4, zorder=8)
+    _add_sumatra_locator(ax_ov, ov_bounds)
+
+    # Legend (separate clean row, zero overlap)
+    handles = [
+        Patch(facecolor=col_for, edgecolor="#8AA893", linewidth=0.4, label="2020 forest (JRC)"),
+        Patch(facecolor=col_los, edgecolor="none", label="Loss 2021 to 2025 (Hansen, insets)"),
+        Patch(facecolor="none", edgecolor=col_prt, hatch="////", label="Protected area (OSM)"),
+        Line2D([0], [0], marker="o", ls="none", mfc="#FFFFFF", mec="#111111", mew=1.2, ms=5.2, label="Pass (1)"),
+        Line2D([0], [0], marker="s", ls="none", mfc="#FFFFFF", mec="#111111", mew=1.2, ms=5.0, label="Review (4)"),
+        Line2D([0], [0], marker="^", ls="none", mfc="#FFFFFF", mec="#111111", mew=1.2, ms=5.4, label="Fail (1)"),
+    ]
+    ax_leg.axis("off")
+    ax_leg.legend(
+        handles=handles, loc="center", bbox_to_anchor=(0.5, 0.50), frameon=False,
+        ncol=6 if is_wide else 3, fontsize=6.2 if is_wide else 6.1,
+        handlelength=1.1, columnspacing=0.8, labelspacing=0.35,
+    )
+
+    # Insets (solid bold outline + white halo on ALL plots; plain ground for plot 5)
+    inset_labels = {
+        "compliant-000": "All clear",
+        "non_compliant-012": "Loss outside forest",
+        "boundary_overlap-024": "Loss outside forest",
+        "adjacent_to_loss-040": "Loss outside forest",
+        "invalid_geometry-052": "Invalid polygon",
+        "protected_or_baseline-061": "Protected area",
+    }
+    pad_deg = 0.0036
+    jrc_cache, hansen_cache = {}, {}
+    try:
+        for idx, feat in enumerate(plots_raw):
+            pid = feat["properties"]["id"]
+            verdict = verdicts[pid]["verdict"]
+            shp = shape(feat["geometry"])
+            cx, cy = shp.centroid.x, shp.centroid.y
+            ibounds = (cx - pad_deg, cy - pad_deg, cx + pad_deg, cy + pad_deg)
+            ibox = box(*ibounds)
+
+            row, col = (idx // 3, idx % 3) if is_wide else (idx // 2, idx % 2)
+            ax = fig.add_subplot(insets_gs[row, col])
+
+            if pid == "invalid_geometry-052":
+                ax.set_facecolor("#F8F8F6")
+            else:
+                ax.set_facecolor(col_land)
+                jrc_key = "N" if cy >= 0 else "S"
+                if jrc_key not in jrc_cache:
+                    jrc_cache[jrc_key] = open_jrc_dataset(DEFAULT_TILES_DIR, cy)[0]
+                jrc_ds = jrc_cache[jrc_key]
+                jrc_win = from_bounds(*ibounds, jrc_ds.transform).round_offsets().round_lengths()
+                jrc_arr = jrc_ds.read(1, window=jrc_win)
+                jl, jb, jr, jt = win_bounds(jrc_win, jrc_ds.transform)
+                jrc_rgba = np.zeros((jrc_arr.shape[0], jrc_arr.shape[1], 4), dtype=np.uint8)
+                jrc_rgba[jrc_arr == 1] = for_rgba
+                ax.imshow(jrc_rgba, origin="upper", extent=(jl, jr, jb, jt), interpolation="none", rasterized=True, zorder=1)
+
+                p_sub = [g.intersection(ibox) for g in prot_geoms if g.intersects(ibox)]
+                if p_sub:
+                    ax.add_collection(_geom_patches(p_sub, facecolor="none", edgecolor=col_prt, hatch="////", linewidths=0.4, zorder=2))
+
+                h_key = hansen_tile_name(cx, cy)
+                if h_key not in hansen_cache:
+                    hansen_cache[h_key] = open_hansen_dataset(DEFAULT_TILES_DIR, cx, cy)[0]
+                han_ds = hansen_cache[h_key]
+                han_win = from_bounds(*ibounds, han_ds.transform).round_offsets().round_lengths()
+                han_arr = han_ds.read(1, window=han_win)
+                hl, hb, hr, ht = win_bounds(han_win, han_ds.transform)
+                han_rgba = np.zeros((han_arr.shape[0], han_arr.shape[1], 4), dtype=np.uint8)
+                han_rgba[(han_arr >= 21) & (han_arr <= 25)] = los_rgba
+                ax.imshow(han_rgba, origin="upper", extent=(hl, hr, hb, ht), interpolation="none", rasterized=True, zorder=3)
+
+            # High-contrast double stroke: wide white halo + bold black core on ALL six insets
+            if shp.geom_type == "Polygon":
+                xs, ys = shp.exterior.xy
+                ax.plot(xs, ys, color="#FFFFFF", linestyle="-", linewidth=4.4, solid_joinstyle="miter", zorder=4)
+                ax.plot(xs, ys, color="#000000", linestyle="-", linewidth=2.0, solid_joinstyle="miter", zorder=5)
+            elif shp.geom_type == "Point":
+                ax.plot(shp.x, shp.y, marker=vmarker[verdict], color="#111111", ms=5, zorder=5)
+
+            ax.set_xlim(ibounds[0], ibounds[2])
+            ax.set_ylim(ibounds[1], ibounds[3])
+            ax.set_aspect(1.0 / math.cos(math.radians(cy)), adjustable="box")
+            ax.set_xticks([])
+            ax.set_yticks([])
+            for sp in ax.spines.values():
+                sp.set_linewidth(0.45)
+                sp.set_color("#666666")
+            ax.set_title(f"{idx + 1}. {inset_labels[pid]} ({verdict})", fontsize=6.6 if is_wide else 6.9, pad=2.5)
+            if idx == 0:
+                _draw_inset_scalebar(ax, ibounds)
+    finally:
+        for ds in jrc_cache.values():
+            ds.close()
+        for ds in hansen_cache.values():
+            ds.close()
+
+    out_pdf.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_pdf, bbox_inches="tight", pad_inches=0.015)
+    plt.close(fig)
+    subprocess.run(
+        ["pdftoppm", "-png", "-r", "300", "-singlefile", str(out_pdf), str(out_prev.with_suffix(""))],
+        check=True,
+    )
+    print(f"wrote {out_pdf}, {out_prev}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--single-column", action="store_true", help="Also generate 3.5 in stacked single-column fig-geomap-col.pdf")
+    parser.add_argument("--single-column", action="store_true", help="Generate clean 3.5 in stacked single-column fig-geomap-col.pdf")
+    parser.add_argument("--double-column", action="store_true", help="Generate clean 7.16 in wide double-column fig-geomap-wide.pdf")
     args = parser.parse_args()
 
     ov_bounds = (99.9, -1.35, 104.1, 2.25)
@@ -362,7 +586,6 @@ def main() -> None:
 
     land_geoms = _load_geoms(LAYERS_DIR / "layer_supported_region_idn.geojson", ov_box)
     forest_geoms = _load_geoms(LAYERS_DIR / "layer_forest_baseline.geojson", ov_box)
-    loss_geoms = _load_geoms(LAYERS_DIR / "layer_loss.geojson", ov_box)
     prot_geoms = _load_geoms(LAYERS_DIR / "layer_protected.geojson", ov_box)
 
     plots_raw = json.loads(PLOTS_PATH.read_text(encoding="utf-8"))["features"]
@@ -370,6 +593,15 @@ def main() -> None:
         r["plot_id"]: r
         for r in csv.DictReader(VERDICTS_PATH.open(encoding="utf-8"))
     }
+
+    if args.single_column or args.double_column:
+        _render_paper_clean(
+            "wide" if args.double_column else "single",
+            ov_bounds, land_geoms, forest_geoms, prot_geoms, plots_raw, verdicts,
+        )
+        return
+
+    loss_geoms = _load_geoms(LAYERS_DIR / "layer_loss.geojson", ov_box)
 
     fig = plt.figure(figsize=(3.5, 5.75) if args.single_column else (7.16, 3.85))
     if args.single_column:
@@ -412,7 +644,7 @@ def main() -> None:
         label_offsets = {
             "compliant-000": (-0.50, 0.24),
             "non_compliant-012": (0.30, 0.08),
-            "boundary_overlap-024": (-0.46, -0.24),
+            "boundary_overlap-024": (-0.02, 0.32),
             "adjacent_to_loss-040": (0.04, -0.38),
             "invalid_geometry-052": (0.36, -0.18),
             "protected_or_baseline-061": (-0.44, 0.22),
