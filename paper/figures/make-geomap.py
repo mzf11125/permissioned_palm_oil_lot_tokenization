@@ -546,11 +546,11 @@ def _render_paper_clean(mode: str, ov_bounds, land_geoms, forest_geoms, prot_geo
                 han_rgba[(han_arr >= 21) & (han_arr <= 25)] = los_rgba
                 ax.imshow(han_rgba, origin="upper", extent=(hl, hr, hb, ht), interpolation="none", rasterized=True, zorder=3)
 
-            # Consistent solid bold outline with white halo on ALL six insets
+            # High-contrast double stroke: wide white halo + bold black core on ALL six insets
             if shp.geom_type == "Polygon":
                 xs, ys = shp.exterior.xy
-                ax.plot(xs, ys, color="#FFFFFF", linestyle="-", linewidth=2.9, zorder=4)
-                ax.plot(xs, ys, color="#111111", linestyle="-", linewidth=1.65, zorder=5)
+                ax.plot(xs, ys, color="#FFFFFF", linestyle="-", linewidth=4.4, solid_joinstyle="miter", zorder=4)
+                ax.plot(xs, ys, color="#000000", linestyle="-", linewidth=2.0, solid_joinstyle="miter", zorder=5)
             elif shp.geom_type == "Point":
                 ax.plot(shp.x, shp.y, marker=vmarker[verdict], color="#111111", ms=5, zorder=5)
 
