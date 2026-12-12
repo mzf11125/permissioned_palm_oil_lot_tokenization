@@ -1,54 +1,56 @@
 \begin{tikzpicture}[x=1cm, y=1cm]
-  % Lane A: Physical supply chain (off chain)
-  \node[lanelabel] at (0, 6.95) {Lane A: Physical supply chain (off chain)};
-  \node[offbox, minimum width=3.8cm, minimum height=1.25cm] (a1) at (1.9, 6.05) {Harvest fresh fruit bunches};
-  \node[offbox, minimum width=3.8cm, minimum height=1.25cm] (a2) at (6.6, 6.05) {\textbf{Collection ramp}\\\textit{aggregation}};
-  \node[offbox, minimum width=3.8cm, minimum height=1.25cm] (a3) at (11.3, 6.05) {Mill to crude palm oil};
-  \node[offbox, minimum width=3.8cm, minimum height=1.25cm] (a4) at (16.0, 6.05) {\textbf{Bulking and storage}\\\textit{off chain, no token action}};
+  % Left phase column (grey, matching calm reference style)
+  \node[phasebox, minimum width=2.45cm, minimum height=0.84cm] (p1) at (1.25, 4.00) {Physical chain};
+  \node[phasebox, minimum width=2.45cm, minimum height=0.84cm] (p2) at (1.25, 2.55) {Token lifecycle};
+  \node[phasebox, minimum width=2.45cm, minimum height=0.84cm] (p3) at (1.25, 0.90) {Verifier};
+
+  % Row 1: Physical chain (off chain, black!8 fill)
+  \node[offbox, minimum width=3.45cm, minimum height=0.84cm] (a1) at (4.55, 4.00) {Harvest fresh fruit bunches};
+  \node[offbox, minimum width=2.95cm, minimum height=0.84cm] (a2) at (8.25, 4.00) {Collection ramp};
+  \node[offbox, minimum width=3.15cm, minimum height=0.84cm] (a3) at (11.80, 4.00) {Mill to crude palm oil};
+  \node[offbox, minimum width=3.20cm, minimum height=0.84cm] (a4) at (15.45, 4.00) {Bulking and storage};
   \draw[diagarrow] (a1.east) -- (a2.west);
   \draw[diagarrow] (a2.east) -- (a3.west);
   \draw[diagarrow] (a3.east) -- (a4.west);
 
-  % Lane B: Token lifecycle (on chain)
-  \node[lanelabel] at (0, 4.95) {Lane B: Token lifecycle (on chain)};
-  \node[onbox, minimum width=3.0cm, minimum height=1.35cm] (b1) at (1.5, 3.78) {\textbf{Mint lot}\\\textit{origin hash,}\\\textit{plot bound}};
-  \node[onbox, minimum width=3.0cm, minimum height=1.35cm] (b2) at (5.2, 3.78) {\textbf{Transfer}\\\textit{flagged lot}\\\textit{needs Pass}};
-  \node[onbox, minimum width=3.0cm, minimum height=1.35cm] (b3) at (8.9, 3.78) {\textbf{Split}\\\textit{flagged lot}\\\textit{needs Pass}};
-  \node[onbox, minimum width=3.0cm, minimum height=1.35cm] (b4) at (12.6, 3.78) {\textbf{Merge}\\\textit{flagged lot}\\\textit{needs Pass}};
-  \node[onbox, minimum width=3.0cm, minimum height=1.35cm] (b5) at (16.3, 3.78) {\textbf{Retire}\\\textit{flagged lot}\\\textit{needs Pass}};
+  % Row 2: Token lifecycle (on chain, white fill)
+  \node[onbox, minimum width=2.30cm, minimum height=0.84cm] (b1) at (4.00, 2.55) {Mint lot};
+  \node[onbox, minimum width=2.30cm, minimum height=0.84cm] (b2) at (6.95, 2.55) {Transfer};
+  \node[onbox, minimum width=2.30cm, minimum height=0.84cm] (b3) at (9.90, 2.55) {Split};
+  \node[onbox, minimum width=2.30cm, minimum height=0.84cm] (b4) at (12.85, 2.55) {Merge};
+  \node[onbox, minimum width=2.30cm, minimum height=0.84cm] (b5) at (15.80, 2.55) {Retire};
   \draw[diagarrow] (b1.east) -- (b2.west);
   \draw[diagarrow] (b2.east) -- (b3.west);
   \draw[diagarrow] (b3.east) -- (b4.west);
   \draw[diagarrow] (b4.east) -- (b5.west);
 
-  % Elbow arrow from Mill to CPO down into Mint lot (routed clear of Lane B label)
-  \draw[diagarrow] (a3.south) -- (11.3, 5.15) -- (5.0, 5.15) -- (5.0, 4.68) -- (1.5, 4.68) -- (b1.north);
+  % Mill to Mint elbow arrow
+  \draw[diagarrow] (a3.south) -- (11.80, 3.28) -| (b1.north);
 
-  % Gate rule banner under Transfer, Split, Merge, Retire
-  \node[gatebanner, minimum width=14.1cm, minimum height=0.88cm] (gate) at (10.75, 2.40) {\textbf{Flagged lot: Transfer, Split, Merge and Retire need an unexpired Pass.}\\\textit{Fail freezes the lot. Review is not accepted on chain.}};
-  \foreach \bx in {b2, b3, b4, b5} {
-    \draw[line width=0.7pt] (\bx.south) -- (\bx.south |- gate.north);
-  }
+  % Gate rail connecting Transfer, Split, Merge, Retire
+  \draw[line width=0.4pt, draw=black!75] (b2.south) -- ++(0, -0.32) coordinate (gleft);
+  \draw[line width=0.4pt, draw=black!75] (b3.south) -- ++(0, -0.32);
+  \draw[line width=0.4pt, draw=black!75] (b4.south) -- ++(0, -0.32);
+  \draw[line width=0.4pt, draw=black!75] (b5.south) -- ++(0, -0.32) coordinate (gright);
+  \draw[line width=0.4pt, draw=black!75] (gleft) -- (gright);
 
-  % Bottom row: Freeze side state & EUDR geospatial verifier
-  \node[onbox, minimum width=6.8cm, minimum height=1.55cm] (freeze) at (3.4, 0.78) {\textbf{Freeze (exception state)}\\Investigation or stored Fail verdict,\\blocks Transfer, Split, Merge and Retire};
-  \node[verifierbox, minimum width=10.5cm, minimum height=1.55cm] (ver) at (12.65, 0.78) {\textbf{EUDR geospatial verifier (in repo, off chain)}\\Checks plots: JRC GFC2020, Hansen GFC, OSM\\\textit{Issues Pass, Review or Fail. Signed Pass or Fail goes on chain}};
+  % Row 3: Freeze exception state & EUDR geospatial verifier
+  \node[freezebox, minimum width=3.60cm, minimum height=0.84cm] (freeze) at (5.40, 0.90) {Freeze (exception)};
+  \node[verifierbox, minimum width=6.40cm, minimum height=0.84cm] (ver) at (12.85, 0.90) {EUDR geospatial verifier};
 
-  % Freeze -> gate arrow ("blocks")
-  \draw[diagarrow] (freeze.north) -- ++(0, 0.28) -| ($(gate.south west)+(1.2,0)$);
-  \node[edgelabel, anchor=south east] at ($(freeze.north)+(-0.15, 0.28)$) {blocks};
+  \draw[diagarrow] (freeze.north) -- (freeze.north |- gleft);
+  \node[edgelabel, anchor=east] at ($(freeze.north)+( -0.10, 0.42)$) {blocks};
 
-  % Verifier -> gate dashed arrow ("signed Pass or Fail claim")
-  \draw[claimarrow] (ver.north) -- (ver.north |- gate.south);
-  \node[edgelabel, anchor=west] at ($(ver.north)+(0.18, 0.25)$) {signed Pass or Fail claim};
+  \draw[claimarrow] (ver.north) -- (ver.north |- gleft);
+  \node[edgelabel, anchor=west] at ($(ver.north)+(0.16, 0.32)$) {signed Pass or Fail};
 
   % Legend
-  \node[onbox, minimum width=0.45cm, minimum height=0.32cm, inner sep=0pt] (leg1) at (0.25, -0.45) {};
-  \node[font=\footnotesize, anchor=west] at (0.55, -0.45) {on chain};
-  \node[offbox, minimum width=0.45cm, minimum height=0.32cm, inner sep=0pt] (leg2) at (2.7, -0.45) {};
-  \node[font=\footnotesize, anchor=west] at (3.0, -0.45) {off chain physical};
-  \node[verifierbox, minimum width=0.45cm, minimum height=0.32cm, inner sep=0pt] (leg3) at (6.3, -0.45) {};
-  \node[font=\footnotesize, anchor=west] at (6.6, -0.45) {EUDR verifier};
-  \draw[claimarrow] (9.5, -0.45) -- (10.2, -0.45);
-  \node[font=\footnotesize, anchor=west] at (10.35, -0.45) {signed claim};
+  \node[onbox, minimum width=0.40cm, minimum height=0.26cm, inner sep=0pt] (leg1) at (3.05, 0.05) {};
+  \node[font=\scriptsize, anchor=west] at (3.32, 0.05) {on chain};
+  \node[offbox, minimum width=0.40cm, minimum height=0.26cm, inner sep=0pt] (leg2) at (5.20, 0.05) {};
+  \node[font=\scriptsize, anchor=west] at (5.47, 0.05) {off chain physical};
+  \node[verifierbox, minimum width=0.40cm, minimum height=0.26cm, inner sep=0pt] (leg3) at (8.35, 0.05) {};
+  \node[font=\scriptsize, anchor=west] at (8.62, 0.05) {EUDR verifier};
+  \draw[claimarrow] (11.10, 0.05) -- (11.75, 0.05);
+  \node[font=\scriptsize, anchor=west] at (11.85, 0.05) {signed claim};
 \end{tikzpicture}
