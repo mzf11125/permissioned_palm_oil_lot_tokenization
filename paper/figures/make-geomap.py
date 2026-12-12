@@ -450,16 +450,17 @@ def _compute_hansen_loss_grid(ov_bounds, cell_deg: float = 0.04, min_share: floa
 
 def _exterior_clip_path(ibounds, shp):
     """Build a matplotlib Path covering ibounds minus the plot interior (nonzero winding rule).
-    Handles self-intersecting polygons (plot 5 bowtie) via buffer(0)."""
+    Handles self-intersecting polygons (plot 5 bowtie) via shapely make_valid (both lobes)."""
     from matplotlib.path import Path as MplPath
     from shapely.geometry.polygon import orient
+    from shapely.validation import make_valid
 
     x0, y0, x1, y1 = ibounds
     # Outer rectangle counter-clockwise (+1)
     verts = [(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)]
     codes = [MplPath.MOVETO, MplPath.LINETO, MplPath.LINETO, MplPath.LINETO, MplPath.CLOSEPOLY]
 
-    clean = shp if shp.is_valid else shp.buffer(0)
+    clean = shp if shp.is_valid else make_valid(shp)
     geoms = [clean] if clean.geom_type == "Polygon" else list(getattr(clean, "geoms", []))
     for poly in geoms:
         if poly.geom_type != "Polygon" or poly.is_empty:
