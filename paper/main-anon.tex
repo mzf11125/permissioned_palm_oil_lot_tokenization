@@ -236,7 +236,7 @@ Blocked transfer (invalid geom.) & 68,073 & 62,873 \\
 
 \section{Discussion and Conclusion}
 
-\textbf{RQ1.} All four designs fit under the EIP-170 cap (Table~\ref{tab:deploy}), with ERC-1155 cheapest because it leaves transfers unrestricted and ERC-1400 costliest on splits because it checks partition approvals. In isolated calls, ERC-3643 style onboarding costs 573,656 gas versus 52,554 gas for ERC-7518 style, though off chain smallholder identity checks remain unmeasured. ERC-1155 \cite{erc1155} and ERC-3643 \cite{erc3643} are Final, ERC-7518 \cite{erc7518} is in Review, and ERC-1400 \cite{erc1400} is an unmerged proposal (issue 1411).
+\textbf{RQ1.} All four designs fit under the EIP-170 cap (Table~\ref{tab:deploy}), with ERC-1155 cheapest because it leaves transfers unrestricted and ERC-1400 costliest on splits because it opens a partition for each child. In isolated calls, ERC-3643 style onboarding costs 573,656 gas versus 52,554 gas for ERC-7518 style, though off chain smallholder identity checks remain unmeasured. ERC-1155 \cite{erc1155} and ERC-3643 \cite{erc3643} are Final, ERC-7518 \cite{erc7518} is in Review, and ERC-1400 \cite{erc1400} is an unmerged proposal (issue 1411).
 
 \textbf{RQ2.} Exact mass conservation held over 320,000 fuzzed calls per invariant with 0 reverts, and all Halmos checks passed. Both methods give bounded evidence rather than a proof over all inputs, so deployments still require audits and monitoring.
 
