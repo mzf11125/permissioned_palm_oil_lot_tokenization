@@ -243,11 +243,11 @@ Blocked transfer (invalid geom.) & 68,073 & 62,873 \\
 
 \section{Discussion and Conclusion}
 
-In isolated calls, ERC-3643 style onboarding costs 573,656 gas (with 119,950 gas per identity claim) versus 52,554 gas for ERC-7518 style, though off-chain smallholder identity checks remain unmeasured. ERC-1155 \cite{erc1155} and ERC-3643 \cite{erc3643} are Final while ERC-7518 \cite{erc7518} is in Review and ERC-1400 \cite{erc1400} is a Draft.
+ERC-3643 onboarding costs 573,656 gas (119,950 per identity claim) versus 52,554 for ERC-7518, though off-chain identity checks are unmeasured. ERC-1155 \cite{erc1155} and ERC-3643 \cite{erc3643} are Final, ERC-7518 \cite{erc7518} is in Review, and ERC-1400 \cite{erc1400} is a Draft.
 
-Threats to validity: ERC-3643 and ERC-7518 backends are simplified prototypes on a shared base, voucher paths are unmeasured, the Anvil and Sepolia runs cover six synthetic plots with one test key on a public testnet without a deforestation Fail plot on chain, merged blends store only a derived hash, and no regulatory compliance is claimed.
+Threats: ERC-3643 and ERC-7518 are simplified prototypes, vouchers unmeasured, Anvil and Sepolia runs use six synthetic plots, one key, a public testnet and no Fail plot on chain, blends store a derived hash, no regulatory compliance claimed.
 
-We compared four token designs under exact mass conservation (RQ1, RQ2) and hardened the geospatial verdict gate so flagged lots require a valid Pass for transfer, split, merge, and retire while Fail freezes the lot (RQ3). The tool keeps a tamper-resistant log of batch moves, refusing moves failing a satellite plot screen. It does not replace EUDR due diligence or smallholder legality records. Future work is a testnet run with independent verifiers and non-zero processing loss ($\lambda > 0$).
+We compared four designs under exact mass conservation (RQ1, RQ2) and hardened the gate so flagged lots need a Pass to move while Fail freezes them (RQ3). The tool keeps a tamper-resistant log, refusing moves failing a satellite screen. It does not replace EUDR due diligence or legality records. Future work is a public testnet run with independent verifiers and a Fail plot on chain, non zero processing loss ($\lambda > 0$), and closing the physical chain: weighbridge signed commitments, a Mint mass balance cap, and a yield plausibility check routing over yielding plots to Review.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs-A}
