@@ -427,15 +427,26 @@ def main() -> None:
             "protected_or_baseline-061": (-0.32, 0.12),
         }
 
+    col_marker_offsets = {
+        "compliant-000": (-0.11, 0.0),
+        "invalid_geometry-052": (0.11, 0.0),
+    }
+
     for idx, feat in enumerate(plots_raw, start=1):
         pid = feat["properties"]["id"]
         verdict = verdicts[pid]["verdict"]
         st = vstyle[verdict]
         shp = shape(feat["geometry"])
         cx, cy = shp.centroid.x, shp.centroid.y
+        mx, my = cx, cy
         if args.single_column:
+            mdx, mdy = col_marker_offsets.get(pid, (0.0, 0.0))
+            mx, my = cx + mdx, cy + mdy
+            if mdx or mdy:
+                ax_ov.plot([cx, mx], [cy, my], color="#222222", lw=0.55, zorder=5)
+                ax_ov.plot(cx, cy, marker=".", markersize=2.6, color="#111111", zorder=5)
             ax_ov.plot(
-                cx, cy, marker=st["marker"], markersize=7.0,
+                mx, my, marker=st["marker"], markersize=7.0,
                 markerfacecolor="#FFFFFF", markeredgecolor="#111111", markeredgewidth=1.45, zorder=6
             )
         else:
@@ -445,7 +456,7 @@ def main() -> None:
             )
         dx, dy = label_offsets.get(pid, (0.1, 0.1))
         ax_ov.annotate(
-            f"{idx}", xy=(cx, cy), xytext=(cx + dx, cy + dy),
+            f"{idx}", xy=(mx, my), xytext=(cx + dx, cy + dy),
             fontsize=7.4 if args.single_column else 7.0, fontweight="bold", color="#111111",
             bbox=dict(boxstyle="round,pad=0.16", fc="white", ec="#111111" if args.single_column else st["color"], lw=0.65 if args.single_column else 0.6, alpha=0.96),
             arrowprops=dict(arrowstyle="-", color="#222222", lw=0.6 if args.single_column else 0.4, shrinkA=0, shrinkB=2.5),
