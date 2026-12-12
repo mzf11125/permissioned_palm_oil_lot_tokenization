@@ -371,11 +371,11 @@ def main() -> None:
         for r in csv.DictReader(VERDICTS_PATH.open(encoding="utf-8"))
     }
 
-    fig = plt.figure(figsize=(3.5, 5.80) if args.single_column else (7.16, 3.85))
+    fig = plt.figure(figsize=(3.5, 5.75) if args.single_column else (7.16, 3.85))
     if args.single_column:
         outer = gridspec.GridSpec(
-            2, 1, figure=fig, height_ratios=[1.0, 1.48], hspace=0.16,
-            left=0.11, right=0.97, top=0.96, bottom=0.02
+            3, 1, figure=fig, height_ratios=[1.22, 0.24, 1.56], hspace=0.14,
+            left=0.10, right=0.98, top=0.98, bottom=0.015
         )
     else:
         outer = gridspec.GridSpec(
@@ -386,14 +386,14 @@ def main() -> None:
     # ---------------- Left / Top: Riau overview ----------------
     ax_ov = fig.add_subplot(outer[0])
     if args.single_column:
-        col_sea, col_land, col_ledge = "#FFFFFF", "#F6F6F4", "#BDBDB6"
-        col_for, col_los, col_prt = "#D6D6D6", "#2B2B2B", "#666666"
-        for_rgba = (214, 214, 214, 235)
-        los_rgba = (43, 43, 43, 235)
+        col_sea, col_land, col_ledge = "#FFFFFF", "#F4F4F0", "#7A7A72"
+        col_for, col_los, col_prt = "#C6DFCE", "#B83A2D", "#4F6B5E"
+        for_rgba = (198, 223, 206, 235)
+        los_rgba = (184, 58, 45, 235)
         vstyle = {
-            "Pass": {"color": "#111111", "ls": "-", "marker": "o", "lw": 1.4},
-            "Review": {"color": "#111111", "ls": "--", "marker": "s", "lw": 1.4},
-            "Fail": {"color": "#111111", "ls": ":", "marker": "^", "lw": 1.6},
+            "Pass": {"color": "#111111", "ls": "-", "marker": "o", "lw": 1.6},
+            "Review": {"color": "#111111", "ls": "--", "marker": "s", "lw": 1.6},
+            "Fail": {"color": "#111111", "ls": ":", "marker": "^", "lw": 1.8},
         }
     else:
         col_sea, col_land, col_ledge = "#DCE7EB", COL_LAND, COL_LAND_EDGE
@@ -403,18 +403,33 @@ def main() -> None:
         vstyle = VERDICT_STYLE
 
     ax_ov.set_facecolor(col_sea)
-    ax_ov.add_collection(_geom_patches(land_geoms, facecolor=col_land, edgecolor=col_ledge, linewidths=0.35, zorder=1))
+    ax_ov.add_collection(_geom_patches(land_geoms, facecolor=col_land, edgecolor=col_ledge, linewidths=0.45 if args.single_column else 0.35, zorder=1))
     ax_ov.add_collection(_geom_patches(forest_geoms, facecolor=col_for, edgecolor="none", alpha=0.90, zorder=2))
-    ax_ov.add_collection(_geom_patches(prot_geoms, facecolor="none", edgecolor=col_prt, hatch="////", linewidths=0.40, zorder=3))
-    ax_ov.add_collection(_geom_patches(loss_geoms, facecolor=col_los, edgecolor="none", alpha=0.88, zorder=4))
+    ax_ov.add_collection(_geom_patches(prot_geoms, facecolor="none", edgecolor=col_prt, hatch="////", linewidths=0.42 if args.single_column else 0.40, zorder=3))
+    ax_ov.add_collection(_geom_patches(loss_geoms, facecolor=col_los, edgecolor="none", alpha=0.90, zorder=4))
 
-    label_offsets = {
-        "compliant-000": (-0.28, 0.12),
-        "non_compliant-012": (0.14, 0.05),
-        "boundary_overlap-024": (-0.32, -0.18),
-        "adjacent_to_loss-040": (0.12, -0.16),
-        "invalid_geometry-052": (0.14, 0.04),
-        "protected_or_baseline-061": (-0.32, 0.12),
+    if args.single_column:
+        label_offsets = {
+            "compliant-000": (-0.50, 0.24),
+            "non_compliant-012": (0.30, 0.08),
+            "boundary_overlap-024": (-0.46, -0.24),
+            "adjacent_to_loss-040": (0.04, -0.38),
+            "invalid_geometry-052": (0.36, -0.18),
+            "protected_or_baseline-061": (-0.44, 0.22),
+        }
+    else:
+        label_offsets = {
+            "compliant-000": (-0.28, 0.12),
+            "non_compliant-012": (0.14, 0.05),
+            "boundary_overlap-024": (-0.32, -0.18),
+            "adjacent_to_loss-040": (0.12, -0.16),
+            "invalid_geometry-052": (0.14, 0.04),
+            "protected_or_baseline-061": (-0.32, 0.12),
+        }
+
+    col_marker_offsets = {
+        "compliant-000": (-0.11, 0.0),
+        "invalid_geometry-052": (0.11, 0.0),
     }
 
     for idx, feat in enumerate(plots_raw, start=1):
@@ -423,10 +438,16 @@ def main() -> None:
         st = vstyle[verdict]
         shp = shape(feat["geometry"])
         cx, cy = shp.centroid.x, shp.centroid.y
+        mx, my = cx, cy
         if args.single_column:
+            mdx, mdy = col_marker_offsets.get(pid, (0.0, 0.0))
+            mx, my = cx + mdx, cy + mdy
+            if mdx or mdy:
+                ax_ov.plot([cx, mx], [cy, my], color="#222222", lw=0.55, zorder=5)
+                ax_ov.plot(cx, cy, marker=".", markersize=2.6, color="#111111", zorder=5)
             ax_ov.plot(
-                cx, cy, marker=st["marker"], markersize=5.8,
-                markerfacecolor="#FFFFFF", markeredgecolor="#111111", markeredgewidth=1.25, zorder=6
+                mx, my, marker=st["marker"], markersize=7.0,
+                markerfacecolor="#FFFFFF", markeredgecolor="#111111", markeredgewidth=1.45, zorder=6
             )
         else:
             ax_ov.plot(
@@ -435,17 +456,18 @@ def main() -> None:
             )
         dx, dy = label_offsets.get(pid, (0.1, 0.1))
         ax_ov.annotate(
-            f"{idx}", xy=(cx, cy), xytext=(cx + dx, cy + dy),
-            fontsize=6.8 if args.single_column else 7.0, fontweight="normal" if args.single_column else "bold", color="#111111",
-            bbox=dict(boxstyle="round,pad=0.14", fc="white", ec="#666666" if args.single_column else st["color"], lw=0.4 if args.single_column else 0.6, alpha=0.94),
-            arrowprops=dict(arrowstyle="-", color="#555555", lw=0.4, shrinkA=0, shrinkB=2),
+            f"{idx}", xy=(mx, my), xytext=(cx + dx, cy + dy),
+            fontsize=7.4 if args.single_column else 7.0, fontweight="bold", color="#111111",
+            bbox=dict(boxstyle="round,pad=0.16", fc="white", ec="#111111" if args.single_column else st["color"], lw=0.65 if args.single_column else 0.6, alpha=0.96),
+            arrowprops=dict(arrowstyle="-", color="#222222", lw=0.6 if args.single_column else 0.4, shrinkA=0, shrinkB=2.5),
             zorder=7,
         )
 
     ax_ov.set_xlim(ov_bounds[0], ov_bounds[2])
     ax_ov.set_ylim(ov_bounds[1], ov_bounds[3])
     ax_ov.set_aspect("equal", adjustable="box")
-    ax_ov.set_title("Riau overview and six synthetic test plots", pad=4)
+    if not args.single_column:
+        ax_ov.set_title("Riau overview and six synthetic test plots", pad=4)
     if args.single_column:
         ax_ov.spines["top"].set_visible(False)
         ax_ov.spines["right"].set_visible(False)
@@ -477,16 +499,23 @@ def main() -> None:
     ax_ov.plot([sx0, sx0 + 0.45], [sy0, sy0], color="#222222", lw=1.2 if args.single_column else 1.6, zorder=8)
     ax_ov.text(sx0 + 0.225, sy0 + 0.04, "50 km", ha="center", va="bottom", fontsize=6.5, zorder=8)
 
-    # Legend inside bottom-left / upper-left clear area
+    # Legend: dedicated row below overview for single-column, inside map for double-column
     if args.single_column:
         handles = [
-            Patch(facecolor=col_for, edgecolor="none", label="JRC 2020 forest"),
+            Patch(facecolor=col_for, edgecolor="#8AA893", linewidth=0.4, label="JRC 2020 forest"),
             Patch(facecolor=col_los, edgecolor="none", label="Hansen loss 2021 to 2025"),
             Patch(facecolor="none", edgecolor=col_prt, hatch="////", label="OSM protected"),
-            Line2D([0], [0], marker="o", ls="none", mfc="#FFFFFF", mec="#111111", mew=1.1, ms=4.8, label="Pass (1)"),
-            Line2D([0], [0], marker="s", ls="none", mfc="#FFFFFF", mec="#111111", mew=1.1, ms=4.8, label="Review (4)"),
-            Line2D([0], [0], marker="^", ls="none", mfc="#FFFFFF", mec="#111111", mew=1.1, ms=5.0, label="Fail (1)"),
+            Line2D([0], [0], marker="o", ls="none", mfc="#FFFFFF", mec="#111111", mew=1.2, ms=5.4, label="Pass (1)"),
+            Line2D([0], [0], marker="s", ls="none", mfc="#FFFFFF", mec="#111111", mew=1.2, ms=5.2, label="Review (4)"),
+            Line2D([0], [0], marker="^", ls="none", mfc="#FFFFFF", mec="#111111", mew=1.2, ms=5.5, label="Fail (1)"),
         ]
+        ax_leg = fig.add_subplot(outer[1])
+        ax_leg.axis("off")
+        ax_leg.legend(
+            handles=handles, loc="center",
+            frameon=False, ncol=3, fontsize=6.4,
+            handlelength=1.2, columnspacing=0.9, labelspacing=0.4,
+        )
     else:
         handles = [
             Patch(facecolor=col_for, edgecolor="none", label="JRC 2020 forest"),
@@ -496,21 +525,18 @@ def main() -> None:
             Line2D([0], [0], marker="s", color=vstyle["Review"]["color"], ls="--", ms=4.2, lw=1.1, label="Review (4)"),
             Line2D([0], [0], marker="^", color=vstyle["Fail"]["color"], ls=":", ms=4.2, lw=1.3, label="Fail (1)"),
         ]
-    ax_ov.legend(
-        handles=handles, loc="lower left", bbox_to_anchor=(0.01, 0.14),
-        frameon=True, facecolor="white", framealpha=0.92, edgecolor="#CCCCCC",
-        ncol=2, fontsize=6.2 if args.single_column else 6.4,
-        handlelength=1.1 if args.single_column else 1.2,
-        columnspacing=0.5 if args.single_column else 0.6,
-        borderpad=0.28 if args.single_column else 0.32,
-        labelspacing=0.20 if args.single_column else 0.22,
-    )
+        ax_ov.legend(
+            handles=handles, loc="lower left", bbox_to_anchor=(0.01, 0.14),
+            frameon=True, facecolor="white", framealpha=0.92, edgecolor="#CCCCCC",
+            ncol=2, fontsize=6.4, handlelength=1.2, columnspacing=0.6,
+            borderpad=0.32, labelspacing=0.22,
+        )
 
     # ---------------- Right / Bottom: 2x3 zoomed insets ----------------
     insets_gs = gridspec.GridSpecFromSubplotSpec(
-        3, 2, subplot_spec=outer[1],
-        hspace=0.28 if args.single_column else 0.32,
-        wspace=0.12,
+        3, 2, subplot_spec=outer[2] if args.single_column else outer[1],
+        hspace=0.26 if args.single_column else 0.32,
+        wspace=0.10 if args.single_column else 0.12,
     )
     inset_labels = {
         "compliant-000": "Compliant",
@@ -520,7 +546,7 @@ def main() -> None:
         "invalid_geometry-052": "Invalid geometry",
         "protected_or_baseline-061": "Protected or baseline",
     }
-    pad_deg = 0.0045  # ~500 m half-width (~1 km x 1 km window)
+    pad_deg = 0.0038 if args.single_column else 0.0045
     jrc_cache = {}
     hansen_cache = {}
 

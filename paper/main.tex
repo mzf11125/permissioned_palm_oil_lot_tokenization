@@ -65,7 +65,7 @@ A \textit{lot} is one batch of palm oil. An \textit{agent} is an authorized acco
 
 \subsection{Physical Supply Chain Mapping}
 
-Fig.~\ref{fig:lifecycle} traces harvest to export. Physical steps (harvest of fresh fruit bunches, collection, milling to crude palm oil, and bulking) remain off chain. The on-chain token lifecycle enters at Mint, then flows through Transfer, Split, Merge, and Retire. An in-repo EUDR geospatial verifier (\code{script/\allowbreak eudr\_verifier.py}) screens plots off chain and returns \textit{Pass} (no deforestation detected), \textit{Review} (manual check needed), or \textit{Fail} (ineligible geometry or deforestation). Signed Pass or Fail claims go on chain, where Fail freezes the lot and Review is not accepted on chain (remaining blocked off chain until resolved).
+Fig.~\ref{fig:lifecycle} traces harvest to export. Physical steps (harvest of fresh fruit bunches, collection ramps aggregating fruit from several plots, milling to crude palm oil, and bulking) remain off chain. The on-chain token lifecycle enters at Mint, then flows through Transfer, Split, Merge, and Retire. An in-repo EUDR geospatial verifier (\code{script/\allowbreak eudr\_verifier.py}) screens plots off chain and returns \textit{Pass} (no deforestation detected), \textit{Review} (manual check needed), or \textit{Fail} (ineligible geometry or deforestation). Signed Pass or Fail claims go on chain, where Freeze halts gated operations during investigation or after a Fail verdict, and Review is not accepted on chain (remaining blocked off chain until resolved).
 
 \subsection{Lot State Transitions and Mass Conservation}
 
@@ -79,7 +79,7 @@ Any split or merge violating Eq.~\eqref{eq:mass_balance} reverts. For example, a
 \begin{figure*}[t]
 \centering
 \input{figures/fig-process-flow.tex}
-\caption{Palm oil process flow from harvest to export. The physical chain row shows off chain steps (grey, no token action), where collection ramps aggregate fruit from several plots. The token lifecycle row shows on chain states (white), where Mint lot binds the origin hash and plot, and flagged lots require an unexpired Pass for Transfer, Split, Merge, and Retire. Freeze halts all four gated operations during investigation or after a Fail verdict. The verifier row shows the in repo EUDR geospatial verifier checking plots against the European Commission Joint Research Centre Global Forest Cover 2020 map (JRC GFC2020), Hansen Global Forest Change (GFC) tree cover loss data, and OpenStreetMap (OSM), issuing Pass, Review, or Fail with signed Pass or Fail claims sent on chain and Review held off chain.}
+\caption{Palm oil process flow from harvest to export across physical, token, and verifier layers.}
 \label{fig:lifecycle}
 \end{figure*}
 
@@ -111,24 +111,24 @@ All clear & All layers & No post-2020 loss or protected area overlap & Pass \\
 \end{tabular}
 \end{table}
 
-On a flagged geospatial lot, transfer, split, merge, and retire require an unexpired geospatial Pass matching the bound plot hash. Generic claims cannot open a geospatial lot, overwrite a Pass, or consume the geospatial nonce. A Fail verdict freezes the lot, blocking transfer, split, merge, retire, \code{unfreeze}, and flag clearing until a newer Pass with a strictly higher ruleset epoch lifts the freeze and emits \code{LotUnfrozen}. Plot rebinding is refused after any verdict. Split children inherit the plot binding and verdict, while merge derives an unsigned blended claim expiring at the earliest input expiry (or a blocked blend if any input is unverified). Fig.~\ref{fig:claim-flow} shows the verification flow.
+On a flagged geospatial lot, transfer, split, merge, and retire require an unexpired geospatial Pass matching the bound plot hash, without storing coordinates on chain. Generic claims cannot open a geospatial lot, overwrite a Pass, or consume the geospatial nonce. A Fail verdict freezes the lot, blocking transfer, split, merge, retire, \code{unfreeze}, and flag clearing until a newer Pass with a strictly higher ruleset epoch lifts the freeze and emits \code{LotUnfrozen}. Plot rebinding is refused after any verdict. Split children inherit the plot binding and verdict, while merge derives an unsigned blended claim expiring at the earliest input expiry (or a blocked blend if any input is unverified). Fig.~\ref{fig:claim-flow} shows the verification flow.
 
 \begin{figure}[t]
 \centering
 \input{figures/fig-claim-flow.tex}
-\caption{Signed verdict flow. Off chain, the verifier checks plot geometry against satellite layers and signs a claim carrying lot id, plot hash, verdict, rule version, expiry, and a one time counter (nonce). On chain, an agent binds a 32 byte plot hash to the lot without storing coordinates. Before accepting a verdict, the contract checks signature, lot, plot binding, verdict, rule version, expiry, and nonce, then opens transfer, split, merge, and retire on Pass or freezes the lot on Fail.}
+\caption{Signed verdict verification flow from plot commitment to gated lot operations.}
 \label{fig:claim-flow}
 \end{figure}
 
 \section{Benchmark Harness and Methodology}
 
-A unified interface normalizes lifecycle calls across the four designs in Solidity 0.8.24 (200 optimizer runs, the Cancun hard fork). Simplified prototype backends preserve each standard's receiver gating (RQ1): ERC-1155 allows unrestricted transfers, ERC-1400 checks partition transfer approval, ERC-3643 style checks identity registry registration, and ERC-7518 style checks dynamic compliance (voucher verification paths remain unmeasured). Foundry\footnote{\url{https://book.getfoundry.sh/}} runs randomized invariant fuzzing at 10,000 runs of depth 32 (320,000 calls per invariant) across 16 invariant functions and five properties (mass conservation, holder balance sum, freeze immutability, unverified holder exclusion, and retired mass accounting).
+A unified interface normalizes lifecycle calls across the four designs in Solidity 0.8.24 (200 optimizer runs, the Cancun hard fork). Simplified prototype backends on a shared base preserve each standard's receiver gating (RQ1): ERC-1155 allows unrestricted transfers, ERC-1400 checks partition transfer approval, ERC-3643 style checks identity registry registration, and ERC-7518 style checks dynamic compliance (voucher verification paths remain unmeasured). Foundry\footnote{\url{https://book.getfoundry.sh/}} runs randomized invariant fuzzing at 10,000 runs of depth 32 (320,000 calls per invariant) across 16 invariant functions and five properties (mass conservation, holder balance sum, freeze immutability, unverified holder exclusion, and retired mass accounting).
 
-Tables~\ref{tab:deploy} and~\ref{tab:ops} report gas measured inside Foundry tests as the difference in \code{gasleft()}. Table~\ref{tab:geo} reports callee frame gas (\code{vm.\allowbreak lastCallGas}). Both exclude the 21,000 base transaction cost and calldata bytes \cite{wood2014}, whereas end-to-end runs report full transaction receipt \code{gasUsed}.
+Tables~\ref{tab:deploy} and~\ref{tab:ops} report gas measured inside Foundry tests as the difference in \code{gasleft()}, where cold means first storage access and warm means repeat access. Three child splits divide 1,000~kg (400, 350, and 250~kg), five child splits divide 5,000~kg into 1,000~kg lots, two lot merges combine 600 and 400~kg, and three lot merges combine 1,000~kg lots. Table~\ref{tab:geo} reports callee frame gas (\code{vm.\allowbreak lastCallGas}). Both exclude the 21,000 base transaction cost and calldata bytes \cite{wood2014}, whereas end-to-end runs report full transaction receipt \code{gasUsed}.
 
 \section{Results}
 
-The shipped suite passes 110 tests in 11 suites (45 unit, 16 invariant, 49 benchmark), and the evaluation suite passes 114 tests in 12 suites (including 9 tests in \code{GeospatialClaimTest} and 9 gap-closure tests in \code{GeospatialGateFixTest}). Under EIP-170 \cite{eip170} (24,576-byte contract size cap), all contracts stay below the limit (Table~\ref{tab:deploy}). Full-stack deployment on ERC-1155 (2,875,415 gas) is 9 gas below standalone token deployment (2,875,424) due to the single-contract harness setup. Table~\ref{tab:ops} and Fig.~\ref{fig:gas_ops} report isolated operation gas across the four designs.
+The shipped suite passes 110 tests in 11 suites (45 unit, 16 invariant, 49 benchmark), and the evaluation suite passes 114 tests in 12 suites (including 9 tests in \code{GeospatialClaimTest} and 9 gap-closure tests in \code{GeospatialGateFixTest}). Under EIP-170 \cite{eip170} (24,576-byte contract size cap), all contracts stay below the limit (Table~\ref{tab:deploy}). Full-stack deployment on ERC-1155 (2,875,415 gas) is 9 gas below standalone token deployment (2,875,424) due to the single-contract harness setup. Table~\ref{tab:ops} and Fig.~\ref{fig:gas_ops} report isolated operation gas (lower is cheaper, bold marks row minima, exact values in \code{results/gas.csv}).
 
 \begin{table}[htbp]
 \caption{Contract size and deployment cost}
@@ -137,7 +137,7 @@ The shipped suite passes 110 tests in 11 suites (45 unit, 16 invariant, 49 bench
 \setlength{\tabcolsep}{1.5pt}
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
 \toprule
-Metric (unit) & ERC-1155 & ERC-1400 & ERC-3643* & ERC-7518* \\
+Metric (unit) & ERC-1155 & ERC-1400 & ERC-3643 & ERC-7518 \\
 \midrule
 Deployed bytecode (bytes) & 13,604 & 13,504 & 15,921 & 19,038 \\
 EIP-170 headroom (bytes) & 10,972 & 11,072 & 8,655 & 5,538 \\
@@ -146,16 +146,12 @@ Full stack deployment (gas) & 2,875,415 & 3,050,582 & 4,162,539 & 4,871,834 \\
 Participant onboarding (gas) & 0 & 26,663 & 467,360 & 26,665 \\
 \bottomrule
 \end{tabular*}
-\par\vspace{2pt}
-\begin{minipage}{\columnwidth}
-\footnotesize Footprint in bytes, cost in gas (lower is cheaper). Gas is measured inside Foundry tests as the difference in \code{gasleft()}, excluding the 21,000 base fee and calldata. EIP-170 headroom is bytes left under the 24,576 byte contract size limit. *Simplified prototype backends on a shared base.
-\end{minipage}
 \end{table}
 
 \begin{figure}[t]
 \centering
 \input{figures/fig-gas-ops.tex}
-\caption{Isolated operation gas across the four token designs on a log scale (lower is cheaper, exact values in Table~\ref{tab:ops} and \code{results/gas.csv}). *Simplified prototype backends on a shared base.}
+\caption{Isolated operation gas across four token designs on a log scale.}
 \label{fig:gas_ops}
 \end{figure}
 
@@ -168,7 +164,7 @@ Participant onboarding (gas) & 0 & 26,663 & 467,360 & 26,665 \\
 \toprule
  & \multicolumn{4}{c}{Gas used per operation (gas units)} \\
 \cmidrule(lr){2-5}
-Operation & ERC-1155 & ERC-1400 & ERC-3643* & ERC-7518* \\
+Operation & ERC-1155 & ERC-1400 & ERC-3643 & ERC-7518 \\
 \midrule
 Mint (1,000~kg, cold) & \textbf{187,677} & 325,692 & 291,286 & 196,037 \\
 Mint (1,000~kg, warm) & \textbf{146,971} & 250,786 & 173,988 & 155,331 \\
@@ -184,10 +180,6 @@ Transfer (warm) & \textbf{50,855} & 57,066 & 87,856 & 73,002 \\
 Accept signed claim (cold) & \textbf{109,646} & 109,705 & 109,745 & 109,762 \\
 \bottomrule
 \end{tabular*}
-\par\vspace{2pt}
-\begin{minipage}{\columnwidth}
-\footnotesize Gas measured inside Foundry tests (difference in \code{gasleft()}), excluding the 21,000 base fee and calldata (lower is cheaper, lowest per row in bold). Cold means first access to storage, warm means repeat access. 3 child split divides 1,000~kg into 400, 350, and 250~kg, 2 lot merge combines 600 and 400~kg, 5 child split divides 5,000~kg into 1,000~kg lots, and 3 lot merge combines 1,000~kg lots. *Simplified prototype backends on a shared base.
-\end{minipage}
 \end{table}
 
 Table~\ref{tab:geo} reports the hardened geospatial module (18,427 bytes deployed, adding 2,506 bytes over ERC-3643). Because flag clearing is blocked once a verdict stands, the ungated transfer baseline uses a separate unflagged lot, making enabled transfer 597 gas higher.
@@ -212,7 +204,7 @@ Deployed bytecode (delta over ERC-3643) & 18,427 (2,506) bytes \\
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig-geomap-col.pdf}
-\caption{Riau reference layers and the six synthetic test plots with their verifier verdicts. Insets show each plot at native resolution (JRC GFC2020 v4 at 10~m \cite{jrcgfc2020}, Hansen GFC 2025 at 30~m \cite{hansengfc2025}). Plots are synthetic test shapes, not real farms. Sources: JRC GFC2020 v4, Hansen et al., OpenStreetMap contributors \cite{osmextract2026}, and Natural Earth.}
+\caption{Riau overview and six synthetic test plots with verifier verdicts.}
 \label{fig:geomap}
 \end{figure}
 
@@ -220,7 +212,7 @@ Deployed bytecode (delta over ERC-3643) & 18,427 (2,506) bytes \\
 
 All five invariant properties held across 320,000 calls per invariant with 0 reverted calls in both default and strict profiles (RQ2). The symbolic testing tool Halmos\footnote{\url{https://github.com/a16z/halmos}} passed 47 backend checks plus 4 base checks (bounded verification, narrower than \cite{tolmach2021}), and the static analyzer Slither \cite{feist2019} reported 156 findings across 10 entry contracts with 0 High impact (reentrancy remains possible via ERC-1155 receiver hooks \cite{erc1155}).
 
-We ran an end-to-end test on a local test chain (Anvil) using six synthetic test plots from the prototype corpus (selected across six categories), and Fig.~\ref{fig:geomap} maps the six plots. Plot compliant-000 (2.758~ha, 100\% JRC 2020 forest, 0~ha loss) returned Pass and opened all four gated operations. Three plots with non-compliant fixture names (non\_compliant-012 of 2.220~ha, boundary\_overlap-024 of 4.500~ha, and adjacent\_to\_loss-040 of 1.874~ha) had 0~ha JRC 2020 forest alongside post-2020 Hansen loss and returned Review (rejected on chain by \code{VerdictNotPass}), as did protected\_or\_baseline-061 (1.364~ha, OSM protected area overlap). Plot invalid\_geometry-052 failed Article 9 geometry before signing. Across all 67 synthetic corpus plots, \code{script/\allowbreak eudr\_verifier.py} returned 16 Pass, 39 Review, and 12 Fail, matching 32 of 67 construction labels (47.8\%). Because those labels were derived by construction from an aggregated 0.00075 degree prototype mask and earlier thresholds, agreement is not independent accuracy, and disagreements stem from 10~m JRC resolution and the zero-de-minimis rule.
+We ran an end-to-end test on a local test chain (Anvil) using six synthetic test plots (not real farms, selected across six categories) from the prototype corpus, mapped in Fig.~\ref{fig:geomap} with insets at native resolution over JRC GFC2020 v4 (10~m) \cite{jrcgfc2020}, Hansen GFC 2025 (30~m) \cite{hansengfc2025}, OpenStreetMap \cite{osmextract2026}, and Natural Earth boundaries. Plot compliant-000 (2.758~ha, 100\% JRC 2020 forest, 0~ha loss) returned Pass and opened all four gated operations. Three plots with non-compliant fixture names (non\_compliant-012 of 2.220~ha, boundary\_overlap-024 of 4.500~ha, and adjacent\_to\_loss-040 of 1.874~ha) had 0~ha JRC 2020 forest alongside post-2020 Hansen loss and returned Review (rejected on chain by \code{VerdictNotPass}), as did protected\_or\_baseline-061 (1.364~ha, OSM protected area overlap). Plot invalid\_geometry-052 failed Article 9 geometry before signing. Across all 67 synthetic corpus plots, \code{script/\allowbreak eudr\_verifier.py} returned 16 Pass, 39 Review, and 12 Fail, matching 32 of 67 construction labels (47.8\%). Because those labels were derived by construction from an aggregated 0.00075 degree prototype mask and earlier thresholds, agreement is not independent accuracy, and disagreements stem from 10~m JRC resolution and the zero-de-minimis rule.
 
 Table~\ref{tab:e2e} compares receipt \code{gasUsed} on Anvil and our earlier Etherscan-verified Sepolia (a public Ethereum test network) deployment (addresses in \code{deployments/\allowbreak sepolia.json}, run under the prior ruleset where compliant-000 also passed). Sepolia gas is higher mainly due to proposed EIP-8037 state creation repricing \cite{eip8037} on Sepolia's Glamsterdam fork (with proposed EIP-8038 state access repricing \cite{eip8038} as secondary), whereas Foundry's local Cancun replay reproduces the 621,318 gas Anvil split figure. Ten-run ERC-3643 Sepolia medians are 555,976 (mint), 209,020 (transfer), 1,473,256 (split), 536,218 (merge), and 124,453 (retire) at 11 to 16~s per confirmation. Blocked probes confirm generic claims (\code{GenericClaimNotAllowed}, 31,032 Anvil, 37,784 Sepolia) and flagged retire (\code{GeospatialClaimRequired}, 47,187 Anvil, 41,587 Sepolia) refused, while Fail freezes are verified in \code{GeospatialGateFixTest} (RQ3).
 
@@ -244,11 +236,15 @@ Blocked transfer (invalid geom.) & 68,073 & 62,873 \\
 
 \section{Discussion and Conclusion}
 
-In isolated calls, ERC-3643 style onboarding costs 573,656 gas (with 119,950 gas per identity claim) versus 52,554 gas for ERC-7518 style, though off-chain smallholder identity checks remain unmeasured. ERC-1155 \cite{erc1155} and ERC-3643 \cite{erc3643} are Final, ERC-7518 \cite{erc7518} is in Review, and ERC-1400 \cite{erc1400} is an unmerged proposal (issue 1411).
+\textbf{RQ1.} All four designs stay below the 24,576-byte EIP-170 limit (Table~\ref{tab:deploy}). ERC-1155 uses the lowest gas on nearly every lot operation, whereas ERC-1400 uses the most on splits (up to 1,107,850 gas for five children). In isolated calls, ERC-3643 style onboarding costs 573,656 gas (with 119,950 gas per identity claim) versus 52,554 gas for ERC-7518 style, though off-chain smallholder identity checks remain unmeasured. ERC-1155 \cite{erc1155} and ERC-3643 \cite{erc3643} are Final, ERC-7518 \cite{erc7518} is in Review, and ERC-1400 \cite{erc1400} is an unmerged proposal (issue 1411).
+
+\textbf{RQ2.} Exact mass conservation held across 320,000 fuzzed calls per invariant with 0 reverts in default and strict profiles, alongside 47 backend and 4 base checks passing in Halmos.
+
+\textbf{RQ3.} Unit, invariant, and Anvil runs confirm the verdict gate blocks generic claims, Fail clearing, plot rebinding, and flagged retire while Fail freezes the lot. Verdict recording costs 178,528 gas cold (11,186 warm), and gating adds 597 gas on transfer, 306,997 on split, and 62,171 on merge.
 
 Threats to validity: ERC-3643 and ERC-7518 backends are simplified prototypes on a shared base, voucher paths are unmeasured, Anvil and Sepolia runs cover six synthetic plots with one test key on a public testnet without a Fail plot, blends store a derived hash, no regulatory compliance claimed.
 
-We compared four designs under exact mass conservation (RQ1, RQ2) and hardened the gate so flagged lots need a Pass while Fail freezes them (RQ3). The tool keeps a tamper-resistant log, refusing moves failing satellite screens. It does not replace EUDR due diligence or legality records. Future work adds independent verifiers, a Fail plot on a public testnet, processing loss ($\lambda > 0$), and the physical chain: weighbridge signed delivery commitments, a mass balance cap at Mint, and a yield plausibility check.
+The tool keeps a tamper-resistant log, refusing moves failing satellite screens. It does not replace EUDR due diligence or legality records. Future work adds independent verifiers, a Fail plot on a public testnet, processing loss ($\lambda > 0$), and the physical chain: weighbridge signed delivery commitments, a mass balance cap at Mint, and a yield plausibility check.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs-A}
