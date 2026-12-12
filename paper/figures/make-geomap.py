@@ -392,7 +392,7 @@ def main() -> None:
         los_rgba = (43, 43, 43, 235)
         vstyle = {
             "Pass": {"color": "#111111", "ls": "-", "marker": "o", "lw": 1.4},
-            "Review": {"color": "#444444", "ls": "--", "marker": "s", "lw": 1.4},
+            "Review": {"color": "#111111", "ls": "--", "marker": "s", "lw": 1.4},
             "Fail": {"color": "#111111", "ls": ":", "marker": "^", "lw": 1.6},
         }
     else:
@@ -423,10 +423,16 @@ def main() -> None:
         st = vstyle[verdict]
         shp = shape(feat["geometry"])
         cx, cy = shp.centroid.x, shp.centroid.y
-        ax_ov.plot(
-            cx, cy, marker=st["marker"], markersize=4.8 if args.single_column else 5.2,
-            color=st["color"], markeredgecolor="#FFFFFF", markeredgewidth=0.6, zorder=6
-        )
+        if args.single_column:
+            ax_ov.plot(
+                cx, cy, marker=st["marker"], markersize=5.8,
+                markerfacecolor="#FFFFFF", markeredgecolor="#111111", markeredgewidth=1.25, zorder=6
+            )
+        else:
+            ax_ov.plot(
+                cx, cy, marker=st["marker"], markersize=5.2,
+                color=st["color"], markeredgecolor="#FFFFFF", markeredgewidth=0.6, zorder=6
+            )
         dx, dy = label_offsets.get(pid, (0.1, 0.1))
         ax_ov.annotate(
             f"{idx}", xy=(cx, cy), xytext=(cx + dx, cy + dy),
@@ -472,14 +478,24 @@ def main() -> None:
     ax_ov.text(sx0 + 0.225, sy0 + 0.04, "50 km", ha="center", va="bottom", fontsize=6.5, zorder=8)
 
     # Legend inside bottom-left / upper-left clear area
-    handles = [
-        Patch(facecolor=col_for, edgecolor="none", label="JRC 2020 forest"),
-        Patch(facecolor=col_los, edgecolor="none", label="Hansen loss 2021 to 2025"),
-        Patch(facecolor="none", edgecolor=col_prt, hatch="////", label="OSM protected"),
-        Line2D([0], [0], marker="o", color=vstyle["Pass"]["color"], ls="-", ms=4.2, lw=1.1, label="Pass (1)"),
-        Line2D([0], [0], marker="s", color=vstyle["Review"]["color"], ls="--", ms=4.2, lw=1.1, label="Review (4)"),
-        Line2D([0], [0], marker="^", color=vstyle["Fail"]["color"], ls=":", ms=4.2, lw=1.3, label="Fail (1)"),
-    ]
+    if args.single_column:
+        handles = [
+            Patch(facecolor=col_for, edgecolor="none", label="JRC 2020 forest"),
+            Patch(facecolor=col_los, edgecolor="none", label="Hansen loss 2021 to 2025"),
+            Patch(facecolor="none", edgecolor=col_prt, hatch="////", label="OSM protected"),
+            Line2D([0], [0], marker="o", ls="none", mfc="#FFFFFF", mec="#111111", mew=1.1, ms=4.8, label="Pass (1)"),
+            Line2D([0], [0], marker="s", ls="none", mfc="#FFFFFF", mec="#111111", mew=1.1, ms=4.8, label="Review (4)"),
+            Line2D([0], [0], marker="^", ls="none", mfc="#FFFFFF", mec="#111111", mew=1.1, ms=5.0, label="Fail (1)"),
+        ]
+    else:
+        handles = [
+            Patch(facecolor=col_for, edgecolor="none", label="JRC 2020 forest"),
+            Patch(facecolor=col_los, edgecolor="none", label="Hansen loss 2021 to 2025"),
+            Patch(facecolor="none", edgecolor=col_prt, hatch="////", label="OSM protected"),
+            Line2D([0], [0], marker="o", color=vstyle["Pass"]["color"], ls="-", ms=4.2, lw=1.1, label="Pass (1)"),
+            Line2D([0], [0], marker="s", color=vstyle["Review"]["color"], ls="--", ms=4.2, lw=1.1, label="Review (4)"),
+            Line2D([0], [0], marker="^", color=vstyle["Fail"]["color"], ls=":", ms=4.2, lw=1.3, label="Fail (1)"),
+        ]
     ax_ov.legend(
         handles=handles, loc="lower left", bbox_to_anchor=(0.01, 0.14),
         frameon=True, facecolor="white", framealpha=0.92, edgecolor="#CCCCCC",
