@@ -377,8 +377,9 @@ def _add_sumatra_locator(ax_ov, ov_bounds) -> None:
     ax_loc.text(0.5, 0.06, "Sumatra", transform=ax_loc.transAxes, ha="center", va="bottom", fontsize=5.6, color="#222222")
 
 
-def _compute_hansen_loss_grid(ov_bounds, cell_deg: float = 0.04, min_share: float = 0.03):
-    """Aggregate Hansen 2021 to 2025 loss pixels (lossyear 21..25) into coarse grid cells."""
+def _compute_hansen_loss_grid(ov_bounds, cell_deg: float = 0.04, min_share: float = 0.25, high_share: float = 0.40):
+    """Aggregate Hansen 2021 to 2025 loss pixels (lossyear 21..25) into coarse grid cells.
+    Uses two discrete opacity levels so hotspots show cleanly without clutter."""
     ox0, oy0, ox1, oy1 = ov_bounds
     nx = int(math.ceil((ox1 - ox0) / cell_deg))
     ny = int(math.ceil((oy1 - oy0) / cell_deg))
@@ -435,16 +436,15 @@ def _compute_hansen_loss_grid(ov_bounds, cell_deg: float = 0.04, min_share: floa
     share = np.divide(loss_counts, total_counts, out=np.zeros_like(loss_counts), where=total_counts > 0)
     rgba = np.zeros((ny, nx, 4), dtype=np.uint8)
     active = share >= min_share
-    if np.any(active):
-        norm = np.clip((share[active] - min_share) / (0.30 - min_share), 0.0, 1.0)
-        alpha = np.round((0.24 + 0.58 * norm) * 255).astype(np.uint8)
-        rgba[active, 0] = 184
-        rgba[active, 1] = 58
-        rgba[active, 2] = 45
-        rgba[active, 3] = alpha
+    mid = active & (share < high_share)
+    high = share >= high_share
+    if np.any(mid):
+        rgba[mid] = (184, 58, 45, int(round(0.35 * 255)))
+    if np.any(high):
+        rgba[high] = (184, 58, 45, int(round(0.60 * 255)))
     extent = (ox0, ox0 + nx * cell_deg, oy1 - ny * cell_deg, oy1)
     n_active = int(active.sum())
-    print(f"overview loss grid: {nx}x{ny} cells ({cell_deg} deg), active (>={min_share:.0%}): {n_active}, max share: {share.max():.2%}")
+    print(f"overview loss grid: {nx}x{ny} cells ({cell_deg} deg), active (>={min_share:.0%}): {n_active} (mid={int(mid.sum())}, high>={high_share:.0%}={int(high.sum())}), max share: {share.max():.2%}")
     return rgba, extent
 
 
@@ -483,15 +483,15 @@ def _render_paper_clean(mode: str, ov_bounds, land_geoms, forest_geoms, prot_geo
     ax_ov.set_facecolor(col_sea)
     ax_ov.add_collection(_geom_patches(land_geoms, facecolor=col_land, edgecolor=col_ledge, linewidths=0.45, zorder=1))
     ax_ov.add_collection(_geom_patches(forest_geoms, facecolor=col_for, edgecolor="none", alpha=0.90, zorder=2))
-    loss_rgba, loss_extent = _compute_hansen_loss_grid(ov_bounds, cell_deg=0.04, min_share=0.05)
+    loss_rgba, loss_extent = _compute_hansen_loss_grid(ov_bounds, cell_deg=0.04, min_share=0.25, high_share=0.40)
     ax_ov.imshow(loss_rgba, origin="upper", extent=loss_extent, interpolation="none", rasterized=True, zorder=2.5)
-    # Draw small protected polygons (< 50 km2, ~0.0041 deg2) with a slightly bolder outline so they stay visible
+    # Draw small protected polygons (< 50 km2, ~0.0041 deg2) with a thicker outline so they stay clearly visible
     large_prot = [g for g in prot_geoms if g.area >= 0.0041]
     small_prot = [g for g in prot_geoms if g.area < 0.0041]
     if large_prot:
         ax_ov.add_collection(_geom_patches(large_prot, facecolor="none", edgecolor=col_prt, hatch="////", linewidths=0.42, zorder=3))
     if small_prot:
-        ax_ov.add_collection(_geom_patches(small_prot, facecolor="#CFE0D6", edgecolor="#355447", hatch="////", linewidths=0.80, alpha=0.96, zorder=3.2))
+        ax_ov.add_collection(_geom_patches(small_prot, facecolor="#C6DFCE", edgecolor="#2A4D3E", hatch="////", linewidths=1.15, alpha=1.0, zorder=3.2))
 
     col_marker_offsets = {
         "compliant-000": (-0.12, 0.0),
@@ -516,9 +516,10 @@ def _render_paper_clean(mode: str, ov_bounds, land_geoms, forest_geoms, prot_geo
         mx, my = cx + mdx, cy + mdy
         if mdx or mdy:
             ax_ov.plot([cx, mx], [cy, my], color="#222222", lw=0.55, zorder=5)
-            ax_ov.plot(cx, cy, marker="o", markersize=2.2 if pid == "protected_or_baseline-061" else 2.6,
+            ax_ov.plot(cx, cy, marker="o", markersize=4.2 if pid == "protected_or_baseline-061" else 2.6,
                        markerfacecolor="none" if pid == "protected_or_baseline-061" else "#111111",
-                       markeredgecolor="#111111", markeredgewidth=0.65, zorder=5)
+                       markeredgecolor="#111111", markeredgewidth=0.9 if pid == "protected_or_baseline-061" else 0.65,
+                       zorder=5.5)
         ax_ov.plot(
             mx, my, marker=vmarker[verdict], markersize=6.8 if is_wide else 7.0,
             markerfacecolor="#FFFFFF", markeredgecolor="#111111", markeredgewidth=1.4, zorder=6,
