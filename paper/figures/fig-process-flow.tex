@@ -1,9 +1,9 @@
 \begin{tikzpicture}[x=1cm, y=1cm]
   % Lane A: Physical supply chain (off chain)
   \node[lanelabel] at (0, 6.95) {Lane A: Physical supply chain (off chain)};
-  \node[offbox, minimum width=3.8cm, minimum height=1.25cm] (a1) at (1.9, 6.05) {\textbf{Harvest FFB}\\\textit{fresh fruit bunches}};
+  \node[offbox, minimum width=3.8cm, minimum height=1.25cm] (a1) at (1.9, 6.05) {Harvest fresh fruit bunches};
   \node[offbox, minimum width=3.8cm, minimum height=1.25cm] (a2) at (6.6, 6.05) {\textbf{Collection ramp}\\\textit{aggregation}};
-  \node[offbox, minimum width=3.8cm, minimum height=1.25cm] (a3) at (11.3, 6.05) {\textbf{Mill to CPO}\\\textit{crude palm oil}};
+  \node[offbox, minimum width=3.8cm, minimum height=1.25cm] (a3) at (11.3, 6.05) {Mill to crude palm oil};
   \node[offbox, minimum width=3.8cm, minimum height=1.25cm] (a4) at (16.0, 6.05) {\textbf{Bulking and storage}\\\textit{off chain, no token action}};
   \draw[diagarrow] (a1.east) -- (a2.west);
   \draw[diagarrow] (a2.east) -- (a3.west);
