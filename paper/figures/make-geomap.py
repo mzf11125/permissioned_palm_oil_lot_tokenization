@@ -9,6 +9,7 @@ Outputs:
 
 from __future__ import annotations
 
+import argparse
 import csv
 import json
 import math
@@ -84,6 +85,8 @@ OUT_PREVIEW_PNG = Path.home() / ".cache/tawf-lead/palm-geomap-preview.png"
 OUT_REAL_PDF = ROOT / "paper/figures/fig-geomap-real.pdf"
 OUT_REAL_DOCS_PNG = ROOT / "docs/fig-geomap-real.png"
 OUT_REAL_PREVIEW_PNG = Path.home() / ".cache/tawf-lead/palm-geomap-real-preview.png"
+OUT_COL_PDF = ROOT / "paper/figures/fig-geomap-col.pdf"
+OUT_COL_PREVIEW_PNG = Path.home() / ".cache/tawf-lead/palm-geomap-col-preview.png"
 
 for _font_file in (
     "/usr/share/fonts/texlive-newtx/TeXGyreTermesX-Regular.otf",
@@ -350,6 +353,10 @@ def _render_real_figure(ov_bounds, land_geoms, forest_geoms, prot_geoms, loss_ge
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--single-column", action="store_true", help="Also generate 3.5 in stacked single-column fig-geomap-col.pdf")
+    args = parser.parse_args()
+
     ov_bounds = (99.9, -1.35, 104.1, 2.25)
     ov_box = box(*ov_bounds)
 
@@ -364,11 +371,17 @@ def main() -> None:
         for r in csv.DictReader(VERDICTS_PATH.open(encoding="utf-8"))
     }
 
-    fig = plt.figure(figsize=(7.16, 3.85))
-    outer = gridspec.GridSpec(
-        1, 2, figure=fig, width_ratios=[1.22, 1.0], wspace=0.14,
-        left=0.055, right=0.985, top=0.935, bottom=0.105
-    )
+    fig = plt.figure(figsize=(3.5, 6.15) if args.single_column else (7.16, 3.85))
+    if args.single_column:
+        outer = gridspec.GridSpec(
+            2, 1, figure=fig, height_ratios=[1.0, 1.48], hspace=0.16,
+            left=0.11, right=0.97, top=0.96, bottom=0.06
+        )
+    else:
+        outer = gridspec.GridSpec(
+            1, 2, figure=fig, width_ratios=[1.22, 1.0], wspace=0.14,
+            left=0.055, right=0.985, top=0.935, bottom=0.105
+        )
 
     # ---------------- Left: Riau overview ----------------
     ax_ov = fig.add_subplot(outer[0])
@@ -441,11 +454,19 @@ def main() -> None:
     ax_ov.legend(
         handles=handles, loc="lower left", bbox_to_anchor=(0.01, 0.14),
         frameon=True, facecolor="white", framealpha=0.92, edgecolor="#CCCCCC",
-        ncol=2, fontsize=6.4, handlelength=1.2, columnspacing=0.6, borderpad=0.32, labelspacing=0.22,
+        ncol=2, fontsize=5.6 if args.single_column else 6.4,
+        handlelength=1.1 if args.single_column else 1.2,
+        columnspacing=0.5 if args.single_column else 0.6,
+        borderpad=0.28 if args.single_column else 0.32,
+        labelspacing=0.20 if args.single_column else 0.22,
     )
 
-    # ---------------- Right: 2x3 zoomed insets ----------------
-    insets_gs = gridspec.GridSpecFromSubplotSpec(3, 2, subplot_spec=outer[1], hspace=0.32, wspace=0.12)
+    # ---------------- Right / Bottom: 2x3 zoomed insets ----------------
+    insets_gs = gridspec.GridSpecFromSubplotSpec(
+        3, 2, subplot_spec=outer[1],
+        hspace=0.28 if args.single_column else 0.32,
+        wspace=0.12,
+    )
     inset_labels = {
         "compliant-000": "Compliant",
         "non_compliant-012": "Non compliant",
@@ -531,6 +552,23 @@ def main() -> None:
             ds.close()
         for ds in hansen_cache.values():
             ds.close()
+
+    if args.single_column:
+        fig.text(
+            0.5, 0.01,
+            "Plots are synthetic test shapes, not real farms. Insets 1 to 6 share the 200 m scale.\n"
+            "Sources: JRC GFC2020 v4, Hansen et al. (CC BY 4.0), © OpenStreetMap contributors (ODbL 1.0), Natural Earth.",
+            ha="center", va="bottom", fontsize=5.3,
+        )
+        OUT_COL_PDF.parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(OUT_COL_PDF, bbox_inches="tight", pad_inches=0.04)
+        plt.close(fig)
+        subprocess.run(
+            ["pdftoppm", "-png", "-r", "300", "-singlefile", str(OUT_COL_PDF), str(OUT_COL_PREVIEW_PNG.with_suffix(""))],
+            check=True,
+        )
+        print(f"wrote {OUT_COL_PDF}, {OUT_COL_PREVIEW_PNG}")
+        return
 
     fig.text(
         0.5, 0.015,
