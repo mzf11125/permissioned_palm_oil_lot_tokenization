@@ -1,0 +1,265 @@
+{
+  "verifier": "script/eudr_verifier.py",
+  "plots_file": "results/real-oilpalm-plots/plots.geojson",
+  "dataset_epoch": 1,
+  "ruleset_id": "EUDR-2023-1115-ART2-ART9-V3+JRC:GFC2020-V4(doi:10.2905/JRC.3KATEH8)+HANSEN:GFC-2025-v1.13(lossyear>=2021)+OSM:PROTECTED(ODbL-1.0)",
+  "ruleset_epoch": "0x1796d181d73d10f4ec469c6188891098d3b2cdaf9f5f7a7958cfb19fe5b3902c",
+  "datasets": {
+    "jrc_gfc2020_v4": "doi:10.2905/JRC.3KATEH8 (10 m forest mask at 31 Dec 2020)",
+    "hansen_gfc_2025_v1_13": "GFC-2025-v1.13 (30 m lossyear >= 2021)",
+    "osm_protected": "script/layer_protected.geojson (OpenStreetMap, ODbL 1.0)",
+    "eudr_art9": "Point allowed <= 4.0 ha, polygon required > 4.0 ha, >= 6 decimal places, valid WGS84 >= 0.01 ha"
+  },
+  "results": [
+    {
+      "plot_id": "real-op-1",
+      "category": null,
+      "verdict": "Pass",
+      "status": "compliant",
+      "reason_codes": [
+        "eudr_clear"
+      ],
+      "reason": "No EUDR deforestation: 0.000 ha overlap with JRC 2020 forest and Hansen post-2020 loss.",
+      "reasons": [
+        {
+          "code": "eudr_clear",
+          "messageEn": "No EUDR deforestation: 0.000 ha overlap with JRC 2020 forest and Hansen post-2020 loss.",
+          "inputs": {
+            "plot_ha": 2.552,
+            "jrc_forest_2020_ha": 0.0,
+            "hansen_loss_post2020_ha": 0.0,
+            "eudr_deforestation_ha": 0.0,
+            "eudr_deforestation_pct": 0.0,
+            "hansen_loss_years": [],
+            "eudr_loss_years": [],
+            "art9_polygon_required": false,
+            "protected_area_hit": null,
+            "jrc_source": "/vsicurl/https://data.source.coop/epoch/jrc-global-forest-cover-2020/v4/JRC_GFC2020_V4_COG.tif",
+            "hansen_source": "/home/zidan/.cache/tawf-lead/geo-tiles/Hansen_GFC-2025-v1.13_lossyear_00N_100E.tif"
+          }
+        }
+      ],
+      "invalid_geometry": false,
+      "plot_ha": 2.552,
+      "art9_polygon_required": false,
+      "jrc_forest_2020_ha": 0.0,
+      "hansen_loss_post2020_ha": 0.0,
+      "eudr_deforestation_ha": 0.0,
+      "eudr_deforestation_pct": 0.0,
+      "protected_area_hit": null,
+      "loss_years": [],
+      "ruleset_id": "EUDR-2023-1115-ART2-ART9-V3+JRC:GFC2020-V4(doi:10.2905/JRC.3KATEH8)+HANSEN:GFC-2025-v1.13(lossyear>=2021)+OSM:PROTECTED(ODbL-1.0)",
+      "ruleset_epoch": "0x1796d181d73d10f4ec469c6188891098d3b2cdaf9f5f7a7958cfb19fe5b3902c",
+      "dataset_epoch": 1
+    },
+    {
+      "plot_id": "real-op-2",
+      "category": null,
+      "verdict": "Pass",
+      "status": "compliant",
+      "reason_codes": [
+        "eudr_clear"
+      ],
+      "reason": "No EUDR deforestation: 0.000 ha overlap with JRC 2020 forest and Hansen post-2020 loss.",
+      "reasons": [
+        {
+          "code": "eudr_clear",
+          "messageEn": "No EUDR deforestation: 0.000 ha overlap with JRC 2020 forest and Hansen post-2020 loss.",
+          "inputs": {
+            "plot_ha": 2.551,
+            "jrc_forest_2020_ha": 0.0,
+            "hansen_loss_post2020_ha": 0.0,
+            "eudr_deforestation_ha": 0.0,
+            "eudr_deforestation_pct": 0.0,
+            "hansen_loss_years": [],
+            "eudr_loss_years": [],
+            "art9_polygon_required": false,
+            "protected_area_hit": null,
+            "jrc_source": "/vsicurl/https://data.source.coop/epoch/jrc-global-forest-cover-2020/v4/JRC_GFC2020_V4_COG.tif",
+            "hansen_source": "/home/zidan/.cache/tawf-lead/geo-tiles/Hansen_GFC-2025-v1.13_lossyear_10N_100E.tif"
+          }
+        }
+      ],
+      "invalid_geometry": false,
+      "plot_ha": 2.551,
+      "art9_polygon_required": false,
+      "jrc_forest_2020_ha": 0.0,
+      "hansen_loss_post2020_ha": 0.0,
+      "eudr_deforestation_ha": 0.0,
+      "eudr_deforestation_pct": 0.0,
+      "protected_area_hit": null,
+      "loss_years": [],
+      "ruleset_id": "EUDR-2023-1115-ART2-ART9-V3+JRC:GFC2020-V4(doi:10.2905/JRC.3KATEH8)+HANSEN:GFC-2025-v1.13(lossyear>=2021)+OSM:PROTECTED(ODbL-1.0)",
+      "ruleset_epoch": "0x1796d181d73d10f4ec469c6188891098d3b2cdaf9f5f7a7958cfb19fe5b3902c",
+      "dataset_epoch": 1
+    },
+    {
+      "plot_id": "real-op-3",
+      "category": null,
+      "verdict": "Pass",
+      "status": "compliant",
+      "reason_codes": [
+        "eudr_clear"
+      ],
+      "reason": "No EUDR deforestation: 0.000 ha overlap with JRC 2020 forest and Hansen post-2020 loss.",
+      "reasons": [
+        {
+          "code": "eudr_clear",
+          "messageEn": "No EUDR deforestation: 0.000 ha overlap with JRC 2020 forest and Hansen post-2020 loss.",
+          "inputs": {
+            "plot_ha": 2.552,
+            "jrc_forest_2020_ha": 0.0,
+            "hansen_loss_post2020_ha": 0.0,
+            "eudr_deforestation_ha": 0.0,
+            "eudr_deforestation_pct": 0.0,
+            "hansen_loss_years": [],
+            "eudr_loss_years": [],
+            "art9_polygon_required": false,
+            "protected_area_hit": null,
+            "jrc_source": "/vsicurl/https://data.source.coop/epoch/jrc-global-forest-cover-2020/v4/JRC_GFC2020_V4_COG.tif",
+            "hansen_source": "/home/zidan/.cache/tawf-lead/geo-tiles/Hansen_GFC-2025-v1.13_lossyear_10N_100E.tif"
+          }
+        }
+      ],
+      "invalid_geometry": false,
+      "plot_ha": 2.552,
+      "art9_polygon_required": false,
+      "jrc_forest_2020_ha": 0.0,
+      "hansen_loss_post2020_ha": 0.0,
+      "eudr_deforestation_ha": 0.0,
+      "eudr_deforestation_pct": 0.0,
+      "protected_area_hit": null,
+      "loss_years": [],
+      "ruleset_id": "EUDR-2023-1115-ART2-ART9-V3+JRC:GFC2020-V4(doi:10.2905/JRC.3KATEH8)+HANSEN:GFC-2025-v1.13(lossyear>=2021)+OSM:PROTECTED(ODbL-1.0)",
+      "ruleset_epoch": "0x1796d181d73d10f4ec469c6188891098d3b2cdaf9f5f7a7958cfb19fe5b3902c",
+      "dataset_epoch": 1
+    },
+    {
+      "plot_id": "real-op-4",
+      "category": null,
+      "verdict": "Pass",
+      "status": "compliant",
+      "reason_codes": [
+        "eudr_clear"
+      ],
+      "reason": "No EUDR deforestation: 0.000 ha overlap with JRC 2020 forest and Hansen post-2020 loss.",
+      "reasons": [
+        {
+          "code": "eudr_clear",
+          "messageEn": "No EUDR deforestation: 0.000 ha overlap with JRC 2020 forest and Hansen post-2020 loss.",
+          "inputs": {
+            "plot_ha": 2.552,
+            "jrc_forest_2020_ha": 0.0,
+            "hansen_loss_post2020_ha": 0.0,
+            "eudr_deforestation_ha": 0.0,
+            "eudr_deforestation_pct": 0.0,
+            "hansen_loss_years": [],
+            "eudr_loss_years": [],
+            "art9_polygon_required": false,
+            "protected_area_hit": null,
+            "jrc_source": "/vsicurl/https://data.source.coop/epoch/jrc-global-forest-cover-2020/v4/JRC_GFC2020_V4_COG.tif",
+            "hansen_source": "/home/zidan/.cache/tawf-lead/geo-tiles/Hansen_GFC-2025-v1.13_lossyear_10N_100E.tif"
+          }
+        }
+      ],
+      "invalid_geometry": false,
+      "plot_ha": 2.552,
+      "art9_polygon_required": false,
+      "jrc_forest_2020_ha": 0.0,
+      "hansen_loss_post2020_ha": 0.0,
+      "eudr_deforestation_ha": 0.0,
+      "eudr_deforestation_pct": 0.0,
+      "protected_area_hit": null,
+      "loss_years": [],
+      "ruleset_id": "EUDR-2023-1115-ART2-ART9-V3+JRC:GFC2020-V4(doi:10.2905/JRC.3KATEH8)+HANSEN:GFC-2025-v1.13(lossyear>=2021)+OSM:PROTECTED(ODbL-1.0)",
+      "ruleset_epoch": "0x1796d181d73d10f4ec469c6188891098d3b2cdaf9f5f7a7958cfb19fe5b3902c",
+      "dataset_epoch": 1
+    },
+    {
+      "plot_id": "real-op-5",
+      "category": null,
+      "verdict": "Pass",
+      "status": "compliant",
+      "reason_codes": [
+        "eudr_clear"
+      ],
+      "reason": "No EUDR deforestation: 0.000 ha overlap with JRC 2020 forest and Hansen post-2020 loss.",
+      "reasons": [
+        {
+          "code": "eudr_clear",
+          "messageEn": "No EUDR deforestation: 0.000 ha overlap with JRC 2020 forest and Hansen post-2020 loss.",
+          "inputs": {
+            "plot_ha": 2.552,
+            "jrc_forest_2020_ha": 0.0,
+            "hansen_loss_post2020_ha": 0.0,
+            "eudr_deforestation_ha": 0.0,
+            "eudr_deforestation_pct": 0.0,
+            "hansen_loss_years": [],
+            "eudr_loss_years": [],
+            "art9_polygon_required": false,
+            "protected_area_hit": null,
+            "jrc_source": "/vsicurl/https://data.source.coop/epoch/jrc-global-forest-cover-2020/v4/JRC_GFC2020_V4_COG.tif",
+            "hansen_source": "/home/zidan/.cache/tawf-lead/geo-tiles/Hansen_GFC-2025-v1.13_lossyear_10N_100E.tif"
+          }
+        }
+      ],
+      "invalid_geometry": false,
+      "plot_ha": 2.552,
+      "art9_polygon_required": false,
+      "jrc_forest_2020_ha": 0.0,
+      "hansen_loss_post2020_ha": 0.0,
+      "eudr_deforestation_ha": 0.0,
+      "eudr_deforestation_pct": 0.0,
+      "protected_area_hit": null,
+      "loss_years": [],
+      "ruleset_id": "EUDR-2023-1115-ART2-ART9-V3+JRC:GFC2020-V4(doi:10.2905/JRC.3KATEH8)+HANSEN:GFC-2025-v1.13(lossyear>=2021)+OSM:PROTECTED(ODbL-1.0)",
+      "ruleset_epoch": "0x1796d181d73d10f4ec469c6188891098d3b2cdaf9f5f7a7958cfb19fe5b3902c",
+      "dataset_epoch": 1
+    },
+    {
+      "plot_id": "real-op-6",
+      "category": null,
+      "verdict": "Review",
+      "status": "review",
+      "reason_codes": [
+        "hansen_loss_outside_jrc_forest"
+      ],
+      "reason": "Post-2020 Hansen tree cover loss (2.473 ha in [2021]) falls outside JRC 2020 forest baseline.",
+      "reasons": [
+        {
+          "code": "hansen_loss_outside_jrc_forest",
+          "messageEn": "Post-2020 Hansen tree cover loss (2.473 ha in [2021]) falls outside JRC 2020 forest baseline.",
+          "inputs": {
+            "plot_ha": 2.552,
+            "jrc_forest_2020_ha": 0.0,
+            "hansen_loss_post2020_ha": 2.473,
+            "eudr_deforestation_ha": 0.0,
+            "eudr_deforestation_pct": 0.0,
+            "hansen_loss_years": [
+              2021
+            ],
+            "eudr_loss_years": [],
+            "art9_polygon_required": false,
+            "protected_area_hit": null,
+            "jrc_source": "/vsicurl/https://data.source.coop/epoch/jrc-global-forest-cover-2020/v4/JRC_GFC2020_V4_COG.tif",
+            "hansen_source": "/home/zidan/.cache/tawf-lead/geo-tiles/Hansen_GFC-2025-v1.13_lossyear_00N_100E.tif"
+          }
+        }
+      ],
+      "invalid_geometry": false,
+      "plot_ha": 2.552,
+      "art9_polygon_required": false,
+      "jrc_forest_2020_ha": 0.0,
+      "hansen_loss_post2020_ha": 2.473,
+      "eudr_deforestation_ha": 0.0,
+      "eudr_deforestation_pct": 0.0,
+      "protected_area_hit": null,
+      "loss_years": [
+        2021
+      ],
+      "ruleset_id": "EUDR-2023-1115-ART2-ART9-V3+JRC:GFC2020-V4(doi:10.2905/JRC.3KATEH8)+HANSEN:GFC-2025-v1.13(lossyear>=2021)+OSM:PROTECTED(ODbL-1.0)",
+      "ruleset_epoch": "0x1796d181d73d10f4ec469c6188891098d3b2cdaf9f5f7a7958cfb19fe5b3902c",
+      "dataset_epoch": 1
+    }
+  ]
+}
