@@ -242,7 +242,7 @@ Blocked transfer (invalid geom.) & 68,073 & 62,873 \\
 
 \textbf{RQ3.} Unit, invariant, and Anvil tests confirm the gate blocks generic claims, Fail clearing, rebinding, and flagged retire while freezing on Fail. Gating adds 597 gas on transfer and 306,997 on split because each child inherits verdict state, a cost amplified by Sepolia state creation repricing.
 
-Threats to validity include prototype scope and coverage. The ERC-3643 and ERC-7518 backends are simplified prototypes with unmeasured voucher paths, and runs cover six synthetic plots without a testnet Fail plot using one verifier key, so a compromised key could sign false Pass claims. Blends store a derived hash rather than full lineage, and we make no regulatory compliance claim.
+Threats to validity include prototype scope and coverage. The ERC-3643 and ERC-7518 backends are simplified prototypes with unmeasured voucher paths, and runs cover six synthetic plots without a testnet Fail plot. One verifier key signs all claims, so a compromised key could sign false Pass claims. Blends store a derived hash rather than full lineage, and we make no regulatory compliance claim.
 
 This work benchmarks four token designs and adds a geospatial verdict gate for palm oil lots. Across RQ1 to RQ3, gating drives cost tradeoffs, mass conservation holds under bounded checks, and the gate blocks tested bypasses at higher split cost. The log records satellite screening outcomes, not EUDR due diligence or legality records. Future work adds independent verifiers, a Fail plot on a public testnet, processing loss ($\lambda > 0$), and the physical chain: weighbridge signed delivery commitments, a mass balance cap at Mint, and a yield plausibility check.
 
