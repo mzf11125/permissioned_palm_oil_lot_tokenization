@@ -78,7 +78,7 @@ Any split or merge violating Eq.~\eqref{eq:mass_balance} reverts. For example, a
 \begin{figure*}[t]
 \centering
 \input{figures/fig-process-flow.tex}
-\caption{Palm oil process flow from harvest to export. The physical chain row shows off chain steps (grey, no token action). The token lifecycle row shows on chain states (white), where Mint lot binds the origin hash and plot, and flagged lots require an unexpired Pass for Transfer, Split, Merge, and Retire. Freeze halts all four gated operations during investigation or after a Fail verdict. The verifier row shows the in repo EUDR geospatial verifier checking plots against the European Commission Joint Research Centre Global Forest Cover 2020 map (JRC GFC2020), Hansen Global Forest Change (GFC) tree cover loss data, and OpenStreetMap (OSM), issuing Pass, Review, or Fail with signed Pass or Fail claims sent on chain and Review held off chain.}
+\caption{Palm oil process flow from harvest to export. The physical chain row shows off chain steps (grey, no token action), where collection ramps aggregate fruit from several plots. The token lifecycle row shows on chain states (white), where Mint lot binds the origin hash and plot, and flagged lots require an unexpired Pass for Transfer, Split, Merge, and Retire. Freeze halts all four gated operations during investigation or after a Fail verdict. The verifier row shows the in repo EUDR geospatial verifier checking plots against the European Commission Joint Research Centre Global Forest Cover 2020 map (JRC GFC2020), Hansen Global Forest Change (GFC) tree cover loss data, and OpenStreetMap (OSM), issuing Pass, Review, or Fail with signed Pass or Fail claims sent on chain and Review held off chain.}
 \label{fig:lifecycle}
 \end{figure*}
 
