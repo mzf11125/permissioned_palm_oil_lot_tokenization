@@ -24,7 +24,7 @@ from matplotlib import font_manager
 import matplotlib.pyplot as plt
 from matplotlib.collections import PatchCollection
 from matplotlib.lines import Line2D
-from matplotlib.patches import Patch, Polygon as MplPolygon
+from matplotlib.patches import FancyBboxPatch, Patch, Polygon as MplPolygon
 import matplotlib.gridspec as gridspec
 import numpy as np
 import rasterio
@@ -196,7 +196,20 @@ def _export_outputs(fig, out_pdf: Path, out_docs_png: Path, out_preview_png: Pat
     print(f"wrote {out_pdf}, {out_docs_png}, {out_preview_png}")
 
 
-def _render_real_figure(ov_bounds, land_geoms, forest_geoms, prot_geoms, loss_geoms, syn_plots, syn_verdicts, jrc_cache, hansen_cache) -> None:
+def _draw_inset_scalebar(ax, ibounds) -> None:
+    sbx, sby = ibounds[0] + 0.00065, ibounds[1] + 0.00075
+    box_w, box_h = 0.0023, 0.00145
+    bg = FancyBboxPatch(
+        (sbx - 0.00025, sby - 0.00028), box_w, box_h,
+        boxstyle="round,pad=0.00015,rounding_size=0.00025",
+        facecolor="white", edgecolor="#CCCCCC", linewidth=0.45, alpha=0.92, zorder=6,
+    )
+    ax.add_patch(bg)
+    ax.plot([sbx, sbx + 0.0018], [sby, sby], color="#111111", lw=1.2, zorder=7)
+    ax.text(sbx + 0.0009, sby + 0.00032, "200 m", ha="center", va="bottom", fontsize=5.8, zorder=7)
+
+
+def _render_real_figure(ov_bounds, land_geoms, forest_geoms, prot_geoms, loss_geoms, jrc_cache, hansen_cache) -> None:
     real_plots = json.loads(REAL_PLOTS_PATH.read_text(encoding="utf-8"))["features"]
     real_verdicts_list = json.loads(REAL_VERDICTS_PATH.read_text(encoding="utf-8"))["results"]
     real_verdicts = {r["plot_id"]: r["verdict"] for r in real_verdicts_list}
@@ -210,20 +223,8 @@ def _render_real_figure(ov_bounds, land_geoms, forest_geoms, prot_geoms, loss_ge
     ax_ov = fig.add_subplot(outer[0])
     _draw_overview_base(
         ax_ov, ov_bounds, land_geoms, forest_geoms, prot_geoms, loss_geoms,
-        "Riau overview: synthetic (1 to 6) and real oil palm (A to F)"
+        "Riau overview and six real oil palm locations (A to F)"
     )
-
-    # Synthetic plots 1 to 6 (small background markers)
-    for idx, feat in enumerate(syn_plots, start=1):
-        pid = feat["properties"]["id"]
-        verdict = syn_verdicts[pid]["verdict"]
-        st = VERDICT_STYLE[verdict]
-        shp = shape(feat["geometry"])
-        cx, cy = shp.centroid.x, shp.centroid.y
-        ax_ov.plot(
-            cx, cy, marker=st["marker"], markersize=3.8,
-            color=st["color"], markeredgecolor="#FFFFFF", markeredgewidth=0.45, alpha=0.85, zorder=5
-        )
 
     real_offsets = {
         "real-op-1": (0.20, 0.16),
@@ -334,9 +335,7 @@ def _render_real_figure(ov_bounds, land_geoms, forest_geoms, prot_geoms, loss_ge
             ax.set_title(f"{letters[idx]}. Planted {yop} ({verdict})", fontsize=7.0, pad=2.5)
 
             if idx == 0:
-                sbx, sby = ibounds[0] + 0.0007, ibounds[1] + 0.0009
-                ax.plot([sbx, sbx + 0.0018], [sby, sby], color="#111111", lw=1.2, zorder=6)
-                ax.text(sbx + 0.0009, sby + 0.00035, "200 m", ha="center", va="bottom", fontsize=5.8, zorder=6)
+                _draw_inset_scalebar(ax, ibounds)
     finally:
         for ds in descals_cache.values():
             ds.close()
@@ -526,9 +525,7 @@ def main() -> None:
 
             # Tiny 200 m scale bar (~0.0018 deg) in bottom-left of first inset
             if idx == 0:
-                sbx, sby = ibounds[0] + 0.0007, ibounds[1] + 0.0009
-                ax.plot([sbx, sbx + 0.0018], [sby, sby], color="#111111", lw=1.2, zorder=6)
-                ax.text(sbx + 0.0009, sby + 0.00035, "200 m", ha="center", va="bottom", fontsize=5.8, zorder=6)
+                _draw_inset_scalebar(ax, ibounds)
     finally:
         for ds in jrc_cache.values():
             ds.close()
@@ -550,7 +547,7 @@ def main() -> None:
         try:
             _render_real_figure(
                 ov_bounds, land_geoms, forest_geoms, prot_geoms, loss_geoms,
-                plots_raw, verdicts, jrc_c2, han_c2
+                jrc_c2, han_c2
             )
         finally:
             for ds in jrc_c2.values():
