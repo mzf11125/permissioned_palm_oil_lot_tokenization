@@ -377,9 +377,80 @@ def _add_sumatra_locator(ax_ov, ov_bounds) -> None:
     ax_loc.text(0.5, 0.06, "Sumatra", transform=ax_loc.transAxes, ha="center", va="bottom", fontsize=5.6, color="#222222")
 
 
+def _compute_hansen_loss_grid(ov_bounds, cell_deg: float = 0.04, min_share: float = 0.25, high_share: float = 0.40):
+    """Aggregate Hansen 2021 to 2025 loss pixels (lossyear 21..25) into coarse grid cells.
+    Uses two discrete opacity levels so hotspots show cleanly without clutter."""
+    ox0, oy0, ox1, oy1 = ov_bounds
+    nx = int(math.ceil((ox1 - ox0) / cell_deg))
+    ny = int(math.ceil((oy1 - oy0) / cell_deg))
+    loss_counts = np.zeros((ny, nx), dtype=np.float64)
+    total_counts = np.zeros((ny, nx), dtype=np.float64)
+
+    # Tiles needed for overview (100E..110E; split at equator 0.0)
+    tiles = []
+    if oy0 < 0.0:
+        tiles.append((max(ox0, 100.0), oy0, ox1, min(oy1, 0.0), -0.5))
+    if oy1 > 0.0:
+        tiles.append((max(ox0, 100.0), max(oy0, 0.0), ox1, oy1, 0.5))
+
+    cache = {}
+    try:
+        for tx0, ty0, tx1, ty1, sample_lat in tiles:
+            if tx0 >= tx1 or ty0 >= ty1:
+                continue
+            ds, _ = open_hansen_dataset(DEFAULT_TILES_DIR, tx0 + 0.1, sample_lat)
+            cache[sample_lat] = ds
+            # Process in lat strips to keep memory tiny
+            step_rows = max(1, int(round(cell_deg / abs(ds.res[1]))))
+            y_cur = ty1
+            while y_cur > ty0:
+                y_bot = max(ty0, y_cur - cell_deg)
+                win = from_bounds(tx0, y_bot, tx1, y_cur, ds.transform).round_offsets().round_lengths()
+                arr = ds.read(1, window=win)
+                if arr.size == 0:
+                    y_cur = y_bot
+                    continue
+                wl, wb, wr, wt = win_bounds(win, ds.transform)
+                row_idx = int(math.floor((oy1 - 0.5 * (wb + wt)) / cell_deg))
+                row_idx = max(0, min(ny - 1, row_idx))
+                loss_mask = (arr >= 21) & (arr <= 25)
+                h, w = arr.shape
+                px_w = (wr - wl) / w
+                col_start = max(0, int(math.floor((wl - ox0) / cell_deg)))
+                col_end = min(nx - 1, int(math.floor((wr - ox0) / cell_deg)))
+                for c in range(col_start, col_end + 1):
+                    cx0 = ox0 + c * cell_deg
+                    cx1 = cx0 + cell_deg
+                    j0 = max(0, int(math.floor((cx0 - wl) / px_w)))
+                    j1 = min(w, int(math.ceil((cx1 - wl) / px_w)))
+                    if j1 <= j0:
+                        continue
+                    sub = loss_mask[:, j0:j1]
+                    loss_counts[row_idx, c] += float(sub.sum())
+                    total_counts[row_idx, c] += float(sub.size)
+                y_cur = y_bot
+    finally:
+        for ds in cache.values():
+            ds.close()
+
+    share = np.divide(loss_counts, total_counts, out=np.zeros_like(loss_counts), where=total_counts > 0)
+    rgba = np.zeros((ny, nx, 4), dtype=np.uint8)
+    active = share >= min_share
+    mid = active & (share < high_share)
+    high = share >= high_share
+    if np.any(mid):
+        rgba[mid] = (184, 58, 45, int(round(0.35 * 255)))
+    if np.any(high):
+        rgba[high] = (184, 58, 45, int(round(0.60 * 255)))
+    extent = (ox0, ox0 + nx * cell_deg, oy1 - ny * cell_deg, oy1)
+    n_active = int(active.sum())
+    print(f"overview loss grid: {nx}x{ny} cells ({cell_deg} deg), active (>={min_share:.0%}): {n_active} (mid={int(mid.sum())}, high>={high_share:.0%}={int(high.sum())}), max share: {share.max():.2%}")
+    return rgba, extent
+
+
 def _render_paper_clean(mode: str, ov_bounds, land_geoms, forest_geoms, prot_geoms, plots_raw, verdicts) -> None:
-    """Clean paper map (fixes 1 to 5): no overview loss speckle, consistent solid outline,
-    plain plot 5 bowtie, Sumatra locator inset, larger insets."""
+    """Clean paper map: aggregated Hansen loss grid, crisp small protected areas,
+    consistent solid double-stroke outline, plain plot 5 bowtie, Sumatra locator inset, larger insets."""
     is_wide = mode == "wide"
     col_sea, col_land, col_ledge = "#FFFFFF", "#F4F4F0", "#7A7A72"
     col_for, col_los, col_prt = "#C6DFCE", "#B83A2D", "#4F6B5E"
@@ -408,20 +479,32 @@ def _render_paper_clean(mode: str, ov_bounds, land_geoms, forest_geoms, prot_geo
         insets_gs = gridspec.GridSpecFromSubplotSpec(3, 2, subplot_spec=outer[2], hspace=0.26, wspace=0.10)
         out_pdf, out_prev = OUT_COL_PDF, OUT_COL_PREVIEW_PNG
 
-    # Overview: forest, protected areas, six plots (NO Hansen speckle)
+    # Overview: forest, aggregated Hansen loss grid (4.4 km cells), protected areas, six plots
     ax_ov.set_facecolor(col_sea)
     ax_ov.add_collection(_geom_patches(land_geoms, facecolor=col_land, edgecolor=col_ledge, linewidths=0.45, zorder=1))
     ax_ov.add_collection(_geom_patches(forest_geoms, facecolor=col_for, edgecolor="none", alpha=0.90, zorder=2))
-    ax_ov.add_collection(_geom_patches(prot_geoms, facecolor="none", edgecolor=col_prt, hatch="////", linewidths=0.42, zorder=3))
+    loss_rgba, loss_extent = _compute_hansen_loss_grid(ov_bounds, cell_deg=0.04, min_share=0.25, high_share=0.40)
+    ax_ov.imshow(loss_rgba, origin="upper", extent=loss_extent, interpolation="none", rasterized=True, zorder=2.5)
+    # Draw small protected polygons (< 50 km2, ~0.0041 deg2) with a thicker outline so they stay clearly visible
+    large_prot = [g for g in prot_geoms if g.area >= 0.0041]
+    small_prot = [g for g in prot_geoms if g.area < 0.0041]
+    if large_prot:
+        ax_ov.add_collection(_geom_patches(large_prot, facecolor="none", edgecolor=col_prt, hatch="////", linewidths=0.42, zorder=3))
+    if small_prot:
+        ax_ov.add_collection(_geom_patches(small_prot, facecolor="#C6DFCE", edgecolor="#2A4D3E", hatch="////", linewidths=1.15, alpha=1.0, zorder=3.2))
 
-    col_marker_offsets = {"compliant-000": (-0.12, 0.0), "invalid_geometry-052": (0.12, 0.0)}
+    col_marker_offsets = {
+        "compliant-000": (-0.12, 0.0),
+        "invalid_geometry-052": (0.12, 0.0),
+        "protected_or_baseline-061": (-0.22, -0.06),
+    }
     label_offsets = {
         "compliant-000": (-0.52, 0.26),
         "non_compliant-012": (0.32, 0.08),
         "boundary_overlap-024": (-0.02, 0.32),
         "adjacent_to_loss-040": (0.04, -0.38),
         "invalid_geometry-052": (0.38, -0.18),
-        "protected_or_baseline-061": (-0.44, 0.22),
+        "protected_or_baseline-061": (-0.58, 0.14),
     }
 
     for idx, feat in enumerate(plots_raw, start=1):
@@ -433,7 +516,10 @@ def _render_paper_clean(mode: str, ov_bounds, land_geoms, forest_geoms, prot_geo
         mx, my = cx + mdx, cy + mdy
         if mdx or mdy:
             ax_ov.plot([cx, mx], [cy, my], color="#222222", lw=0.55, zorder=5)
-            ax_ov.plot(cx, cy, marker=".", markersize=2.6, color="#111111", zorder=5)
+            ax_ov.plot(cx, cy, marker="o", markersize=4.2 if pid == "protected_or_baseline-061" else 2.6,
+                       markerfacecolor="none" if pid == "protected_or_baseline-061" else "#111111",
+                       markeredgecolor="#111111", markeredgewidth=0.9 if pid == "protected_or_baseline-061" else 0.65,
+                       zorder=5.5)
         ax_ov.plot(
             mx, my, marker=vmarker[verdict], markersize=6.8 if is_wide else 7.0,
             markerfacecolor="#FFFFFF", markeredgecolor="#111111", markeredgewidth=1.4, zorder=6,
@@ -474,7 +560,7 @@ def _render_paper_clean(mode: str, ov_bounds, land_geoms, forest_geoms, prot_geo
     # Legend (separate clean row, zero overlap)
     handles = [
         Patch(facecolor=col_for, edgecolor="#8AA893", linewidth=0.4, label="2020 forest (JRC)"),
-        Patch(facecolor=col_los, edgecolor="none", label="Loss 2021 to 2025 (Hansen, insets)"),
+        Patch(facecolor=col_los, edgecolor="none", alpha=0.72, label="Loss 2021 to 2025 (Hansen)"),
         Patch(facecolor="none", edgecolor=col_prt, hatch="////", label="Protected area (OSM)"),
         Line2D([0], [0], marker="o", ls="none", mfc="#FFFFFF", mec="#111111", mew=1.2, ms=5.2, label="Pass (1)"),
         Line2D([0], [0], marker="s", ls="none", mfc="#FFFFFF", mec="#111111", mew=1.2, ms=5.0, label="Review (4)"),
