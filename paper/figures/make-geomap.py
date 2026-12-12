@@ -73,9 +73,17 @@ LAYERS_DIR = Path(
 )
 PLOTS_PATH = ROOT / "script/plots.geojson"
 VERDICTS_PATH = ROOT / "results/geospatial-e2e/anvil-gatefix/summary.csv"
+REAL_PLOTS_PATH = ROOT / "results/real-oilpalm-plots/plots.geojson"
+REAL_VERDICTS_PATH = ROOT / "results/real-oilpalm-plots/verdicts.json"
+DESCALS_DIR = Path(
+    os.environ.get("DESCALS_TILES_DIR", str(Path.home() / ".cache/tawf-lead/geo-tiles/descals"))
+)
 OUT_PDF = ROOT / "paper/figures/fig-geomap.pdf"
 OUT_DOCS_PNG = ROOT / "docs/fig-geomap.png"
 OUT_PREVIEW_PNG = Path.home() / ".cache/tawf-lead/palm-geomap-preview.png"
+OUT_REAL_PDF = ROOT / "paper/figures/fig-geomap-real.pdf"
+OUT_REAL_DOCS_PNG = ROOT / "docs/fig-geomap-real.png"
+OUT_REAL_PREVIEW_PNG = Path.home() / ".cache/tawf-lead/palm-geomap-real-preview.png"
 
 for _font_file in (
     "/usr/share/fonts/texlive-newtx/TeXGyreTermesX-Regular.otf",
@@ -109,6 +117,7 @@ COL_LAND_EDGE = "#8C8C82"
 COL_FOREST = "#B7D5BE"
 COL_LOSS = "#B83A2D"
 COL_PROT = "#6A8D7D"
+COL_OILPALM = "#E2C16B"
 
 VERDICT_STYLE = {
     "Pass": {"color": "#1F6B54", "ls": "-", "marker": "o", "lw": 1.6},
@@ -145,6 +154,200 @@ def _load_geoms(path: Path, clip_box=None):
         if not shp.is_empty:
             out.append(shp)
     return out
+
+
+def _draw_overview_base(ax_ov, ov_bounds, land_geoms, forest_geoms, prot_geoms, loss_geoms, title):
+    ax_ov.set_facecolor("#DCE7EB")  # subtle sea tint
+    ax_ov.add_collection(_geom_patches(land_geoms, facecolor=COL_LAND, edgecolor=COL_LAND_EDGE, linewidths=0.4, zorder=1))
+    ax_ov.add_collection(_geom_patches(forest_geoms, facecolor=COL_FOREST, edgecolor="none", alpha=0.85, zorder=2))
+    ax_ov.add_collection(_geom_patches(prot_geoms, facecolor="none", edgecolor=COL_PROT, hatch="////", linewidths=0.55, zorder=3))
+    ax_ov.add_collection(_geom_patches(loss_geoms, facecolor=COL_LOSS, edgecolor="none", alpha=0.85, zorder=4))
+    ax_ov.set_xlim(ov_bounds[0], ov_bounds[2])
+    ax_ov.set_ylim(ov_bounds[1], ov_bounds[3])
+    ax_ov.set_aspect("equal", adjustable="box")
+    ax_ov.set_title(title, pad=4)
+    ax_ov.set_xticks([100, 101, 102, 103, 104])
+    ax_ov.set_xticklabels(["100°E", "101°E", "102°E", "103°E", "104°E"])
+    ax_ov.set_yticks([-1, 0, 1, 2])
+    ax_ov.set_yticklabels(["1°S", "0°", "1°N", "2°N"])
+    ax_ov.annotate(
+        "N", xy=(0.94, 0.94), xytext=(0.94, 0.84),
+        xycoords="axes fraction", textcoords="axes fraction",
+        ha="center", va="center", fontsize=7.5, fontweight="bold",
+        arrowprops=dict(arrowstyle="-|>", lw=0.8, color="#111111"),
+        zorder=8,
+    )
+    sx0, sy0 = 100.12, -1.22
+    ax_ov.plot([sx0, sx0 + 0.45], [sy0, sy0], color="#111111", lw=1.6, zorder=8)
+    ax_ov.text(sx0 + 0.225, sy0 + 0.04, "50 km", ha="center", va="bottom", fontsize=6.5, zorder=8)
+
+
+def _export_outputs(fig, out_pdf: Path, out_docs_png: Path, out_preview_png: Path) -> None:
+    out_pdf.parent.mkdir(parents=True, exist_ok=True)
+    out_docs_png.parent.mkdir(parents=True, exist_ok=True)
+    out_preview_png.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_pdf, bbox_inches="tight", pad_inches=0.04)
+    plt.close(fig)
+    subprocess.run(
+        ["pdftoppm", "-png", "-r", "300", "-singlefile", str(out_pdf), str(out_preview_png.with_suffix(""))],
+        check=True,
+    )
+    shutil.copyfile(out_preview_png, out_docs_png)
+    print(f"wrote {out_pdf}, {out_docs_png}, {out_preview_png}")
+
+
+def _render_real_figure(ov_bounds, land_geoms, forest_geoms, prot_geoms, loss_geoms, syn_plots, syn_verdicts, jrc_cache, hansen_cache) -> None:
+    real_plots = json.loads(REAL_PLOTS_PATH.read_text(encoding="utf-8"))["features"]
+    real_verdicts_list = json.loads(REAL_VERDICTS_PATH.read_text(encoding="utf-8"))["results"]
+    real_verdicts = {r["plot_id"]: r["verdict"] for r in real_verdicts_list}
+
+    fig = plt.figure(figsize=(7.16, 3.95))
+    outer = gridspec.GridSpec(
+        1, 2, figure=fig, width_ratios=[1.22, 1.0], wspace=0.14,
+        left=0.055, right=0.985, top=0.935, bottom=0.13
+    )
+
+    ax_ov = fig.add_subplot(outer[0])
+    _draw_overview_base(
+        ax_ov, ov_bounds, land_geoms, forest_geoms, prot_geoms, loss_geoms,
+        "Riau overview: synthetic (1 to 6) and real oil palm (A to F)"
+    )
+
+    # Synthetic plots 1 to 6 (small background markers)
+    for idx, feat in enumerate(syn_plots, start=1):
+        pid = feat["properties"]["id"]
+        verdict = syn_verdicts[pid]["verdict"]
+        st = VERDICT_STYLE[verdict]
+        shp = shape(feat["geometry"])
+        cx, cy = shp.centroid.x, shp.centroid.y
+        ax_ov.plot(
+            cx, cy, marker=st["marker"], markersize=3.8,
+            color=st["color"], markeredgecolor="#FFFFFF", markeredgewidth=0.45, alpha=0.85, zorder=5
+        )
+
+    real_offsets = {
+        "real-op-1": (0.20, 0.16),
+        "real-op-2": (0.18, -0.10),
+        "real-op-3": (0.16, -0.10),
+        "real-op-4": (-0.28, 0.14),
+        "real-op-5": (-0.28, 0.14),
+        "real-op-6": (0.18, 0.10),
+    }
+    letters = "ABCDEF"
+    for idx, feat in enumerate(real_plots):
+        pid = feat["properties"]["id"]
+        verdict = real_verdicts[pid]
+        st = VERDICT_STYLE[verdict]
+        shp = shape(feat["geometry"])
+        cx, cy = shp.centroid.x, shp.centroid.y
+        ax_ov.plot(
+            cx, cy, marker="D", markersize=5.2,
+            color=st["color"], markeredgecolor="#FFFFFF", markeredgewidth=0.6, zorder=6
+        )
+        dx, dy = real_offsets.get(pid, (0.15, 0.15))
+        ax_ov.annotate(
+            letters[idx], xy=(cx, cy), xytext=(cx + dx, cy + dy),
+            fontsize=7.0, fontweight="bold", color="#111111",
+            bbox=dict(boxstyle="round,pad=0.15", fc="white", ec=st["color"], lw=0.65, alpha=0.94),
+            arrowprops=dict(arrowstyle="-", color="#444444", lw=0.45, shrinkA=0, shrinkB=2),
+            zorder=7,
+        )
+
+    handles = [
+        Patch(facecolor=COL_FOREST, edgecolor="none", label="JRC 2020 forest"),
+        Patch(facecolor=COL_OILPALM, edgecolor="none", label="Descals oil palm"),
+        Patch(facecolor=COL_LOSS, edgecolor="none", label="Hansen loss 2021 to 2025"),
+        Patch(facecolor="none", edgecolor=COL_PROT, hatch="////", label="OSM protected"),
+        Line2D([0], [0], marker="D", color=VERDICT_STYLE["Pass"]["color"], ls="-", ms=4.3, lw=1.2, label="Real OP Pass (5)"),
+        Line2D([0], [0], marker="D", color=VERDICT_STYLE["Review"]["color"], ls="--", ms=4.3, lw=1.2, label="Real OP Review (1)"),
+    ]
+    ax_ov.legend(
+        handles=handles, loc="lower left", bbox_to_anchor=(0.01, 0.14),
+        frameon=True, facecolor="white", framealpha=0.92, edgecolor="#CCCCCC",
+        ncol=2, fontsize=6.4, handlelength=1.2, columnspacing=0.6, borderpad=0.32, labelspacing=0.22,
+    )
+
+    insets_gs = gridspec.GridSpecFromSubplotSpec(3, 2, subplot_spec=outer[1], hspace=0.32, wspace=0.12)
+    pad_deg = 0.0045
+    descals_cache = {}
+    try:
+        for idx, feat in enumerate(real_plots):
+            pid = feat["properties"]["id"]
+            yop = feat["properties"]["planting_year"]
+            tile_name = feat["properties"]["tile"]
+            verdict = real_verdicts[pid]
+            st = VERDICT_STYLE[verdict]
+            shp = shape(feat["geometry"])
+            cx, cy = shp.centroid.x, shp.centroid.y
+            ibounds = (cx - pad_deg, cy - pad_deg, cx + pad_deg, cy + pad_deg)
+            ibox = box(*ibounds)
+
+            ax = fig.add_subplot(insets_gs[idx // 2, idx % 2])
+            ax.set_facecolor(COL_LAND)
+
+            jrc_key = "N" if cy >= 0 else "S"
+            if jrc_key not in jrc_cache:
+                jrc_cache[jrc_key] = open_jrc_dataset(DEFAULT_TILES_DIR, cy)[0]
+            jrc_ds = jrc_cache[jrc_key]
+            jrc_win = from_bounds(*ibounds, jrc_ds.transform).round_offsets().round_lengths()
+            jrc_arr = jrc_ds.read(1, window=jrc_win)
+            jl, jb, jr, jt = win_bounds(jrc_win, jrc_ds.transform)
+            jrc_rgba = np.zeros((jrc_arr.shape[0], jrc_arr.shape[1], 4), dtype=np.uint8)
+            jrc_rgba[jrc_arr == 1] = (184, 213, 192, 230)
+            ax.imshow(jrc_rgba, origin="upper", extent=(jl, jr, jb, jt), interpolation="none", rasterized=True, zorder=1)
+
+            if tile_name not in descals_cache:
+                descals_cache[tile_name] = rasterio.open(DESCALS_DIR / tile_name)
+            des_ds = descals_cache[tile_name]
+            des_win = from_bounds(*ibounds, des_ds.transform).round_offsets().round_lengths()
+            des_arr = des_ds.read(1, window=des_win)
+            dl, db, dr, dt = win_bounds(des_win, des_ds.transform)
+            des_rgba = np.zeros((des_arr.shape[0], des_arr.shape[1], 4), dtype=np.uint8)
+            des_rgba[des_arr > 0] = (226, 193, 107, 185)
+            ax.imshow(des_rgba, origin="upper", extent=(dl, dr, db, dt), interpolation="none", rasterized=True, zorder=2)
+
+            p_sub = [g.intersection(ibox) for g in prot_geoms if g.intersects(ibox)]
+            if p_sub:
+                ax.add_collection(_geom_patches(p_sub, facecolor="none", edgecolor=COL_PROT, hatch="////", linewidths=0.5, zorder=3))
+
+            h_key = hansen_tile_name(cx, cy)
+            if h_key not in hansen_cache:
+                hansen_cache[h_key] = open_hansen_dataset(DEFAULT_TILES_DIR, cx, cy)[0]
+            han_ds = hansen_cache[h_key]
+            han_win = from_bounds(*ibounds, han_ds.transform).round_offsets().round_lengths()
+            han_arr = han_ds.read(1, window=han_win)
+            hl, hb, hr, ht = win_bounds(han_win, han_ds.transform)
+            han_rgba = np.zeros((han_arr.shape[0], han_arr.shape[1], 4), dtype=np.uint8)
+            han_rgba[(han_arr >= 21) & (han_arr <= 25)] = (192, 64, 56, 220)
+            ax.imshow(han_rgba, origin="upper", extent=(hl, hr, hb, ht), interpolation="none", rasterized=True, zorder=4)
+
+            print(f"real inset {letters[idx]} ({pid}): jrc={jrc_arr.shape}, descals={des_arr.shape}, hansen={han_arr.shape}")
+
+            xs, ys = shp.exterior.xy
+            ax.plot(xs, ys, color=st["color"], linestyle=st["ls"], linewidth=st["lw"], zorder=5)
+
+            ax.set_xlim(ibounds[0], ibounds[2])
+            ax.set_ylim(ibounds[1], ibounds[3])
+            ax.set_aspect(1.0 / math.cos(math.radians(cy)), adjustable="box")
+            ax.set_xticks([])
+            ax.set_yticks([])
+            ax.set_title(f"{letters[idx]}. Planted {yop} ({verdict})", fontsize=7.0, pad=2.5)
+
+            if idx == 0:
+                sbx, sby = ibounds[0] + 0.0007, ibounds[1] + 0.0009
+                ax.plot([sbx, sbx + 0.0018], [sby, sby], color="#111111", lw=1.2, zorder=6)
+                ax.text(sbx + 0.0009, sby + 0.00035, "200 m", ha="center", va="bottom", fontsize=5.8, zorder=6)
+    finally:
+        for ds in descals_cache.values():
+            ds.close()
+
+    fig.text(
+        0.5, 0.012,
+        "A to F: plot shapes sampled from detected oil palm areas, no ownership data. Insets A to F share the 200 m scale.\n"
+        "Sources: JRC GFC2020 v4, Hansen et al. (CC BY 4.0), Oil palm: Descals et al. 2024 (CC BY 4.0), © OpenStreetMap contributors (ODbL 1.0), Natural Earth.",
+        ha="center", va="bottom", fontsize=6.4,
+    )
+    _export_outputs(fig, OUT_REAL_PDF, OUT_REAL_DOCS_PNG, OUT_REAL_PREVIEW_PNG)
 
 
 def main() -> None:
@@ -239,7 +442,7 @@ def main() -> None:
     ax_ov.legend(
         handles=handles, loc="lower left", bbox_to_anchor=(0.01, 0.14),
         frameon=True, facecolor="white", framealpha=0.92, edgecolor="#CCCCCC",
-        ncol=2, handlelength=1.4, columnspacing=0.8, borderpad=0.35, labelspacing=0.25,
+        ncol=2, fontsize=6.4, handlelength=1.2, columnspacing=0.6, borderpad=0.32, labelspacing=0.22,
     )
 
     # ---------------- Right: 2x3 zoomed insets ----------------
@@ -338,20 +541,22 @@ def main() -> None:
         ha="center", va="bottom", fontsize=6.8,
     )
 
-    OUT_PDF.parent.mkdir(parents=True, exist_ok=True)
-    OUT_DOCS_PNG.parent.mkdir(parents=True, exist_ok=True)
-    OUT_PREVIEW_PNG.parent.mkdir(parents=True, exist_ok=True)
+    _export_outputs(fig, OUT_PDF, OUT_DOCS_PNG, OUT_PREVIEW_PNG)
 
-    fig.savefig(OUT_PDF, bbox_inches="tight", pad_inches=0.04)
-    plt.close(fig)
-
-    # Render exact 300 dpi PNG from the PDF so fonts match 1:1
-    subprocess.run(
-        ["pdftoppm", "-png", "-r", "300", "-singlefile", str(OUT_PDF), str(OUT_PREVIEW_PNG.with_suffix(""))],
-        check=True,
-    )
-    shutil.copyfile(OUT_PREVIEW_PNG, OUT_DOCS_PNG)
-    print(f"wrote {OUT_PDF}, {OUT_DOCS_PNG}, {OUT_PREVIEW_PNG}")
+    if REAL_PLOTS_PATH.exists() and REAL_VERDICTS_PATH.exists():
+        # Reopen fresh caches if closed above
+        jrc_c2 = {}
+        han_c2 = {}
+        try:
+            _render_real_figure(
+                ov_bounds, land_geoms, forest_geoms, prot_geoms, loss_geoms,
+                plots_raw, verdicts, jrc_c2, han_c2
+            )
+        finally:
+            for ds in jrc_c2.values():
+                ds.close()
+            for ds in han_c2.values():
+                ds.close()
 
 
 if __name__ == "__main__":

@@ -267,10 +267,26 @@ Overview of Riau province and zoomed views of the six synthetic test plots (`scr
 | 5 | Invalid geometry | `invalid_geometry-052` | Fail | `self_intersection` |
 | 6 | Protected or baseline | `protected_or_baseline-061` | Review | `protected_area_intersection` |
 
+### Sampled real oil palm locations (Descals et al. 2024)
+
+![Riau geospatial layers and six sampled real oil palm plots](docs/fig-geomap-real.png)
+
+Six ~2.55 ha plot shapes sampled (`script/sample_real_oilpalm_plots.py`, seed `20261211`) from detected oil palm areas in Descals et al. 2024 GlobalOilPalm OP-YoP v1.2 (`results/real-oilpalm-plots/plots.geojson`, source PDF at `paper/figures/fig-geomap-real.pdf`) and screened with `script/eudr_verifier.py` (`results/real-oilpalm-plots/verdicts.json`). These are sampled real oil palm locations with no ownership data, and these verdicts are screening results, not compliance findings.
+
+| Inset | Plot ID | Planting year | Verdict | Reason |
+| :--- | :--- | :--- | :--- | :--- |
+| A | `real-op-1` | 2000 | Pass | `eudr_clear` |
+| B | `real-op-2` | 2004 | Pass | `eudr_clear` |
+| C | `real-op-3` | 2012 | Pass | `eudr_clear` |
+| D | `real-op-4` | 2015 | Pass | `eudr_clear` |
+| E | `real-op-5` | 2019 | Pass | `eudr_clear` |
+| F | `real-op-6` | 2021 | Review | `hansen_loss_outside_jrc_forest` |
+
 Layer sources and licences:
 * Region boundary: Natural Earth 1:10m cultural boundaries (Public domain).
 * Forest baseline (31 Dec 2020): JRC GFC2020 v4 (`10.2905/JRC.3KATEH8`).
 * Tree cover loss (2021 to 2025): Hansen et al. GFC-2025-v1.13 (CC BY 4.0).
+* Oil palm extent and planting year: Descals et al. 2024 GlobalOilPalm OP-YoP v1.2 (`10.5281/zenodo.13379129`, CC BY 4.0).
 * Protected areas: © OpenStreetMap contributors (ODbL 1.0).
 
 ## License

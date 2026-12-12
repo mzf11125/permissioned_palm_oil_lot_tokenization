@@ -1,0 +1,221 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "real-op-1",
+        "planting_year": 2000,
+        "tile": "GlobalOilPalm_OP-YoP_49051.tif",
+        "source": "Descals et al. 2024 OP-YoP v1.2"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              102.512191,
+              -0.478399
+            ],
+            [
+              102.513631,
+              -0.478399
+            ],
+            [
+              102.513631,
+              -0.476959
+            ],
+            [
+              102.512191,
+              -0.476959
+            ],
+            [
+              102.512191,
+              -0.478399
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "real-op-2",
+        "planting_year": 2004,
+        "tile": "GlobalOilPalm_OP-YoP_48585.tif",
+        "source": "Descals et al. 2024 OP-YoP v1.2"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              100.12878,
+              1.998526
+            ],
+            [
+              100.13022,
+              1.998526
+            ],
+            [
+              100.13022,
+              1.999966
+            ],
+            [
+              100.12878,
+              1.999966
+            ],
+            [
+              100.12878,
+              1.998526
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "real-op-3",
+        "planting_year": 2012,
+        "tile": "GlobalOilPalm_OP-YoP_48807.tif",
+        "source": "Descals et al. 2024 OP-YoP v1.2"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              102.350224,
+              0.141169
+            ],
+            [
+              102.351664,
+              0.141169
+            ],
+            [
+              102.351664,
+              0.142609
+            ],
+            [
+              102.350224,
+              0.142609
+            ],
+            [
+              102.350224,
+              0.141169
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "real-op-4",
+        "planting_year": 2015,
+        "tile": "GlobalOilPalm_OP-YoP_48804.tif",
+        "source": "Descals et al. 2024 OP-YoP v1.2"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              100.748079,
+              0.57263
+            ],
+            [
+              100.749519,
+              0.57263
+            ],
+            [
+              100.749519,
+              0.57407
+            ],
+            [
+              100.748079,
+              0.57407
+            ],
+            [
+              100.748079,
+              0.57263
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "real-op-5",
+        "planting_year": 2019,
+        "tile": "GlobalOilPalm_OP-YoP_48809.tif",
+        "source": "Descals et al. 2024 OP-YoP v1.2"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              100.626537,
+              0.921086
+            ],
+            [
+              100.627977,
+              0.921086
+            ],
+            [
+              100.627977,
+              0.922526
+            ],
+            [
+              100.626537,
+              0.922526
+            ],
+            [
+              100.626537,
+              0.921086
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "real-op-6",
+        "planting_year": 2021,
+        "tile": "GlobalOilPalm_OP-YoP_48582.tif",
+        "source": "Descals et al. 2024 OP-YoP v1.2"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              100.020174,
+              -0.157701
+            ],
+            [
+              100.021614,
+              -0.157701
+            ],
+            [
+              100.021614,
+              -0.156261
+            ],
+            [
+              100.020174,
+              -0.156261
+            ],
+            [
+              100.020174,
+              -0.157701
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}
