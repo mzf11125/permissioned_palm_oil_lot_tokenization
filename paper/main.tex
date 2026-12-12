@@ -236,15 +236,15 @@ Blocked transfer (invalid geom.) & 68,073 & 62,873 \\
 
 \section{Discussion and Conclusion}
 
-\textbf{RQ1.} All four designs stay below the 24,576-byte EIP-170 limit (Table~\ref{tab:deploy}). ERC-1155 uses the lowest gas on nearly every lot operation, whereas ERC-1400 uses the most on splits (up to 1,107,850 gas for five children). In isolated calls, ERC-3643 style onboarding costs 573,656 gas (with 119,950 gas per identity claim) versus 52,554 gas for ERC-7518 style, though off-chain smallholder identity checks remain unmeasured. ERC-1155 \cite{erc1155} and ERC-3643 \cite{erc3643} are Final, ERC-7518 \cite{erc7518} is in Review, and ERC-1400 \cite{erc1400} is an unmerged proposal (issue 1411).
+\textbf{RQ1.} All four designs fit under the EIP-170 cap (Table~\ref{tab:deploy}), with ERC-1155 cheapest because it leaves transfers unrestricted and ERC-1400 costliest on splits because it checks partition approvals. In isolated calls, ERC-3643 style onboarding costs 573,656 gas versus 52,554 gas for ERC-7518 style, though off chain smallholder identity checks remain unmeasured. ERC-1155 \cite{erc1155} and ERC-3643 \cite{erc3643} are Final, ERC-7518 \cite{erc7518} is in Review, and ERC-1400 \cite{erc1400} is an unmerged proposal (issue 1411).
 
-\textbf{RQ2.} Exact mass conservation held across 320,000 fuzzed calls per invariant with 0 reverts in default and strict profiles, alongside 47 backend and 4 base checks passing in Halmos.
+\textbf{RQ2.} Exact mass conservation held over 320,000 fuzzed calls per invariant with 0 reverts, and all Halmos checks passed. Both methods give bounded evidence rather than a proof over all inputs, so deployments still require audits and monitoring.
 
-\textbf{RQ3.} Unit, invariant, and Anvil runs confirm the verdict gate blocks generic claims, Fail clearing, plot rebinding, and flagged retire while Fail freezes the lot. Verdict recording costs 178,528 gas cold (11,186 warm), and gating adds 597 gas on transfer, 306,997 on split, and 62,171 on merge.
+\textbf{RQ3.} Unit, invariant, and Anvil tests confirm the gate blocks generic claims, Fail clearing, rebinding, and flagged retire while freezing on Fail. Gating adds 597 gas on transfer and 306,997 on split because each child inherits verdict state, a cost amplified by Sepolia state creation repricing.
 
-Threats to validity: ERC-3643 and ERC-7518 backends are simplified prototypes on a shared base, voucher paths are unmeasured, Anvil and Sepolia runs cover six synthetic plots with one test key on a public testnet without a Fail plot, blends store a derived hash, no regulatory compliance claimed.
+Threats to validity include prototype scope and coverage. The ERC-3643 and ERC-7518 backends are simplified prototypes with unmeasured voucher paths, and runs cover six synthetic plots using one key without a testnet Fail plot. Blends store a derived hash rather than full lineage, and we make no regulatory compliance claim.
 
-The tool keeps a tamper-resistant log, refusing moves failing satellite screens. It does not replace EUDR due diligence or legality records. Future work adds independent verifiers, a Fail plot on a public testnet, processing loss ($\lambda > 0$), and the physical chain: weighbridge signed delivery commitments, a mass balance cap at Mint, and a yield plausibility check.
+This work benchmarks four token designs and adds a geospatial verdict gate for palm oil lots. Across RQ1 to RQ3, gating drives cost tradeoffs, mass conservation holds under bounded checks, and the gate blocks tested bypasses at higher split cost. The log records satellite screening outcomes, not EUDR due diligence or legality records. Future work adds independent verifiers, a Fail plot on a public testnet, processing loss ($\lambda > 0$), and the physical chain: weighbridge signed delivery commitments, a mass balance cap at Mint, and a yield plausibility check.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs-A}
