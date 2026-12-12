@@ -448,6 +448,30 @@ def _compute_hansen_loss_grid(ov_bounds, cell_deg: float = 0.04, min_share: floa
     return rgba, extent
 
 
+def _exterior_clip_path(ibounds, shp):
+    """Build a matplotlib Path covering ibounds minus the plot interior (nonzero winding rule).
+    Handles self-intersecting polygons (plot 5 bowtie) via buffer(0)."""
+    from matplotlib.path import Path as MplPath
+    from shapely.geometry.polygon import orient
+
+    x0, y0, x1, y1 = ibounds
+    # Outer rectangle counter-clockwise (+1)
+    verts = [(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)]
+    codes = [MplPath.MOVETO, MplPath.LINETO, MplPath.LINETO, MplPath.LINETO, MplPath.CLOSEPOLY]
+
+    clean = shp if shp.is_valid else shp.buffer(0)
+    geoms = [clean] if clean.geom_type == "Polygon" else list(getattr(clean, "geoms", []))
+    for poly in geoms:
+        if poly.geom_type != "Polygon" or poly.is_empty:
+            continue
+        # Inner hole clockwise (-1)
+        p_cw = orient(poly, sign=-1.0)
+        coords = list(p_cw.exterior.coords)
+        verts.extend(coords)
+        codes.extend([MplPath.MOVETO] + [MplPath.LINETO] * (len(coords) - 2) + [MplPath.CLOSEPOLY])
+    return MplPath(verts, codes)
+
+
 def _render_paper_clean(mode: str, ov_bounds, land_geoms, forest_geoms, prot_geoms, plots_raw, verdicts) -> None:
     """Clean paper map: aggregated Hansen loss grid, crisp small protected areas,
     consistent solid double-stroke outline, plain plot 5 bowtie, Sumatra locator inset, larger insets."""
@@ -596,41 +620,50 @@ def _render_paper_clean(mode: str, ov_bounds, land_geoms, forest_geoms, prot_geo
             row, col = (idx // 3, idx % 3) if is_wide else (idx // 2, idx % 2)
             ax = fig.add_subplot(insets_gs[row, col])
 
-            if pid == "invalid_geometry-052":
-                ax.set_facecolor("#F8F8F6")
-            else:
-                ax.set_facecolor(col_land)
-                jrc_key = "N" if cy >= 0 else "S"
-                if jrc_key not in jrc_cache:
-                    jrc_cache[jrc_key] = open_jrc_dataset(DEFAULT_TILES_DIR, cy)[0]
-                jrc_ds = jrc_cache[jrc_key]
-                jrc_win = from_bounds(*ibounds, jrc_ds.transform).round_offsets().round_lengths()
-                jrc_arr = jrc_ds.read(1, window=jrc_win)
-                jl, jb, jr, jt = win_bounds(jrc_win, jrc_ds.transform)
-                jrc_rgba = np.zeros((jrc_arr.shape[0], jrc_arr.shape[1], 4), dtype=np.uint8)
-                jrc_rgba[jrc_arr == 1] = for_rgba
-                ax.imshow(jrc_rgba, origin="upper", extent=(jl, jr, jb, jt), interpolation="none", rasterized=True, zorder=1)
+            # Render real layers at true location for ALL six insets (including plot 5)
+            ax.set_facecolor(col_land)
+            jrc_key = "N" if cy >= 0 else "S"
+            if jrc_key not in jrc_cache:
+                jrc_cache[jrc_key] = open_jrc_dataset(DEFAULT_TILES_DIR, cy)[0]
+            jrc_ds = jrc_cache[jrc_key]
+            jrc_win = from_bounds(*ibounds, jrc_ds.transform).round_offsets().round_lengths()
+            jrc_arr = jrc_ds.read(1, window=jrc_win)
+            jl, jb, jr, jt = win_bounds(jrc_win, jrc_ds.transform)
+            jrc_rgba = np.zeros((jrc_arr.shape[0], jrc_arr.shape[1], 4), dtype=np.uint8)
+            jrc_rgba[jrc_arr == 1] = for_rgba
+            ax.imshow(jrc_rgba, origin="upper", extent=(jl, jr, jb, jt), interpolation="none", rasterized=True, zorder=1)
 
-                p_sub = [g.intersection(ibox) for g in prot_geoms if g.intersects(ibox)]
-                if p_sub:
-                    ax.add_collection(_geom_patches(p_sub, facecolor="none", edgecolor=col_prt, hatch="////", linewidths=0.4, zorder=2))
+            p_sub = [g.intersection(ibox) for g in prot_geoms if g.intersects(ibox)]
+            if p_sub:
+                ax.add_collection(_geom_patches(p_sub, facecolor="none", edgecolor=col_prt, hatch="////", linewidths=0.4, zorder=2))
 
-                h_key = hansen_tile_name(cx, cy)
-                if h_key not in hansen_cache:
-                    hansen_cache[h_key] = open_hansen_dataset(DEFAULT_TILES_DIR, cx, cy)[0]
-                han_ds = hansen_cache[h_key]
-                han_win = from_bounds(*ibounds, han_ds.transform).round_offsets().round_lengths()
-                han_arr = han_ds.read(1, window=han_win)
-                hl, hb, hr, ht = win_bounds(han_win, han_ds.transform)
-                han_rgba = np.zeros((han_arr.shape[0], han_arr.shape[1], 4), dtype=np.uint8)
-                han_rgba[(han_arr >= 21) & (han_arr <= 25)] = los_rgba
-                ax.imshow(han_rgba, origin="upper", extent=(hl, hr, hb, ht), interpolation="none", rasterized=True, zorder=3)
+            h_key = hansen_tile_name(cx, cy)
+            if h_key not in hansen_cache:
+                hansen_cache[h_key] = open_hansen_dataset(DEFAULT_TILES_DIR, cx, cy)[0]
+            han_ds = hansen_cache[h_key]
+            han_win = from_bounds(*ibounds, han_ds.transform).round_offsets().round_lengths()
+            han_arr = han_ds.read(1, window=han_win)
+            hl, hb, hr, ht = win_bounds(han_win, han_ds.transform)
+            han_rgba = np.zeros((han_arr.shape[0], han_arr.shape[1], 4), dtype=np.uint8)
+            han_rgba[(han_arr >= 21) & (han_arr <= 25)] = los_rgba
+            ax.imshow(han_rgba, origin="upper", extent=(hl, hr, hb, ht), interpolation="none", rasterized=True, zorder=3)
 
-            # High-contrast double stroke: wide white halo + bold black core on ALL six insets
+            # High-contrast double stroke clipped strictly OUTSIDE the polygon on ALL six insets,
+            # so 100% of every plot interior shows unobstructed true pixels (e.g. inset 4 west edge loss)
             if shp.geom_type == "Polygon":
-                xs, ys = shp.exterior.xy
-                ax.plot(xs, ys, color="#FFFFFF", linestyle="-", linewidth=4.4, solid_joinstyle="miter", zorder=4)
-                ax.plot(xs, ys, color="#000000", linestyle="-", linewidth=2.0, solid_joinstyle="miter", zorder=5)
+                from matplotlib.patches import PathPatch
+                ext_clip = PathPatch(_exterior_clip_path(ibounds, shp), transform=ax.transData,
+                                     facecolor="none", edgecolor="none")
+                ax.add_patch(ext_clip)
+                ring_xy = list(shp.exterior.coords[:-1])
+                p_white = MplPolygon(ring_xy, closed=True, facecolor="none", edgecolor="#FFFFFF",
+                                     linewidth=4.6, joinstyle="round", zorder=4)
+                p_black = MplPolygon(ring_xy, closed=True, facecolor="none", edgecolor="#000000",
+                                     linewidth=2.2, joinstyle="round", zorder=5)
+                p_white.set_clip_path(ext_clip)
+                p_black.set_clip_path(ext_clip)
+                ax.add_patch(p_white)
+                ax.add_patch(p_black)
             elif shp.geom_type == "Point":
                 ax.plot(shp.x, shp.y, marker=vmarker[verdict], color="#111111", ms=5, zorder=5)
 
