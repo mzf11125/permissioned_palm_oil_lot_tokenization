@@ -383,13 +383,30 @@ def main() -> None:
             left=0.055, right=0.985, top=0.935, bottom=0.105
         )
 
-    # ---------------- Left: Riau overview ----------------
+    # ---------------- Left / Top: Riau overview ----------------
     ax_ov = fig.add_subplot(outer[0])
-    ax_ov.set_facecolor("#DCE7EB")  # subtle sea tint
-    ax_ov.add_collection(_geom_patches(land_geoms, facecolor=COL_LAND, edgecolor=COL_LAND_EDGE, linewidths=0.4, zorder=1))
-    ax_ov.add_collection(_geom_patches(forest_geoms, facecolor=COL_FOREST, edgecolor="none", alpha=0.85, zorder=2))
-    ax_ov.add_collection(_geom_patches(prot_geoms, facecolor="none", edgecolor=COL_PROT, hatch="////", linewidths=0.55, zorder=3))
-    ax_ov.add_collection(_geom_patches(loss_geoms, facecolor=COL_LOSS, edgecolor="none", alpha=0.85, zorder=4))
+    if args.single_column:
+        col_sea, col_land, col_ledge = "#FFFFFF", "#F6F6F4", "#BDBDB6"
+        col_for, col_los, col_prt = "#D6D6D6", "#2B2B2B", "#666666"
+        for_rgba = (214, 214, 214, 235)
+        los_rgba = (43, 43, 43, 235)
+        vstyle = {
+            "Pass": {"color": "#111111", "ls": "-", "marker": "o", "lw": 1.4},
+            "Review": {"color": "#111111", "ls": "--", "marker": "s", "lw": 1.4},
+            "Fail": {"color": "#111111", "ls": ":", "marker": "^", "lw": 1.6},
+        }
+    else:
+        col_sea, col_land, col_ledge = "#DCE7EB", COL_LAND, COL_LAND_EDGE
+        col_for, col_los, col_prt = COL_FOREST, COL_LOSS, COL_PROT
+        for_rgba = (184, 213, 192, 230)
+        los_rgba = (192, 64, 56, 220)
+        vstyle = VERDICT_STYLE
+
+    ax_ov.set_facecolor(col_sea)
+    ax_ov.add_collection(_geom_patches(land_geoms, facecolor=col_land, edgecolor=col_ledge, linewidths=0.35, zorder=1))
+    ax_ov.add_collection(_geom_patches(forest_geoms, facecolor=col_for, edgecolor="none", alpha=0.90, zorder=2))
+    ax_ov.add_collection(_geom_patches(prot_geoms, facecolor="none", edgecolor=col_prt, hatch="////", linewidths=0.40, zorder=3))
+    ax_ov.add_collection(_geom_patches(loss_geoms, facecolor=col_los, edgecolor="none", alpha=0.88, zorder=4))
 
     label_offsets = {
         "compliant-000": (-0.28, 0.12),
@@ -403,19 +420,25 @@ def main() -> None:
     for idx, feat in enumerate(plots_raw, start=1):
         pid = feat["properties"]["id"]
         verdict = verdicts[pid]["verdict"]
-        st = VERDICT_STYLE[verdict]
+        st = vstyle[verdict]
         shp = shape(feat["geometry"])
         cx, cy = shp.centroid.x, shp.centroid.y
-        ax_ov.plot(
-            cx, cy, marker=st["marker"], markersize=5.2,
-            color=st["color"], markeredgecolor="#FFFFFF", markeredgewidth=0.6, zorder=6
-        )
+        if args.single_column:
+            ax_ov.plot(
+                cx, cy, marker=st["marker"], markersize=5.8,
+                markerfacecolor="#FFFFFF", markeredgecolor="#111111", markeredgewidth=1.25, zorder=6
+            )
+        else:
+            ax_ov.plot(
+                cx, cy, marker=st["marker"], markersize=5.2,
+                color=st["color"], markeredgecolor="#FFFFFF", markeredgewidth=0.6, zorder=6
+            )
         dx, dy = label_offsets.get(pid, (0.1, 0.1))
         ax_ov.annotate(
             f"{idx}", xy=(cx, cy), xytext=(cx + dx, cy + dy),
-            fontsize=7.0, fontweight="bold", color="#111111",
-            bbox=dict(boxstyle="round,pad=0.15", fc="white", ec=st["color"], lw=0.6, alpha=0.92),
-            arrowprops=dict(arrowstyle="-", color="#444444", lw=0.45, shrinkA=0, shrinkB=2),
+            fontsize=6.8 if args.single_column else 7.0, fontweight="normal" if args.single_column else "bold", color="#111111",
+            bbox=dict(boxstyle="round,pad=0.14", fc="white", ec="#666666" if args.single_column else st["color"], lw=0.4 if args.single_column else 0.6, alpha=0.94),
+            arrowprops=dict(arrowstyle="-", color="#555555", lw=0.4, shrinkA=0, shrinkB=2),
             zorder=7,
         )
 
@@ -423,34 +446,56 @@ def main() -> None:
     ax_ov.set_ylim(ov_bounds[1], ov_bounds[3])
     ax_ov.set_aspect("equal", adjustable="box")
     ax_ov.set_title("Riau overview and six synthetic test plots", pad=4)
-    ax_ov.set_xticks([100, 101, 102, 103, 104])
-    ax_ov.set_xticklabels(["100°E", "101°E", "102°E", "103°E", "104°E"])
-    ax_ov.set_yticks([-1, 0, 1, 2])
-    ax_ov.set_yticklabels(["1°S", "0°", "1°N", "2°N"])
+    if args.single_column:
+        ax_ov.spines["top"].set_visible(False)
+        ax_ov.spines["right"].set_visible(False)
+        for sp in ("left", "bottom"):
+            ax_ov.spines[sp].set_linewidth(0.4)
+            ax_ov.spines[sp].set_color("#666666")
+        ax_ov.set_xticks([100, 102, 104])
+        ax_ov.set_xticklabels(["100°E", "102°E", "104°E"])
+        ax_ov.set_yticks([-1, 0, 1, 2])
+        ax_ov.set_yticklabels(["1°S", "0°", "1°N", "2°N"])
+        ax_ov.tick_params(width=0.4, length=2.2, colors="#444444")
+    else:
+        ax_ov.set_xticks([100, 101, 102, 103, 104])
+        ax_ov.set_xticklabels(["100°E", "101°E", "102°E", "103°E", "104°E"])
+        ax_ov.set_yticks([-1, 0, 1, 2])
+        ax_ov.set_yticklabels(["1°S", "0°", "1°N", "2°N"])
 
     # North arrow (top-right of overview)
     ax_ov.annotate(
         "N", xy=(0.94, 0.94), xytext=(0.94, 0.84),
         xycoords="axes fraction", textcoords="axes fraction",
-        ha="center", va="center", fontsize=7.5, fontweight="bold",
-        arrowprops=dict(arrowstyle="-|>", lw=0.8, color="#111111"),
+        ha="center", va="center", fontsize=7.0 if args.single_column else 7.5, fontweight="normal" if args.single_column else "bold",
+        arrowprops=dict(arrowstyle="-|>", lw=0.6 if args.single_column else 0.8, color="#333333"),
         zorder=8,
     )
 
     # Scale bar ~50 km (~0.45 deg lon at equator)
     sx0, sy0 = 100.12, -1.22
-    ax_ov.plot([sx0, sx0 + 0.45], [sy0, sy0], color="#111111", lw=1.6, zorder=8)
+    ax_ov.plot([sx0, sx0 + 0.45], [sy0, sy0], color="#222222", lw=1.2 if args.single_column else 1.6, zorder=8)
     ax_ov.text(sx0 + 0.225, sy0 + 0.04, "50 km", ha="center", va="bottom", fontsize=6.5, zorder=8)
 
     # Legend inside bottom-left / upper-left clear area
-    handles = [
-        Patch(facecolor=COL_FOREST, edgecolor="none", label="JRC 2020 forest"),
-        Patch(facecolor=COL_LOSS, edgecolor="none", label="Hansen loss 2021 to 2025"),
-        Patch(facecolor="none", edgecolor=COL_PROT, hatch="////", label="OSM protected"),
-        Line2D([0], [0], marker="o", color=VERDICT_STYLE["Pass"]["color"], ls="-", ms=4.5, lw=1.2, label="Pass (1)"),
-        Line2D([0], [0], marker="s", color=VERDICT_STYLE["Review"]["color"], ls="--", ms=4.5, lw=1.2, label="Review (4)"),
-        Line2D([0], [0], marker="^", color=VERDICT_STYLE["Fail"]["color"], ls=":", ms=4.5, lw=1.4, label="Fail (1)"),
-    ]
+    if args.single_column:
+        handles = [
+            Patch(facecolor=col_for, edgecolor="none", label="JRC 2020 forest"),
+            Patch(facecolor=col_los, edgecolor="none", label="Hansen loss 2021 to 2025"),
+            Patch(facecolor="none", edgecolor=col_prt, hatch="////", label="OSM protected"),
+            Line2D([0], [0], marker="o", ls="none", mfc="#FFFFFF", mec="#111111", mew=1.1, ms=4.8, label="Pass (1)"),
+            Line2D([0], [0], marker="s", ls="none", mfc="#FFFFFF", mec="#111111", mew=1.1, ms=4.8, label="Review (4)"),
+            Line2D([0], [0], marker="^", ls="none", mfc="#FFFFFF", mec="#111111", mew=1.1, ms=5.0, label="Fail (1)"),
+        ]
+    else:
+        handles = [
+            Patch(facecolor=col_for, edgecolor="none", label="JRC 2020 forest"),
+            Patch(facecolor=col_los, edgecolor="none", label="Hansen loss 2021 to 2025"),
+            Patch(facecolor="none", edgecolor=col_prt, hatch="////", label="OSM protected"),
+            Line2D([0], [0], marker="o", color=vstyle["Pass"]["color"], ls="-", ms=4.2, lw=1.1, label="Pass (1)"),
+            Line2D([0], [0], marker="s", color=vstyle["Review"]["color"], ls="--", ms=4.2, lw=1.1, label="Review (4)"),
+            Line2D([0], [0], marker="^", color=vstyle["Fail"]["color"], ls=":", ms=4.2, lw=1.3, label="Fail (1)"),
+        ]
     ax_ov.legend(
         handles=handles, loc="lower left", bbox_to_anchor=(0.01, 0.14),
         frameon=True, facecolor="white", framealpha=0.92, edgecolor="#CCCCCC",
@@ -483,14 +528,14 @@ def main() -> None:
         for idx, feat in enumerate(plots_raw):
             pid = feat["properties"]["id"]
             verdict = verdicts[pid]["verdict"]
-            st = VERDICT_STYLE[verdict]
+            st = vstyle[verdict]
             shp = shape(feat["geometry"])
             cx, cy = shp.centroid.x, shp.centroid.y
             ibounds = (cx - pad_deg, cy - pad_deg, cx + pad_deg, cy + pad_deg)
             ibox = box(*ibounds)
 
             ax = fig.add_subplot(insets_gs[idx // 2, idx % 2])
-            ax.set_facecolor(COL_LAND)
+            ax.set_facecolor(col_land)
 
             # Native 10 m JRC GFC2020 v4 forest mask (Map == 1)
             jrc_key = "N" if cy >= 0 else "S"
@@ -501,7 +546,7 @@ def main() -> None:
             jrc_arr = jrc_ds.read(1, window=jrc_win)
             jl, jb, jr, jt = win_bounds(jrc_win, jrc_ds.transform)
             jrc_rgba = np.zeros((jrc_arr.shape[0], jrc_arr.shape[1], 4), dtype=np.uint8)
-            jrc_rgba[jrc_arr == 1] = (184, 213, 192, 230)
+            jrc_rgba[jrc_arr == 1] = for_rgba
             ax.imshow(
                 jrc_rgba, origin="upper", extent=(jl, jr, jb, jt),
                 interpolation="none", rasterized=True, zorder=1,
@@ -510,7 +555,7 @@ def main() -> None:
             # OSM protected areas (vector)
             p_sub = [g.intersection(ibox) for g in prot_geoms if g.intersects(ibox)]
             if p_sub:
-                ax.add_collection(_geom_patches(p_sub, facecolor="none", edgecolor=COL_PROT, hatch="////", linewidths=0.5, zorder=2))
+                ax.add_collection(_geom_patches(p_sub, facecolor="none", edgecolor=col_prt, hatch="////", linewidths=0.4, zorder=2))
 
             # Native 30 m Hansen GFC-2025-v1.13 lossyear (2021 to 2025 -> values 21..25)
             h_key = hansen_tile_name(cx, cy)
@@ -521,7 +566,7 @@ def main() -> None:
             han_arr = han_ds.read(1, window=han_win)
             hl, hb, hr, ht = win_bounds(han_win, han_ds.transform)
             han_rgba = np.zeros((han_arr.shape[0], han_arr.shape[1], 4), dtype=np.uint8)
-            han_rgba[(han_arr >= 21) & (han_arr <= 25)] = (192, 64, 56, 220)
+            han_rgba[(han_arr >= 21) & (han_arr <= 25)] = los_rgba
             ax.imshow(
                 han_rgba, origin="upper", extent=(hl, hr, hb, ht),
                 interpolation="none", rasterized=True, zorder=3,
@@ -532,6 +577,8 @@ def main() -> None:
             # Plot outline (render exterior ring cleanly even for self-intersecting bowtie)
             if shp.geom_type == "Polygon":
                 xs, ys = shp.exterior.xy
+                if args.single_column:
+                    ax.plot(xs, ys, color="#FFFFFF", linestyle="-", linewidth=st["lw"] + 1.0, zorder=4)
                 ax.plot(xs, ys, color=st["color"], linestyle=st["ls"], linewidth=st["lw"], zorder=5)
             elif shp.geom_type == "Point":
                 ax.plot(shp.x, shp.y, marker=st["marker"], color=st["color"], ms=5, zorder=5)
@@ -541,6 +588,10 @@ def main() -> None:
             ax.set_aspect(1.0 / math.cos(math.radians(cy)), adjustable="box")
             ax.set_xticks([])
             ax.set_yticks([])
+            if args.single_column:
+                for sp in ax.spines.values():
+                    sp.set_linewidth(0.4)
+                    sp.set_color("#666666")
 
             ax.set_title(f"{idx + 1}. {inset_labels[pid]} ({verdict})", fontsize=7.0, pad=2.5)
 

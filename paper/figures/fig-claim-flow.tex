@@ -1,46 +1,43 @@
 \begin{tikzpicture}[x=1cm, y=1cm]
-  % Top band: Geospatial layer (external)
-  \node[verifierbox, minimum width=8.7cm, minimum height=2.0cm] (topband) at (4.35, 6.6) {};
-  \node[lanelabel] at (0.2, 7.3) {Geospatial layer (in repo verifier, off chain: JRC and Hansen)};
-  \node[onbox, minimum width=2.25cm, minimum height=1.18cm] (g1) at (1.35, 6.32) {Satellite and\\oil palm plots};
-  \node[onbox, minimum width=1.85cm, minimum height=1.18cm] (g2) at (4.15, 6.32) {\textbf{Verifier}};
-  \node[onbox, minimum width=2.45cm, minimum height=1.18cm] (g3) at (7.15, 6.32) {Signed verdict:\\\textbf{Pass}};
+  % Left phase column
+  \node[phasebox, minimum width=1.65cm, minimum height=1.25cm] (l1) at (0.85, 4.05) {Verifier\\(off chain)};
+  \node[phasebox, minimum width=1.65cm, minimum height=2.65cm] (l2) at (0.85, 1.50) {Token\\(on chain)};
+
+  % Top band: Verifier (off chain)
+  \node[verifierbox, minimum width=6.60cm, minimum height=1.25cm] (topband) at (5.25, 4.05) {};
+  \node[onbox, minimum width=1.85cm, minimum height=0.72cm] (g1) at (3.00, 4.05) {Plot geometry};
+  \node[onbox, minimum width=1.55cm, minimum height=0.72cm] (g2) at (5.15, 4.05) {Verifier};
+  \node[onbox, minimum width=1.80cm, minimum height=0.72cm] (g3) at (7.30, 4.05) {Signed Pass};
   \draw[diagarrow] (g1.east) -- (g2.west);
   \draw[diagarrow] (g2.east) -- (g3.west);
 
-  % Boundary line and signed claim crossing it
-  \draw[dashed, line width=0.7pt] (0, 5.28) -- (8.7, 5.28);
-  \node[edgelabel, align=left, anchor=west] at (1.2, 4.92) {signed claim: lot id, plot hash, verdict,\\rule version, expiry, one-time counter};
+  % Dashed boundary
+  \draw[dashed, line width=0.4pt, draw=black!60] (1.95, 3.12) -- (8.55, 3.12);
+  \draw[claimarrow] (7.30, 3.69) -- (7.30, 2.83);
+  \node[edgelabel, anchor=east] at (7.15, 3.28) {signed claim};
 
   % Bottom band: Token layer (on chain)
-  \node[onbox, minimum width=8.7cm, minimum height=4.4cm] (botband) at (4.35, 2.2) {};
-  \node[lanelabel] at (0.2, 4.1) {Token layer (this paper, on chain)};
-
-  % Cross-boundary arrow
-  \draw[claimarrow] (0.85, 5.6) -- (0.85, 4.4);
+  \node[onbox, minimum width=6.60cm, minimum height=2.65cm] (botband) at (5.25, 1.50) {};
 
   % Step 1
-  \node[stepbadge] at (0.42, 3.35) {1};
-  \node[verifierbox, minimum width=1.0cm, minimum height=0.72cm] (s1a) at (1.3, 3.35) {Plot};
-  \node[onbox, minimum width=1.05cm, minimum height=0.72cm] (s1b) at (2.85, 3.35) {\textbf{Hash}};
+  \node[stepbadge] at (2.30, 2.35) {1};
+  \node[verifierbox, minimum width=1.15cm, minimum height=0.58cm] (s1a) at (3.25, 2.35) {Plot};
+  \node[onbox, minimum width=1.35cm, minimum height=0.58cm] (s1b) at (4.95, 2.35) {Plot hash};
   \draw[diagarrow] (s1a.east) -- (s1b.west);
-  \node[font=\footnotesize, align=left, anchor=west] at (3.55, 3.35) {Agent binds plot hash to lot,\\no map coordinates stored on chain};
+  \node[edgelabel, anchor=west] at (5.80, 2.35) {bound on chain};
 
   % Step 2
-  \node[stepbadge] at (0.42, 2.28) {2};
-  \node[onbox, minimum width=2.55cm, minimum height=0.78cm] (s2) at (2.08, 2.28) {\textbf{Contract checks}};
-  \node[font=\footnotesize, align=left, anchor=west] at (3.55, 2.28) {Signature, lot, plot binding, verdict,\\rule version, expiry, one-time counter};
+  \node[stepbadge] at (2.30, 1.50) {2};
+  \node[onbox, minimum width=2.85cm, minimum height=0.58cm] (s2) at (4.10, 1.50) {Contract checks};
+  \node[edgelabel, anchor=west] at (5.75, 1.50) {signature, expiry, nonce};
 
   % Step 3 & 4
-  \node[stepbadge] at (0.42, 1.05) {3};
-  \node[offbox, minimum width=1.95cm, minimum height=0.92cm] (s3) at (1.78, 1.05) {\textbf{Claim gate}};
-  \node[stepbadge] at (4.15, 1.72) {4};
-  \node[onbox, minimum width=1.15cm, minimum height=0.85cm] (op1) at (4.25, 1.05) {transfer};
-  \node[onbox, minimum width=0.95cm, minimum height=0.85cm] (op2) at (5.42, 1.05) {split};
-  \node[onbox, minimum width=1.05cm, minimum height=0.85cm] (op3) at (6.54, 1.05) {merge};
-  \node[onbox, minimum width=1.02cm, minimum height=0.85cm] (op4) at (7.70, 1.05) {retire};
-  \draw[diagarrow] (s3.east) -- node[above, edgelabel] {Pass} (op1.west);
-
-  % Bottom note
-  \node[edgelabel] at (4.35, 0.25) {Coordinates are never stored on chain};
+  \node[stepbadge] at (2.30, 0.65) {3};
+  \node[offbox, minimum width=1.55cm, minimum height=0.58cm] (s3) at (3.45, 0.65) {Claim gate};
+  \node[stepbadge] at (4.46, 0.98) {4};
+  \node[onbox, minimum width=0.88cm, minimum height=0.54cm] (op1) at (5.12, 0.65) {transfer};
+  \node[onbox, minimum width=0.72cm, minimum height=0.54cm] (op2) at (6.00, 0.65) {split};
+  \node[onbox, minimum width=0.78cm, minimum height=0.54cm] (op3) at (6.83, 0.65) {merge};
+  \node[onbox, minimum width=0.72cm, minimum height=0.54cm] (op4) at (7.66, 0.65) {retire};
+  \draw[diagarrow] (s3.east) -- (op1.west);
 \end{tikzpicture}

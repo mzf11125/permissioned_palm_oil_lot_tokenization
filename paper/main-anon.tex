@@ -13,18 +13,19 @@
 \newcommand{\code}[1]{\textit{#1}}
 \usepackage{enumitem}
 \usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta,calc}
+\usetikzlibrary{positioning,arrows.meta,calc,patterns}
 \tikzset{
-  diagbox/.style={draw=black, rounded corners=3pt, line width=0.8pt, align=center, font=\footnotesize, inner sep=4pt},
-  offbox/.style={diagbox, fill=black!10},
+  diagbox/.style={draw=black!80, rounded corners=2pt, line width=0.4pt, align=center, font=\footnotesize, inner sep=3.5pt},
+  offbox/.style={diagbox, fill=black!8},
   onbox/.style={diagbox, fill=white},
-  verifierbox/.style={offbox, dashed},
-  gatebanner/.style={diagbox, fill=white, line width=0.7pt, inner sep=3pt},
-  diagarrow/.style={-{Stealth[length=4.5pt,width=3.5pt]}, line width=0.8pt, draw=black},
+  verifierbox/.style={diagbox, fill=black!4, dashed},
+  freezebox/.style={diagbox, fill=white, draw=black, line width=0.6pt},
+  phasebox/.style={diagbox, fill=black!15, draw=black!80},
+  diagarrow/.style={-{Stealth[length=3.5pt,width=2.8pt]}, line width=0.5pt, draw=black!85},
   claimarrow/.style={diagarrow, dashed},
-  lanelabel/.style={font=\footnotesize\bfseries, anchor=west},
-  edgelabel/.style={font=\footnotesize\itshape},
-  stepbadge/.style={circle, fill=black, text=white, font=\scriptsize\bfseries, inner sep=1.2pt, minimum size=11pt},
+  lanelabel/.style={font=\footnotesize, anchor=west},
+  edgelabel/.style={font=\scriptsize, text=black!80},
+  stepbadge/.style={circle, draw=black!60, fill=white, text=black!80, font=\scriptsize, inner sep=1pt, minimum size=9.5pt},
 }
 
 \setlist[itemize]{noitemsep,topsep=1pt,leftmargin=1.1em}
@@ -77,7 +78,7 @@ Any split or merge violating Eq.~\eqref{eq:mass_balance} reverts. For example, a
 \begin{figure*}[t]
 \centering
 \input{figures/fig-process-flow.tex}
-\caption{Palm oil process flow from harvest to export. Lane A shows off-chain physical steps (grey). Lane B shows the on-chain token lifecycle (white) with Freeze as an exception state. An in-repo EUDR geospatial verifier checks plots against the European Commission Joint Research Centre Global Forest Cover 2020 map (JRC GFC2020), Hansen Global Forest Change (GFC) tree cover loss data, and OpenStreetMap (OSM) and issues Pass, Review, or Fail. Signed Pass or Fail claims go on chain, where flagged lots require an unexpired Pass for Transfer, Split, Merge, and Retire, Fail freezes the lot, and Review is not accepted on chain.}
+\caption{Palm oil process flow from harvest to export. The physical chain row shows off chain steps (grey, no token action), where collection ramps aggregate fruit from several plots. The token lifecycle row shows on chain states (white), where Mint lot binds the origin hash and plot, and flagged lots require an unexpired Pass for Transfer, Split, Merge, and Retire. Freeze halts all four gated operations during investigation or after a Fail verdict. The verifier row shows the in repo EUDR geospatial verifier checking plots against the European Commission Joint Research Centre Global Forest Cover 2020 map (JRC GFC2020), Hansen Global Forest Change (GFC) tree cover loss data, and OpenStreetMap (OSM), issuing Pass, Review, or Fail with signed Pass or Fail claims sent on chain and Review held off chain.}
 \label{fig:lifecycle}
 \end{figure*}
 
@@ -114,7 +115,7 @@ On a flagged geospatial lot, transfer, split, merge, and retire require an unexp
 \begin{figure}[t]
 \centering
 \input{figures/fig-claim-flow.tex}
-\caption{Signed verdict flow. An agent binds a 32-byte plot hash to the lot. Before accepting a verdict, the contract checks the signature, lot, plot match, verdict, rule version, expiry, and nonce, then opens transfer, split, merge, and retire on Pass or freezes the lot on Fail.}
+\caption{Signed verdict flow. Off chain, the verifier checks plot geometry against satellite layers and signs a claim carrying lot id, plot hash, verdict, rule version, expiry, and a one time counter (nonce). On chain, an agent binds a 32 byte plot hash to the lot without storing coordinates. Before accepting a verdict, the contract checks signature, lot, plot binding, verdict, rule version, expiry, and nonce, then opens transfer, split, merge, and retire on Pass or freezes the lot on Fail.}
 \label{fig:claim-flow}
 \end{figure}
 
@@ -126,7 +127,7 @@ Tables~\ref{tab:deploy} and~\ref{tab:ops} report gas measured inside Foundry tes
 
 \section{Results}
 
-The shipped suite passes 110 tests in 11 suites (45 unit, 16 invariant, 49 benchmark), and the evaluation suite passes 114 tests in 12 suites (including 9 tests in \code{GeospatialClaimTest} and 9 gap-closure tests in \code{GeospatialGateFixTest}). Under EIP-170 \cite{eip170} (24,576-byte contract size cap), all contracts stay below the limit (Table~\ref{tab:deploy}). Full-stack deployment on ERC-1155 (2,875,415 gas) is 9 gas below standalone token deployment (2,875,424) due to the single-contract harness setup. Table~\ref{tab:ops} reports isolated operation gas across the four designs.
+The shipped suite passes 110 tests in 11 suites (45 unit, 16 invariant, 49 benchmark), and the evaluation suite passes 114 tests in 12 suites (including 9 tests in \code{GeospatialClaimTest} and 9 gap-closure tests in \code{GeospatialGateFixTest}). Under EIP-170 \cite{eip170} (24,576-byte contract size cap), all contracts stay below the limit (Table~\ref{tab:deploy}). Full-stack deployment on ERC-1155 (2,875,415 gas) is 9 gas below standalone token deployment (2,875,424) due to the single-contract harness setup. Table~\ref{tab:ops} and Fig.~\ref{fig:gas_ops} report isolated operation gas across the four designs.
 
 \begin{table}[htbp]
 \caption{Contract size and deployment cost}
@@ -149,6 +150,13 @@ Participant onboarding (gas) & 0 & 26,663 & 467,360 & 26,665 \\
 \footnotesize Footprint in bytes, cost in gas (lower is cheaper). Gas is measured inside Foundry tests as the difference in \code{gasleft()}, excluding the 21,000 base fee and calldata. EIP-170 headroom is bytes left under the 24,576 byte contract size limit. *Simplified prototype backends on a shared base.
 \end{minipage}
 \end{table}
+
+\begin{figure}[t]
+\centering
+\input{figures/fig-gas-ops.tex}
+\caption{Isolated operation gas across the four token designs on a log scale (lower is cheaper, exact values in Table~\ref{tab:ops} and \code{results/gas.csv}). *Simplified prototype backends on a shared base.}
+\label{fig:gas_ops}
+\end{figure}
 
 \begin{table}[htbp]
 \caption{Gas per lot operation}
