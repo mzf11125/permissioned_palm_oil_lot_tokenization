@@ -388,10 +388,10 @@ def _render_paper_clean(mode: str, ov_bounds, land_geoms, forest_geoms, prot_geo
     vmarker = {"Pass": "o", "Review": "s", "Fail": "^"}
 
     if is_wide:
-        fig = plt.figure(figsize=(7.16, 2.95))
+        fig = plt.figure(figsize=(7.16, 2.70))
         outer = gridspec.GridSpec(
-            2, 2, figure=fig, width_ratios=[1.02, 1.48], height_ratios=[1.0, 0.20],
-            wspace=0.10, hspace=0.16, left=0.045, right=0.99, top=0.96, bottom=0.02,
+            2, 2, figure=fig, width_ratios=[1.02, 1.48], height_ratios=[1.0, 0.16],
+            wspace=0.10, hspace=0.20, left=0.045, right=0.99, top=0.985, bottom=0.005,
         )
         ax_ov = fig.add_subplot(outer[0, 0])
         ax_leg = fig.add_subplot(outer[1, :])
@@ -473,28 +473,34 @@ def _render_paper_clean(mode: str, ov_bounds, land_geoms, forest_geoms, prot_geo
 
     # Legend (separate clean row, zero overlap)
     handles = [
-        Patch(facecolor=col_for, edgecolor="#8AA893", linewidth=0.4, label="JRC 2020 forest"),
-        Patch(facecolor=col_los, edgecolor="none", label="Hansen loss (insets only)"),
-        Patch(facecolor="none", edgecolor=col_prt, hatch="////", label="OSM protected"),
+        Patch(facecolor=col_for, edgecolor="#8AA893", linewidth=0.4, label="2020 forest (JRC)"),
+        Patch(facecolor=col_los, edgecolor="none", label="Loss 2021 to 2025 (Hansen, insets)"),
+        Patch(facecolor="none", edgecolor=col_prt, hatch="////", label="Protected area (OSM)"),
         Line2D([0], [0], marker="o", ls="none", mfc="#FFFFFF", mec="#111111", mew=1.2, ms=5.2, label="Pass (1)"),
         Line2D([0], [0], marker="s", ls="none", mfc="#FFFFFF", mec="#111111", mew=1.2, ms=5.0, label="Review (4)"),
         Line2D([0], [0], marker="^", ls="none", mfc="#FFFFFF", mec="#111111", mew=1.2, ms=5.4, label="Fail (1)"),
     ]
     ax_leg.axis("off")
     ax_leg.legend(
-        handles=handles, loc="center", frameon=False,
-        ncol=6 if is_wide else 3, fontsize=6.4 if is_wide else 6.3,
-        handlelength=1.2, columnspacing=0.9, labelspacing=0.35,
+        handles=handles, loc="center", bbox_to_anchor=(0.5, 0.68 if is_wide else 0.64), frameon=False,
+        ncol=6 if is_wide else 3, fontsize=6.2 if is_wide else 6.1,
+        handlelength=1.1, columnspacing=0.8, labelspacing=0.35,
+    )
+    ax_leg.text(
+        0.5, 0.04 if is_wide else 0.10,
+        "All six insets share the same 800 m window (200 m scale bar in inset 1).",
+        transform=ax_leg.transAxes, ha="center", va="bottom",
+        fontsize=6.0, color="#444444",
     )
 
     # Insets (solid bold outline + white halo on ALL plots; plain ground for plot 5)
     inset_labels = {
-        "compliant-000": "Compliant",
-        "non_compliant-012": "Non compliant",
-        "boundary_overlap-024": "Boundary overlap",
-        "adjacent_to_loss-040": "Adjacent to loss",
-        "invalid_geometry-052": "Invalid geometry",
-        "protected_or_baseline-061": "Protected or baseline",
+        "compliant-000": "All clear",
+        "non_compliant-012": "Loss outside forest",
+        "boundary_overlap-024": "Loss outside forest",
+        "adjacent_to_loss-040": "Loss outside forest",
+        "invalid_geometry-052": "Invalid polygon",
+        "protected_or_baseline-061": "Protected area",
     }
     pad_deg = 0.0036
     jrc_cache, hansen_cache = {}, {}
@@ -566,7 +572,7 @@ def _render_paper_clean(mode: str, ov_bounds, land_geoms, forest_geoms, prot_geo
             ds.close()
 
     out_pdf.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out_pdf, bbox_inches="tight", pad_inches=0.04)
+    fig.savefig(out_pdf, bbox_inches="tight", pad_inches=0.015)
     plt.close(fig)
     subprocess.run(
         ["pdftoppm", "-png", "-r", "300", "-singlefile", str(out_pdf), str(out_prev.with_suffix(""))],
