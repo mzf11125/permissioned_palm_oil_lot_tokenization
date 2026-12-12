@@ -388,20 +388,20 @@ def _render_paper_clean(mode: str, ov_bounds, land_geoms, forest_geoms, prot_geo
     vmarker = {"Pass": "o", "Review": "s", "Fail": "^"}
 
     if is_wide:
-        fig = plt.figure(figsize=(7.16, 2.70))
+        fig = plt.figure(figsize=(7.16, 2.55))
         outer = gridspec.GridSpec(
-            2, 2, figure=fig, width_ratios=[1.02, 1.48], height_ratios=[1.0, 0.16],
-            wspace=0.10, hspace=0.20, left=0.045, right=0.99, top=0.985, bottom=0.005,
+            2, 2, figure=fig, width_ratios=[1.02, 1.48], height_ratios=[1.0, 0.09],
+            wspace=0.10, hspace=0.18, left=0.045, right=0.99, top=0.985, bottom=0.005,
         )
         ax_ov = fig.add_subplot(outer[0, 0])
         ax_leg = fig.add_subplot(outer[1, :])
         insets_gs = gridspec.GridSpecFromSubplotSpec(2, 3, subplot_spec=outer[0, 1], hspace=0.26, wspace=0.08)
         out_pdf, out_prev = OUT_WIDE_PDF, OUT_WIDE_PREVIEW_PNG
     else:
-        fig = plt.figure(figsize=(3.5, 5.75))
+        fig = plt.figure(figsize=(3.5, 5.45))
         outer = gridspec.GridSpec(
-            3, 1, figure=fig, height_ratios=[1.22, 0.24, 1.56],
-            hspace=0.14, left=0.10, right=0.98, top=0.98, bottom=0.015,
+            3, 1, figure=fig, height_ratios=[1.22, 0.16, 1.56],
+            hspace=0.12, left=0.10, right=0.98, top=0.98, bottom=0.015,
         )
         ax_ov = fig.add_subplot(outer[0])
         ax_leg = fig.add_subplot(outer[1])
@@ -482,15 +482,9 @@ def _render_paper_clean(mode: str, ov_bounds, land_geoms, forest_geoms, prot_geo
     ]
     ax_leg.axis("off")
     ax_leg.legend(
-        handles=handles, loc="center", bbox_to_anchor=(0.5, 0.68 if is_wide else 0.64), frameon=False,
+        handles=handles, loc="center", bbox_to_anchor=(0.5, 0.50), frameon=False,
         ncol=6 if is_wide else 3, fontsize=6.2 if is_wide else 6.1,
         handlelength=1.1, columnspacing=0.8, labelspacing=0.35,
-    )
-    ax_leg.text(
-        0.5, 0.04 if is_wide else 0.10,
-        "All six insets share the same 800 m window (200 m scale bar in inset 1).",
-        transform=ax_leg.transAxes, ha="center", va="bottom",
-        fontsize=6.0, color="#444444",
     )
 
     # Insets (solid bold outline + white halo on ALL plots; plain ground for plot 5)
