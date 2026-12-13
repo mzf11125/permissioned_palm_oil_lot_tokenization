@@ -113,6 +113,7 @@ plt.rcParams.update({
     "xtick.labelsize": 7.0,
     "ytick.labelsize": 7.0,
     "legend.fontsize": 7.0,
+    "hatch.linewidth": 0.45,
     "axes.linewidth": 0.6,
 })
 
@@ -510,13 +511,13 @@ def _render_paper_clean(mode: str, ov_bounds, land_geoms, forest_geoms, prot_geo
     ax_ov.add_collection(_geom_patches(forest_geoms, facecolor=col_for, edgecolor="none", alpha=0.90, zorder=2))
     loss_rgba, loss_extent = _compute_hansen_loss_grid(ov_bounds, cell_deg=0.04, min_share=0.25, high_share=0.40)
     ax_ov.imshow(loss_rgba, origin="upper", extent=loss_extent, interpolation="none", rasterized=True, zorder=2.5)
-    # Draw small protected polygons (< 50 km2, ~0.0041 deg2) with a thicker outline so they stay clearly visible
+    # Draw all protected polygons in the same light-green hatched style (thin 0.35 to 0.42 pt outline, no dark blobs)
     large_prot = [g for g in prot_geoms if g.area >= 0.0041]
     small_prot = [g for g in prot_geoms if g.area < 0.0041]
     if large_prot:
         ax_ov.add_collection(_geom_patches(large_prot, facecolor="none", edgecolor=col_prt, hatch="////", linewidths=0.42, zorder=3))
     if small_prot:
-        ax_ov.add_collection(_geom_patches(small_prot, facecolor="#C6DFCE", edgecolor="#2A4D3E", hatch="////", linewidths=1.15, alpha=1.0, zorder=3.2))
+        ax_ov.add_collection(_geom_patches(small_prot, facecolor="#C6DFCE", edgecolor=col_prt, hatch="////", linewidths=0.35, alpha=0.95, zorder=3.1))
 
     col_marker_offsets = {
         "compliant-000": (-0.12, 0.0),
@@ -541,9 +542,9 @@ def _render_paper_clean(mode: str, ov_bounds, land_geoms, forest_geoms, prot_geo
         mx, my = cx + mdx, cy + mdy
         if mdx or mdy:
             ax_ov.plot([cx, mx], [cy, my], color="#222222", lw=0.55, zorder=5)
-            ax_ov.plot(cx, cy, marker="o", markersize=4.2 if pid == "protected_or_baseline-061" else 2.6,
+            ax_ov.plot(cx, cy, marker="o", markersize=2.0 if pid == "protected_or_baseline-061" else 2.6,
                        markerfacecolor="none" if pid == "protected_or_baseline-061" else "#111111",
-                       markeredgecolor="#111111", markeredgewidth=0.9 if pid == "protected_or_baseline-061" else 0.65,
+                       markeredgecolor="#111111", markeredgewidth=0.45 if pid == "protected_or_baseline-061" else 0.65,
                        zorder=5.5)
         ax_ov.plot(
             mx, my, marker=vmarker[verdict], markersize=6.8 if is_wide else 7.0,
