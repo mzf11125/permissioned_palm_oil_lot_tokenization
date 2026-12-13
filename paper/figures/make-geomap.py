@@ -521,12 +521,13 @@ def _render_paper_clean(mode: str, ov_bounds, land_geoms, forest_geoms, prot_geo
 
     col_marker_offsets = {
         "compliant-000": (-0.12, 0.0),
+        "non_compliant-012": (0.20, -0.02),
         "invalid_geometry-052": (0.12, 0.0),
         "protected_or_baseline-061": (-0.22, -0.06),
     }
     label_offsets = {
         "compliant-000": (-0.52, 0.26),
-        "non_compliant-012": (0.32, 0.08),
+        "non_compliant-012": (0.48, 0.04),
         "boundary_overlap-024": (-0.02, 0.32),
         "adjacent_to_loss-040": (0.04, -0.38),
         "invalid_geometry-052": (0.38, -0.18),
@@ -541,10 +542,11 @@ def _render_paper_clean(mode: str, ov_bounds, land_geoms, forest_geoms, prot_geo
         mdx, mdy = col_marker_offsets.get(pid, (0.0, 0.0))
         mx, my = cx + mdx, cy + mdy
         if mdx or mdy:
+            is_ring = pid in ("non_compliant-012", "protected_or_baseline-061")
             ax_ov.plot([cx, mx], [cy, my], color="#222222", lw=0.55, zorder=5)
-            ax_ov.plot(cx, cy, marker="o", markersize=2.0 if pid == "protected_or_baseline-061" else 2.6,
-                       markerfacecolor="none" if pid == "protected_or_baseline-061" else "#111111",
-                       markeredgecolor="#111111", markeredgewidth=0.45 if pid == "protected_or_baseline-061" else 0.65,
+            ax_ov.plot(cx, cy, marker="o", markersize=2.0 if is_ring else 2.6,
+                       markerfacecolor="none" if is_ring else "#111111",
+                       markeredgecolor="#111111", markeredgewidth=0.45 if is_ring else 0.65,
                        zorder=5.5)
         ax_ov.plot(
             mx, my, marker=vmarker[verdict], markersize=6.8 if is_wide else 7.0,
