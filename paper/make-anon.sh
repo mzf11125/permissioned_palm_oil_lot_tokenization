@@ -8,7 +8,19 @@ python3 - <<'PY'
 import re, sys
 src = open("main.tex", encoding="utf-8").read()
 out = []
+skip_author_contrib = False
 for line in src.split("\n"):
+    # author contributions are withheld for double blind review
+    if line.lstrip().startswith(r"\section*{Author Contributions}"):
+        out.append(line)
+        out.append("Withheld for double blind review.")
+        skip_author_contrib = True
+        continue
+    if skip_author_contrib:
+        if line.lstrip().startswith(r"\section") or line.lstrip().startswith(r"\bibliographystyle") or line.lstrip().startswith(r"\end{document}"):
+            skip_author_contrib = False
+        else:
+            continue
     # author block: no name, affiliation or email
     if line.lstrip().startswith(r"\author{"):
         line = r"\author{}"
@@ -27,7 +39,7 @@ open("main-anon.tex", "w", encoding="utf-8").write(t)
 PY
 
 # fail if identifying strings survive in the generated source
-if grep -n -i -E "zidan|fatonie|binus|mzf11125|sawitai|geotrace" main-anon.tex || grep -n -E "0x[0-9a-fA-F]{40}" main-anon.tex; then
+if grep -n -i -E "zidan|fatonie|binus|mzf11125|sawitai|geotrace|gunawan|alexander|agung|aagung" main-anon.tex || grep -n -E "0x[0-9a-fA-F]{40}" main-anon.tex; then
   echo "make-anon: identifying string left in main-anon.tex" >&2; exit 1
 fi
 echo "wrote main-anon.tex"
