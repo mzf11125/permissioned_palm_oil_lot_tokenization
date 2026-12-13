@@ -57,7 +57,7 @@ On a shared ledger, a token represents a palm oil batch so mint, transfer, split
 
 We compare four Ethereum token designs on one batch workload. Ethereum Request for Comments (ERC) token standards are application level Ethereum Improvement Proposals (EIPs). The four designs are ERC-1155 (multi-token) \cite{erc1155}, ERC-1400 (partitioned) \cite{erc1400}, ERC-3643 (identity-gated) \cite{erc3643}, and ERC-7518 (dynamic compliance with optional signed vouchers) \cite{erc7518}. We add the geospatial gate to the ERC-3643 style design because it enforces receiver identity gating (checking that recipients hold a valid identity record before receiving a lot). Our prototype uses an internal lot ledger over ERC-20 \cite{eip20} rather than deploying one contract per lot. The identity-gated design costs more to onboard participants in our tests than the voucher design (Table~\ref{tab:deploy}), while the larger real-world burden for smallholders (who produce 41\% of Indonesian palm oil \cite{ostfeld2024}) is off-chain know your customer checks, which remain unmeasured.
 
-We address two gaps in the palm oil blockchain literature we reviewed: token standards have not been benchmarked under exact mass conservation, and geospatial verdict gating has not been measured with gated and ungated baselines. We ask three research questions: \textbf{RQ1:} how do the four designs differ in batch storage, receiver gating, and gas (the Ethereum unit of computation cost)? \textbf{RQ2:} does exact mass conservation hold under randomized invariant fuzzing? \textbf{RQ3:} do unit, invariant, and end-to-end tests confirm the verdict gate blocks generic-claim, Fail-clearing, rebinding, and retire bypasses, and at what gas cost? Our contributions are a reproducible four-design harness (code, data, and results in a public repository\footnote{Repository link withheld for double blind review.}), a hardened geospatial verdict gate, and a local and public testnet run over six synthetic plots.
+We address two gaps in the palm oil blockchain literature we reviewed: token standards have not been benchmarked under exact mass conservation, and geospatial verdict gating has not been measured with gated and ungated baselines. We ask three research questions: RQ1: how do the four designs differ in batch storage, receiver gating, and gas (the Ethereum unit of computation cost)? RQ2: does exact mass conservation hold under randomized invariant fuzzing? RQ3: do unit, invariant, and end-to-end tests confirm the verdict gate blocks generic-claim, Fail-clearing, rebinding, and retire bypasses, and at what gas cost? Our contributions are a reproducible four-design harness (code, data, and results in a public repository\footnote{Repository link withheld for double blind review.}), a hardened geospatial verdict gate, and a local and public testnet run over six synthetic plots.
 
 \section{Palm Oil Lot Lifecycle Model}
 
@@ -122,13 +122,13 @@ On a flagged geospatial lot, transfer, split, merge, and retire require an unexp
 
 \section{Benchmark Harness and Methodology}
 
-A unified interface normalizes lifecycle calls across the four designs in Solidity 0.8.24 (200 optimizer runs, the Cancun hard fork). Simplified prototype backends on a shared base preserve each standard's receiver gating (RQ1): ERC-1155 allows unrestricted transfers, ERC-1400 checks partition transfer approval, ERC-3643 style checks identity registry registration, and ERC-7518 style checks dynamic compliance (voucher verification paths remain unmeasured). Foundry\footnote{\url{https://book.getfoundry.sh/}} runs randomized invariant fuzzing at 10,000 runs of depth 32 (320,000 calls per invariant) across 16 invariant functions and five properties (mass conservation, holder balance sum, freeze immutability, unverified holder exclusion, and retired mass accounting).
+A unified interface normalizes lifecycle calls across four designs in Solidity 0.8.24 (200 optimizer runs, the Cancun hard fork). Simplified prototype backends on a shared base preserve each standard's receiver gating (RQ1): ERC-1155 allows unrestricted transfers, ERC-1400 checks partition transfer approval, ERC-3643 style checks identity registry registration, and ERC-7518 style checks dynamic compliance (voucher verification paths remain unmeasured). Foundry\footnote{\url{https://book.getfoundry.sh/}} runs randomized invariant fuzzing at 10,000 runs of depth 32 (320,000 calls per invariant) across 16 invariant functions and five properties (mass conservation, holder balance sum, freeze immutability, unverified holder exclusion, and retired mass accounting).
 
-Tables~\ref{tab:deploy} and~\ref{tab:ops} report gas measured inside Foundry tests as the difference in \code{gasleft()}, where cold means first storage access and warm means repeat access. Three child splits divide 1,000~kg (400, 350, and 250~kg), five child splits divide 5,000~kg into 1,000~kg lots, two lot merges combine 600 and 400~kg, and three lot merges combine 1,000~kg lots. Table~\ref{tab:geo} reports callee frame gas (\code{vm.\allowbreak lastCallGas}). Both exclude the 21,000 base transaction cost and calldata bytes \cite{wood2014}, whereas end-to-end runs report full transaction receipt \code{gasUsed}.
+Tables~\ref{tab:deploy} and~\ref{tab:ops} report gas measured inside Foundry tests as the difference in \code{gasleft()}, where cold means first storage access and warm means repeat access. Three child splits divide 1,000~kg, five child splits divide 5,000~kg into 1,000~kg lots, two lot merges combine 600 and 400~kg, and three lot merges combine 1,000~kg lots. Table~\ref{tab:geo} reports callee frame gas (\code{vm.\allowbreak lastCallGas}). Both exclude the 21,000 base transaction cost and calldata bytes \cite{wood2014}, whereas end-to-end runs report full transaction receipt \code{gasUsed}.
 
 \section{Results}
 
-The shipped suite passes 110 tests in 11 suites (45 unit, 16 invariant, 49 benchmark), and the evaluation suite passes 114 tests in 12 suites (including 9 tests in \code{GeospatialClaimTest} and 9 gap-closure tests in \code{GeospatialGateFixTest}). Under EIP-170 \cite{eip170} (24,576-byte contract size cap), all contracts stay below the limit (Table~\ref{tab:deploy}). Full-stack deployment on ERC-1155 (2,875,415 gas) is 9 gas below standalone token deployment (2,875,424) due to the single-contract harness setup. Table~\ref{tab:ops} and Fig.~\ref{fig:gas_ops} report isolated operation gas (lower is cheaper, bold marks row minima, exact values in \code{results/gas.csv}).
+The shipped suite passes 110 tests in 11 suites (45 unit, 16 invariant, 49 benchmark), and the evaluation suite passes 114 tests in 12 suites (including 9 tests in \code{GeospatialClaimTest} and 9 gap-closure tests in \code{GeospatialGateFixTest}). Under EIP-170 \cite{eip170} (24,576-byte cap), all contracts stay below the limit (Table~\ref{tab:deploy}). Full-stack deployment on ERC-1155 (2,875,415 gas) is 9 gas below standalone deployment (2,875,424) due to the single-contract harness. Table~\ref{tab:ops} and Fig.~\ref{fig:gas_ops} report isolated operation gas (lower is cheaper, exact values in \code{results/gas.csv}).
 
 \begin{table}[htbp]
 \caption{Contract size and deployment cost}
@@ -166,18 +166,18 @@ Participant onboarding (gas) & 0 & 26,663 & 467,360 & 26,665 \\
 \cmidrule(lr){2-5}
 Operation & ERC-1155 & ERC-1400 & ERC-3643 & ERC-7518 \\
 \midrule
-Mint (1,000~kg, cold) & \textbf{187,677} & 325,692 & 291,286 & 196,037 \\
-Mint (1,000~kg, warm) & \textbf{146,971} & 250,786 & 173,988 & 155,331 \\
-Split (3 child lots, cold) & \textbf{413,497} & 696,107 & 419,169 & 428,274 \\
-Split (5 child lots, cold) & \textbf{648,171} & 1,107,850 & 650,586 & 662,949 \\
-Merge (2 lots, cold) & \textbf{166,730} & 271,467 & 182,313 & 190,044 \\
-Merge (3 lots, cold) & \textbf{184,299} & 288,219 & 202,558 & 216,176 \\
-Retire (200~kg, cold) & \textbf{74,931} & 87,114 & 103,941 & 89,707 \\
-Freeze (cold) & \textbf{49,690} & 49,712 & \textbf{49,690} & 73,334 \\
-Unfreeze (cold) & 27,807 & \textbf{27,785} & 27,829 & 31,375 \\
-Transfer, verified (cold) & \textbf{69,958} & 120,536 & 151,565 & 92,105 \\
-Transfer (warm) & \textbf{50,855} & 57,066 & 87,856 & 73,002 \\
-Accept signed claim (cold) & \textbf{109,646} & 109,705 & 109,745 & 109,762 \\
+Mint (1,000~kg, cold) & 187,677 & 325,692 & 291,286 & 196,037 \\
+Mint (1,000~kg, warm) & 146,971 & 250,786 & 173,988 & 155,331 \\
+Split (3 child lots, cold) & 413,497 & 696,107 & 419,169 & 428,274 \\
+Split (5 child lots, cold) & 648,171 & 1,107,850 & 650,586 & 662,949 \\
+Merge (2 lots, cold) & 166,730 & 271,467 & 182,313 & 190,044 \\
+Merge (3 lots, cold) & 184,299 & 288,219 & 202,558 & 216,176 \\
+Retire (200~kg, cold) & 74,931 & 87,114 & 103,941 & 89,707 \\
+Freeze (cold) & 49,690 & 49,712 & 49,690 & 73,334 \\
+Unfreeze (cold) & 27,807 & 27,785 & 27,829 & 31,375 \\
+Transfer, verified (cold) & 69,958 & 120,536 & 151,565 & 92,105 \\
+Transfer (warm) & 50,855 & 57,066 & 87,856 & 73,002 \\
+Accept signed claim (cold) & 109,646 & 109,705 & 109,745 & 109,762 \\
 \bottomrule
 \end{tabular*}
 \end{table}
@@ -234,18 +234,26 @@ Blocked transfer (invalid geom.) & 68,073 & 62,873 \\
 \end{tabular*}
 \end{table}
 
-\section{Discussion and Conclusion}
+\section{Discussion}
 
-\textbf{RQ1.} All four designs fit under the EIP-170 cap (Table~\ref{tab:deploy}), with ERC-1155 cheapest because it leaves transfers unrestricted and ERC-1400 costliest on splits because it opens a partition for each child. In isolated calls, ERC-3643 style onboarding costs 573,656 gas versus 52,554 gas for ERC-7518 style, though off chain smallholder identity checks remain unmeasured. ERC-1155 \cite{erc1155} and ERC-3643 \cite{erc3643} are Final, ERC-7518 \cite{erc7518} is in Review, and ERC-1400 \cite{erc1400} is an unmerged proposal (issue 1411).
+For RQ1, all four designs fit under the EIP-170 cap (Table~\ref{tab:deploy}), with ERC-1155 cheapest because it leaves transfers unrestricted and ERC-1400 costliest on splits because it opens a partition for each child. In isolated calls, ERC-3643 style onboarding costs 573,656 gas versus 52,554 gas for ERC-7518 style, though off chain smallholder identity checks remain unmeasured. ERC-1155 \cite{erc1155} and ERC-3643 \cite{erc3643} are Final, ERC-7518 \cite{erc7518} is in Review, and ERC-1400 \cite{erc1400} is an unmerged proposal (issue 1411).
 
-\textbf{RQ2.} Exact mass conservation held over 320,000 fuzzed calls per invariant with 0 reverts, and all Halmos checks passed. Both methods give bounded evidence rather than a proof over all inputs, so deployments still require audits and monitoring.
+For RQ2, exact mass conservation held over 320,000 fuzzed calls per invariant with 0 reverts, and all Halmos checks passed. Both methods give bounded evidence rather than a proof over all inputs, so deployments still require audits and monitoring.
 
-\textbf{RQ3.} Unit, invariant, and Anvil tests confirm the gate blocks generic claims, Fail clearing, rebinding, and flagged retire while freezing on Fail. Gating adds 597 gas on transfer and 306,997 on split because each child inherits verdict state, a cost amplified by Sepolia state creation repricing.
+For RQ3, unit, invariant, and Anvil tests confirm the gate blocks generic claims, Fail clearing, rebinding, and flagged retire while freezing on Fail. Gating adds 597 gas on transfer and 306,997 on split because each child inherits verdict state, a cost amplified by Sepolia state creation repricing.
 
 Threats to validity include prototype scope and coverage. The ERC-3643 and ERC-7518 backends are simplified prototypes with unmeasured voucher paths, and runs cover six synthetic plots without a testnet Fail plot. One verifier key signs all claims, so a compromised key could sign false Pass claims. Blends store a derived hash rather than full lineage, and we make no regulatory compliance claim.
 
+\section{Conclusion}
+
 This work benchmarks four token designs and adds a geospatial verdict gate for palm oil lots. Across RQ1 to RQ3, gating drives cost tradeoffs, mass conservation holds under bounded checks, and the gate blocks tested bypasses at higher split cost. The log records satellite screening outcomes, not EUDR due diligence or legality records. Future work adds independent verifiers, a Fail plot on a public testnet, processing loss ($\lambda > 0$), and the physical chain: weighbridge signed delivery commitments, a mass balance cap at Mint, and a yield plausibility check.
 
+\section*{Data Availability}
+
+The contracts, tests, results and six synthetic plots are in a public repository\footnote{Repository link withheld for double blind review.}. External map layers are publicly available from their providers: JRC GFC2020 v4, Hansen Global Forest Change 2025 v1.13, OpenStreetMap and Natural Earth.
+
+\section*{Author Contributions}
+Withheld for double blind review.
 \bibliographystyle{IEEEtran}
 \bibliography{refs-A}
 

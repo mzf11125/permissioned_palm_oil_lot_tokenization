@@ -179,7 +179,7 @@ def _draw_overview_base(ax_ov, ov_bounds, land_geoms, forest_geoms, prot_geoms, 
     ax_ov.annotate(
         "N", xy=(0.94, 0.94), xytext=(0.94, 0.84),
         xycoords="axes fraction", textcoords="axes fraction",
-        ha="center", va="center", fontsize=7.5, fontweight="bold",
+        ha="center", va="center", fontsize=7.5, fontweight="normal",
         arrowprops=dict(arrowstyle="-|>", lw=0.8, color="#111111"),
         zorder=8,
     )
@@ -254,7 +254,7 @@ def _render_real_figure(ov_bounds, land_geoms, forest_geoms, prot_geoms, loss_ge
         dx, dy = real_offsets.get(pid, (0.15, 0.15))
         ax_ov.annotate(
             letters[idx], xy=(cx, cy), xytext=(cx + dx, cy + dy),
-            fontsize=7.0, fontweight="bold", color="#111111",
+            fontsize=7.0, fontweight="normal", color="#111111",
             bbox=dict(boxstyle="round,pad=0.15", fc="white", ec=st["color"], lw=0.65, alpha=0.94),
             arrowprops=dict(arrowstyle="-", color="#444444", lw=0.45, shrinkA=0, shrinkB=2),
             zorder=7,
@@ -555,7 +555,7 @@ def _render_paper_clean(mode: str, ov_bounds, land_geoms, forest_geoms, prot_geo
         dx, dy = label_offsets.get(pid, (0.1, 0.1))
         ax_ov.annotate(
             f"{idx}", xy=(mx, my), xytext=(cx + dx, cy + dy),
-            fontsize=7.2 if is_wide else 7.4, fontweight="bold", color="#111111",
+            fontsize=7.2 if is_wide else 7.4, fontweight="normal", color="#111111",
             bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="#111111", lw=0.6, alpha=0.96),
             arrowprops=dict(arrowstyle="-", color="#222222", lw=0.55, shrinkA=0, shrinkB=2.5),
             zorder=7,
@@ -577,7 +577,7 @@ def _render_paper_clean(mode: str, ov_bounds, land_geoms, forest_geoms, prot_geo
     ax_ov.annotate(
         "N", xy=(0.94, 0.94), xytext=(0.94, 0.82),
         xycoords="axes fraction", textcoords="axes fraction",
-        ha="center", va="center", fontsize=6.8, fontweight="bold",
+        ha="center", va="center", fontsize=6.8, fontweight="normal",
         arrowprops=dict(arrowstyle="-|>", lw=0.65, color="#333333"), zorder=8,
     )
     sx0, sy0 = 100.12, -1.22
@@ -812,7 +812,7 @@ def main() -> None:
         dx, dy = label_offsets.get(pid, (0.1, 0.1))
         ax_ov.annotate(
             f"{idx}", xy=(mx, my), xytext=(cx + dx, cy + dy),
-            fontsize=7.4 if args.single_column else 7.0, fontweight="bold", color="#111111",
+            fontsize=7.4 if args.single_column else 7.0, fontweight="normal", color="#111111",
             bbox=dict(boxstyle="round,pad=0.16", fc="white", ec="#111111" if args.single_column else st["color"], lw=0.65 if args.single_column else 0.6, alpha=0.96),
             arrowprops=dict(arrowstyle="-", color="#222222", lw=0.6 if args.single_column else 0.4, shrinkA=0, shrinkB=2.5),
             zorder=7,
@@ -844,7 +844,7 @@ def main() -> None:
     ax_ov.annotate(
         "N", xy=(0.94, 0.94), xytext=(0.94, 0.84),
         xycoords="axes fraction", textcoords="axes fraction",
-        ha="center", va="center", fontsize=7.0 if args.single_column else 7.5, fontweight="normal" if args.single_column else "bold",
+        ha="center", va="center", fontsize=7.0 if args.single_column else 7.5, fontweight="normal",
         arrowprops=dict(arrowstyle="-|>", lw=0.6 if args.single_column else 0.8, color="#333333"),
         zorder=8,
     )
