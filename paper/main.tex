@@ -236,13 +236,13 @@ Blocked transfer (invalid geom.) & 68,073 & 62,873 \\
 
 \section{Discussion}
 
-For RQ1, all four fit under the contract size limit (EIP-170, Table~\ref{tab:deploy}), with ERC-1155 cheapest since transfers are unrestricted and ERC-1400 costliest on splits because it opens a partition per child. In isolated calls, ERC-3643 style onboarding costs 573,656 gas versus 52,554 for ERC-7518 style, though off chain smallholder identity checks remain unmeasured. ERC-1155 \cite{erc1155} and ERC-3643 \cite{erc3643} are Final, ERC-7518 \cite{erc7518} is in Review, and ERC-1400 \cite{erc1400} is an unmerged proposal (issue 1411).
+For RQ1, all four fit under the contract size limit (EIP-170, Table~\ref{tab:deploy}), with ERC-1155 cheapest since transfers are unrestricted and ERC-1400 costliest on splits because it opens a partition per child. In isolated calls, ERC-3643 style onboarding costs 573,656 gas versus 52,554 for ERC-7518 style, though off chain smallholder identity checks remain unmeasured. ERC-1155 \cite{erc1155} and ERC-3643 \cite{erc3643} are Final, ERC-7518 \cite{erc7518} is in Review, and ERC-1400 \cite{erc1400} is unmerged (issue 1411).
 
 For RQ2, exact mass conservation held over 320,000 fuzzed calls per invariant with zero reverts, and all Halmos checks passed. Both methods provide bounded evidence rather than complete proof across all inputs, meaning deployments still require audits and monitoring.
 
 For RQ3, unit, invariant, and Anvil tests confirm that the gate blocks generic claims, Fail clearing, rebinding, and flagged retire actions while freezing on Fail. Gating adds 597 gas to transfers and 306,997 gas to splits, as each child lot inherits the verdict state.
 
-Threats to validity center on prototype scope and test coverage. The ERC-3643 and ERC-7518 backends remain simplified prototypes with unmeasured voucher execution paths in ERC-7518, while test runs cover six synthetic plots without a testnet Fail plot. Because a single verifier key signs all claims, compromising it creates a single point of failure that could sign false Pass claims. In addition, blends store a derived hash rather than full lineage, and we make no claim of regulatory compliance.
+Threats to validity center on prototype scope and test coverage. The ERC-3643 and ERC-7518 backends remain simplified prototypes with unmeasured voucher execution paths in ERC-7518, while test runs cover six synthetic plots without a testnet Fail plot. Because a single verifier key signs all claims, compromising it creates a single point of failure that could sign false Pass claims. Blends store a derived hash rather than full lineage, and we make no claim of regulatory compliance.
 
 \section{Conclusion}
 
@@ -250,7 +250,7 @@ This study evaluates four token designs alongside a geospatial verdict mechanism
 
 \section*{Data Availability}
 
-The contracts, tests, results and six synthetic plots are in the public repository linked in Section~I. External map layers are publicly available from their providers (JRC GFC2020 v4, Hansen Global Forest Change 2025 v1.13, OpenStreetMap and Natural Earth).
+The contracts, tests, results and six synthetic plots are in the public repository linked in Section~I. External map layers are publicly available (JRC GFC2020 v4, Hansen Global Forest Change 2025 v1.13, OpenStreetMap and Natural Earth).
 
 \section*{Author Contributions}
 
