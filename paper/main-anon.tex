@@ -240,9 +240,9 @@ For RQ1, all four fit under the EIP-170 cap (Table~\ref{tab:deploy}), with ERC-1
 
 For RQ2, exact mass conservation held over 320,000 fuzzed calls per invariant with 0 reverts, and all Halmos checks passed. Both give bounded evidence, not proof over all inputs, so deployments still need audits and monitoring.
 
-For RQ3, unit, invariant, and Anvil tests confirm the gate blocks generic claims, Fail clearing, rebinding, and flagged retire while freezing on Fail. Gating adds 597 gas on transfer and 306,997 on split because each child inherits verdict state, amplified by Sepolia state creation repricing.
+For RQ3, unit, invariant, and Anvil tests confirm the gate blocks generic claims, Fail clearing, rebinding, and flagged retire while freezing on Fail. Gating adds 597 gas on transfer and 306,997 on split because each child inherits verdict state.
 
-Threats to validity are prototype scope and coverage. The ERC-3643 and ERC-7518 backends are simplified prototypes with unmeasured voucher paths, and runs cover six synthetic plots without a testnet Fail plot. One verifier key signs all claims, so a compromised key could sign false Pass claims. Blends store a derived hash rather than full lineage, and we make no regulatory compliance claim.
+Threats to validity are prototype scope and coverage. The ERC-3643 and ERC-7518 backends are simplified prototypes with unmeasured voucher paths in ERC-7518, and runs cover six synthetic plots without a testnet Fail plot. One verifier key signs all claims, so a compromised key could sign false Pass claims. Blends store a derived hash rather than full lineage, and we make no regulatory compliance claim.
 
 \section{Conclusion}
 
