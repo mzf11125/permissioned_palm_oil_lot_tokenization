@@ -4,7 +4,7 @@
   \node[phasebox, minimum width=2.45cm, minimum height=0.84cm] (p2) at (1.25, 2.55) {Token lifecycle};
   \node[phasebox, minimum width=2.45cm, minimum height=0.84cm] (p3) at (1.25, 0.90) {Verifier};
 
-  % Row 1: Physical chain (off chain, black!8 fill)
+  % Row 1: Physical chain (off-chain, black!8 fill)
   \node[offbox, minimum width=3.45cm, minimum height=0.84cm] (a1) at (4.55, 4.00) {Harvest fresh fruit bunches};
   \node[offbox, minimum width=2.95cm, minimum height=0.84cm] (a2) at (8.25, 4.00) {Collection ramp};
   \node[offbox, minimum width=3.15cm, minimum height=0.84cm] (a3) at (11.80, 4.00) {Mill to crude palm oil};
@@ -13,7 +13,7 @@
   \draw[diagarrow] (a2.east) -- (a3.west);
   \draw[diagarrow] (a3.east) -- (a4.west);
 
-  % Row 2: Token lifecycle (on chain, white fill)
+  % Row 2: Token lifecycle (on-chain, white fill)
   \node[onbox, minimum width=2.30cm, minimum height=0.84cm] (b1) at (4.00, 2.55) {Mint lot};
   \node[onbox, minimum width=2.30cm, minimum height=0.84cm] (b2) at (6.95, 2.55) {Transfer};
   \node[onbox, minimum width=2.30cm, minimum height=0.84cm] (b3) at (9.90, 2.55) {Split};
@@ -46,9 +46,9 @@
 
   % Legend
   \node[onbox, minimum width=0.40cm, minimum height=0.26cm, inner sep=0pt] (leg1) at (3.05, 0.05) {};
-  \node[font=\scriptsize, anchor=west] at (3.32, 0.05) {on chain};
+  \node[font=\scriptsize, anchor=west] at (3.32, 0.05) {on-chain};
   \node[offbox, minimum width=0.40cm, minimum height=0.26cm, inner sep=0pt] (leg2) at (5.20, 0.05) {};
-  \node[font=\scriptsize, anchor=west] at (5.47, 0.05) {off chain physical};
+  \node[font=\scriptsize, anchor=west] at (5.47, 0.05) {off-chain physical};
   \node[verifierbox, minimum width=0.40cm, minimum height=0.26cm, inner sep=0pt] (leg3) at (8.35, 0.05) {};
   \node[font=\scriptsize, anchor=west] at (8.62, 0.05) {EUDR verifier};
   \draw[claimarrow] (11.10, 0.05) -- (11.75, 0.05);

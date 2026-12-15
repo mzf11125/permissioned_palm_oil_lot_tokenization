@@ -1,0 +1,33 @@
+\begin{tikzpicture}[x=1cm, y=1cm]
+  % Lane label
+  \node[phasebox, minimum width=1.25cm, minimum height=3.05cm] (lane) at (0.68, 1.78) {Verifier\\(off-chain)};
+
+  % Entry
+  \node[offbox, minimum width=5.05cm, minimum height=0.46cm] (d0) at (4.00, 3.12)
+    {Plot claim, area $\geq$ 0.01\,ha};
+
+  % Decision chain
+  \node[onbox, minimum width=5.05cm, minimum height=0.64cm] (d1) at (4.00, 2.32)
+    {Closed WGS84 polygon above\\4.0\,ha, six decimal places?};
+  \node[onbox, minimum width=5.05cm, minimum height=0.64cm] (d2) at (4.00, 1.42)
+    {Loss after 2020 on land that was\\forest at 31 Dec 2020?};
+  \node[onbox, minimum width=5.05cm, minimum height=0.64cm] (d3) at (4.00, 0.52)
+    {Loss outside the forest mask, or\\protected area overlap?};
+
+  % Outcomes
+  \node[freezebox, minimum width=1.45cm, minimum height=0.46cm] (o1) at (7.82, 2.32) {Fail};
+  \node[freezebox, minimum width=1.45cm, minimum height=0.46cm] (o2) at (7.82, 1.42) {Fail};
+  \node[verifierbox, minimum width=1.45cm, minimum height=0.46cm] (o3) at (7.82, 0.52) {Review};
+  \node[onbox, minimum width=1.45cm, minimum height=0.46cm] (o4) at (4.00, -0.20) {Pass};
+
+  % Vertical flow
+  \draw[diagarrow] (d0) -- (d1);
+  \draw[diagarrow] (d1) -- node[edgelabel, anchor=west, xshift=2pt] {yes} (d2);
+  \draw[diagarrow] (d2) -- node[edgelabel, anchor=west, xshift=2pt] {no} (d3);
+  \draw[diagarrow] (d3) -- node[edgelabel, anchor=west, xshift=2pt] {no} (o4);
+
+  % Branches
+  \draw[diagarrow] (d1.east) -- node[edgelabel, above, pos=0.45] {no} (o1.west);
+  \draw[diagarrow] (d2.east) -- node[edgelabel, above, pos=0.45] {yes} (o2.west);
+  \draw[diagarrow] (d3.east) -- node[edgelabel, above, pos=0.45] {yes} (o3.west);
+\end{tikzpicture}
