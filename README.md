@@ -238,6 +238,16 @@ The scenario runner uses the ERC-3643 lot token because it is the main standard 
 | split (Shape 3: 1 into 2 lots of 5000 kg) | 296,688 | 490,762 | 303,987 | 311,465 |
 | merge (Shape 3: 4 lots of 2500 kg into 10000 kg) | 201,591 | 304,693 | 222,524 | 242,030 |
 
+### Data Notes
+
+These notes explain three values that can look inconsistent in the paper and in the tables above.
+
+1. Invariant count. The paper reports 16 invariant tests covering five properties. They are in `test/invariant/LotTokenInvariant.t.sol`, one set per token design: mass conservation (4 tests), holder balances sum to lot mass (4), frozen lot cannot move (4), no unverified holder owns tokens (3) and retired mass accounting (1). Each runs 10,000 runs at depth 32, which is 320,000 calls per invariant.
+
+2. Review verdicts. The verifier decides Review off chain. The contract only accepts a signed Pass or Fail, so a Review claim sent on chain reverts with `VerdictNotPass` and is never recorded. The lot then has no Pass, so its gated operations stay blocked. In the Anvil end to end run, all eight Review submissions reverted this way (`results/geospatial-e2e/anvil-gatefix/claims.csv`).
+
+3. ERC-1155 full stack deployment. ERC-1155 has no supporting contracts, so its token deployment (2,875,424 gas) and full stack deployment (2,875,415 gas) measure the same single contract, `ERC1155LotToken`, with the same constructor arguments (`results/size.csv`, row 2). The full stack test deploys it from the admin account (`test/benchmark/DeploymentGas.t.sol`). The 9 gas gap comes from this test setup and is not a saving.
+
 ## Dependencies (lib/ is not committed)
 
 `lib/` holds third party Foundry dependencies and is git-ignored. In this checkout `lib` is a symlink to `../erc-lot-benchmark/lib`, which is outside the repo. The `.gitignore` pattern `lib/` has a trailing slash and does not match the symlink, so `git status` shows `?? lib`. Recreate it before `forge build`:
