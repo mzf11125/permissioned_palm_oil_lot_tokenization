@@ -196,17 +196,17 @@ We also compare total transaction gas on Anvil and on Sepolia, a public Ethereum
 
 \section{Discussion}
 
-For RQ1, the designs differ mainly in where the cost falls, with ERC-1155 cheapest because it restricts nobody, ERC-1400 costliest on splits because each child is a new partition, and ERC-3643 paying most at onboarding.
-
-For RQ2, exact mass conservation held, as all five invariant properties survived 320,000 fuzzed calls each with 0 reverts and all Halmos checks passed, which is bounded evidence rather than a proof.
-
-For RQ3, tests confirm the gate blocks generic claims, Fail clearing, rebinding and flagged retire, with generic claims and flagged retire also refused on Anvil and Sepolia, at a cost of 597 gas per transfer and 306,997 per split.
-
-\subsection{Why Splitting Dominates Operating Cost}
-Splitting is the only lifecycle operation that creates several records in one transaction. The Ethereum Virtual Machine charges 20,000 gas to write a storage slot that previously held zero but only 2,900 to update one \cite{eip2929}, so each child needs fresh slots and cost scales with the number of children rather than the mass divided. Moving from three children to five adds close to 117,000 gas per extra child under ERC-1155, ERC-3643 and ERC-7518 alike, the three agreeing to within 2\%. ERC-1400 pays 205,872 gas, about 1.8 times the others, because under a partition model a child is a new partition rather than a new balance, so creating one writes the partition identifier, the per-holder balance and the holder's partition list where the others write a single slot. The penalty belongs to the abstraction rather than to our implementation, and since a milled batch is routinely divided among several buyers, ERC-1400 is a poor structural match despite its standing as a security token standard.
+\subsection{Why Splitting Dominates Operating Cost (RQ1)}
+For RQ1, the four designs differ mainly in where the cost falls, and splitting dominates it. Splitting is the only lifecycle operation that creates several records in one transaction. The Ethereum Virtual Machine charges 20,000 gas to write a storage slot that previously held zero but only 2,900 to update one \cite{eip2929}, so each child needs fresh slots and cost scales with the number of children rather than the mass divided. Moving from three children to five adds close to 117,000 gas per extra child under ERC-1155, ERC-3643 and ERC-7518 alike, the three agreeing to within 2\%. ERC-1400 pays 205,872 gas, about 1.8 times the others, because under a partition model a child is a new partition rather than a new balance, so creating one writes the partition identifier, the per-holder balance and the holder's partition list where the others write a single slot. The penalty belongs to the abstraction rather than to our implementation, and since a milled batch is routinely divided among several buyers, ERC-1400 is a poor structural match despite its standing as a security token standard.
 
 \subsection{Positioning of Each Design}
 Each design pays for the guarantee it adds, and the charge lands at a different point, once at deployment for ERC-7518, once per participant for ERC-3643, and on every division for ERC-1400. ERC-1155 restricts nobody, which limits it to a ledger inside one firm. ERC-3643 suits the EUDR case because its overhead concentrates in onboarding, a one-time charge against a small set of licensed mills, refiners and exporters rather than the open population of smallholders. Set against ERC-1400 it costs 440,697 gas more per participant but 276,938 gas less per three-child split, so it becomes the cheaper choice after roughly two splits per participant, while the per-transfer premium buys the guarantee that no unverified party can hold a batch. Off-chain verification for smallholders, who produce 41\% of Indonesian palm oil \cite{ostfeld2024}, remains the larger burden.
+
+\subsection{Mass Conservation (RQ2)}
+For RQ2, exact mass conservation held. All five invariant properties survived 320,000 fuzzed calls each with 0 reverts, and all Halmos checks passed.
+
+\subsection{Gate Effectiveness (RQ3)}
+For RQ3, tests confirm that the gate blocks generic claims, Fail clearing, rebinding and flagged retire calls. Generic claims and flagged retire calls were also refused on Anvil and Sepolia. Gating costs 597 gas per transfer and 306,997 gas per split.
 
 \subsection{Threats to Validity}
 The ERC-3643 and ERC-7518 backends are simplified prototypes with unmeasured voucher paths, so their figures are lower bounds, and fuzzing and symbolic checks give bounded evidence rather than a proof over all inputs. Runs cover six synthetic plots with no Fail plot on a public testnet, a single verifier key signs every claim, blends store a derived hash rather than full lineage, and we make no claim of regulatory compliance.
