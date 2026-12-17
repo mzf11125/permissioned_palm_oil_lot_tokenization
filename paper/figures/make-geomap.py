@@ -117,18 +117,18 @@ plt.rcParams.update({
     "axes.linewidth": 0.6,
 })
 
-# Palette (black, white and gray shades only, hatching and line styles separate series)
-COL_LAND = "#F2F2F2"
-COL_LAND_EDGE = "#8C8C8C"
-COL_FOREST = "#D9D9D9"
-COL_LOSS = "#8A8A8A"
-COL_PROT = "#4F4F4F"
-COL_OILPALM = "#BFBFBF"
+# Palette (colour + greyscale-safe hatching / line styles)
+COL_LAND = "#EFEFE8"
+COL_LAND_EDGE = "#8C8C82"
+COL_FOREST = "#B7D5BE"
+COL_LOSS = "#B83A2D"
+COL_PROT = "#6A8D7D"
+COL_OILPALM = "#E2C16B"
 
 VERDICT_STYLE = {
-    "Pass": {"color": "#111111", "ls": "-", "marker": "o", "lw": 1.6},
-    "Review": {"color": "#111111", "ls": "--", "marker": "s", "lw": 1.6},
-    "Fail": {"color": "#111111", "ls": ":", "marker": "^", "lw": 1.8},
+    "Pass": {"color": "#1F6B54", "ls": "-", "marker": "o", "lw": 1.6},
+    "Review": {"color": "#B36B00", "ls": "--", "marker": "s", "lw": 1.6},
+    "Fail": {"color": "#9E1B1B", "ls": ":", "marker": "^", "lw": 1.8},
 }
 
 
@@ -163,7 +163,7 @@ def _load_geoms(path: Path, clip_box=None):
 
 
 def _draw_overview_base(ax_ov, ov_bounds, land_geoms, forest_geoms, prot_geoms, loss_geoms, title):
-    ax_ov.set_facecolor("#FFFFFF")  # plain white sea
+    ax_ov.set_facecolor("#DCE7EB")  # subtle sea tint
     ax_ov.add_collection(_geom_patches(land_geoms, facecolor=COL_LAND, edgecolor=COL_LAND_EDGE, linewidths=0.4, zorder=1))
     ax_ov.add_collection(_geom_patches(forest_geoms, facecolor=COL_FOREST, edgecolor="none", alpha=0.85, zorder=2))
     ax_ov.add_collection(_geom_patches(prot_geoms, facecolor="none", edgecolor=COL_PROT, hatch="////", linewidths=0.55, zorder=3))
@@ -300,7 +300,7 @@ def _render_real_figure(ov_bounds, land_geoms, forest_geoms, prot_geoms, loss_ge
             jrc_arr = jrc_ds.read(1, window=jrc_win)
             jl, jb, jr, jt = win_bounds(jrc_win, jrc_ds.transform)
             jrc_rgba = np.zeros((jrc_arr.shape[0], jrc_arr.shape[1], 4), dtype=np.uint8)
-            jrc_rgba[jrc_arr == 1] = (217, 217, 217, 230)
+            jrc_rgba[jrc_arr == 1] = (184, 213, 192, 230)
             ax.imshow(jrc_rgba, origin="upper", extent=(jl, jr, jb, jt), interpolation="none", rasterized=True, zorder=1)
 
             if tile_name not in descals_cache:
@@ -310,7 +310,7 @@ def _render_real_figure(ov_bounds, land_geoms, forest_geoms, prot_geoms, loss_ge
             des_arr = des_ds.read(1, window=des_win)
             dl, db, dr, dt = win_bounds(des_win, des_ds.transform)
             des_rgba = np.zeros((des_arr.shape[0], des_arr.shape[1], 4), dtype=np.uint8)
-            des_rgba[des_arr > 0] = (191, 191, 191, 185)
+            des_rgba[des_arr > 0] = (226, 193, 107, 185)
             ax.imshow(des_rgba, origin="upper", extent=(dl, dr, db, dt), interpolation="none", rasterized=True, zorder=2)
 
             p_sub = [g.intersection(ibox) for g in prot_geoms if g.intersects(ibox)]
@@ -325,7 +325,7 @@ def _render_real_figure(ov_bounds, land_geoms, forest_geoms, prot_geoms, loss_ge
             han_arr = han_ds.read(1, window=han_win)
             hl, hb, hr, ht = win_bounds(han_win, han_ds.transform)
             han_rgba = np.zeros((han_arr.shape[0], han_arr.shape[1], 4), dtype=np.uint8)
-            han_rgba[(han_arr >= 21) & (han_arr <= 25)] = (138, 138, 138, 220)
+            han_rgba[(han_arr >= 21) & (han_arr <= 25)] = (192, 64, 56, 220)
             ax.imshow(han_rgba, origin="upper", extent=(hl, hr, hb, ht), interpolation="none", rasterized=True, zorder=4)
 
             print(f"real inset {letters[idx]} ({pid}): jrc={jrc_arr.shape}, descals={des_arr.shape}, hansen={han_arr.shape}")
@@ -360,7 +360,7 @@ def _add_sumatra_locator(ax_ov, ov_bounds) -> None:
     sum_geoms = _load_geoms(LAYERS_DIR / "layer_supported_region_idn.geojson", box(*sum_bounds))
     ax_loc = ax_ov.inset_axes([0.02, 0.14, 0.25, 0.30])
     ax_loc.set_facecolor("#FFFFFF")
-    ax_loc.add_collection(_geom_patches(sum_geoms, facecolor="#DCDCDC", edgecolor="#777777", linewidths=0.3, zorder=1))
+    ax_loc.add_collection(_geom_patches(sum_geoms, facecolor="#DCDCD6", edgecolor="#777777", linewidths=0.3, zorder=1))
     rx0, ry0, rx1, ry1 = ov_bounds
     rect = MplPolygon(
         [(rx0, ry0), (rx1, ry0), (rx1, ry1), (rx0, ry1)],
@@ -440,9 +440,9 @@ def _compute_hansen_loss_grid(ov_bounds, cell_deg: float = 0.04, min_share: floa
     mid = active & (share < high_share)
     high = share >= high_share
     if np.any(mid):
-        rgba[mid] = (138, 138, 138, int(round(0.35 * 255)))
+        rgba[mid] = (184, 58, 45, int(round(0.35 * 255)))
     if np.any(high):
-        rgba[high] = (105, 105, 105, int(round(0.60 * 255)))
+        rgba[high] = (184, 58, 45, int(round(0.60 * 255)))
     extent = (ox0, ox0 + nx * cell_deg, oy1 - ny * cell_deg, oy1)
     n_active = int(active.sum())
     print(f"overview loss grid: {nx}x{ny} cells ({cell_deg} deg), active (>={min_share:.0%}): {n_active} (mid={int(mid.sum())}, high>={high_share:.0%}={int(high.sum())}), max share: {share.max():.2%}")
@@ -478,10 +478,10 @@ def _render_paper_clean(mode: str, ov_bounds, land_geoms, forest_geoms, prot_geo
     """Clean paper map: aggregated Hansen loss grid, crisp small protected areas,
     consistent solid double-stroke outline, plain plot 5 bowtie, Sumatra locator inset, larger insets."""
     is_wide = mode == "wide"
-    col_sea, col_land, col_ledge = "#FFFFFF", "#F2F2F2", "#7A7A7A"
-    col_for, col_los, col_prt = "#D9D9D9", "#8A8A8A", "#4F4F4F"
-    for_rgba = (217, 217, 217, 235)
-    los_rgba = (138, 138, 138, 235)
+    col_sea, col_land, col_ledge = "#FFFFFF", "#F4F4F0", "#7A7A72"
+    col_for, col_los, col_prt = "#C6DFCE", "#B83A2D", "#4F6B5E"
+    for_rgba = (198, 223, 206, 235)
+    los_rgba = (184, 58, 45, 235)
     vmarker = {"Pass": "o", "Review": "s", "Fail": "^"}
 
     if is_wide:
@@ -517,7 +517,7 @@ def _render_paper_clean(mode: str, ov_bounds, land_geoms, forest_geoms, prot_geo
     if large_prot:
         ax_ov.add_collection(_geom_patches(large_prot, facecolor="none", edgecolor=col_prt, hatch="////", linewidths=0.42, zorder=3))
     if small_prot:
-        ax_ov.add_collection(_geom_patches(small_prot, facecolor="#D9D9D9", edgecolor=col_prt, hatch="////", linewidths=0.35, alpha=0.95, zorder=3.1))
+        ax_ov.add_collection(_geom_patches(small_prot, facecolor="#C6DFCE", edgecolor=col_prt, hatch="////", linewidths=0.35, alpha=0.95, zorder=3.1))
 
     col_marker_offsets = {
         "compliant-000": (-0.12, 0.0),
@@ -587,7 +587,7 @@ def _render_paper_clean(mode: str, ov_bounds, land_geoms, forest_geoms, prot_geo
 
     # Legend (separate clean row, zero overlap)
     handles = [
-        Patch(facecolor=col_for, edgecolor="#8A8A8A", linewidth=0.4, label="2020 forest (JRC)"),
+        Patch(facecolor=col_for, edgecolor="#8AA893", linewidth=0.4, label="2020 forest (JRC)"),
         Patch(facecolor=col_los, edgecolor="none", alpha=0.72, label="Loss 2021 to 2025 (Hansen)"),
         Patch(facecolor="none", edgecolor=col_prt, hatch="////", label="Protected area (OSM)"),
         Line2D([0], [0], marker="o", ls="none", mfc="#FFFFFF", mec="#111111", mew=1.2, ms=5.2, label="Pass (1)"),
@@ -741,20 +741,20 @@ def main() -> None:
     # ---------------- Left / Top: Riau overview ----------------
     ax_ov = fig.add_subplot(outer[0])
     if args.single_column:
-        col_sea, col_land, col_ledge = "#FFFFFF", "#F2F2F2", "#7A7A7A"
-        col_for, col_los, col_prt = "#D9D9D9", "#8A8A8A", "#4F4F4F"
-        for_rgba = (217, 217, 217, 235)
-        los_rgba = (138, 138, 138, 235)
+        col_sea, col_land, col_ledge = "#FFFFFF", "#F4F4F0", "#7A7A72"
+        col_for, col_los, col_prt = "#C6DFCE", "#B83A2D", "#4F6B5E"
+        for_rgba = (198, 223, 206, 235)
+        los_rgba = (184, 58, 45, 235)
         vstyle = {
             "Pass": {"color": "#111111", "ls": "-", "marker": "o", "lw": 1.6},
             "Review": {"color": "#111111", "ls": "--", "marker": "s", "lw": 1.6},
             "Fail": {"color": "#111111", "ls": ":", "marker": "^", "lw": 1.8},
         }
     else:
-        col_sea, col_land, col_ledge = "#FFFFFF", COL_LAND, COL_LAND_EDGE
+        col_sea, col_land, col_ledge = "#DCE7EB", COL_LAND, COL_LAND_EDGE
         col_for, col_los, col_prt = COL_FOREST, COL_LOSS, COL_PROT
-        for_rgba = (217, 217, 217, 230)
-        los_rgba = (138, 138, 138, 220)
+        for_rgba = (184, 213, 192, 230)
+        los_rgba = (192, 64, 56, 220)
         vstyle = VERDICT_STYLE
 
     ax_ov.set_facecolor(col_sea)
@@ -857,7 +857,7 @@ def main() -> None:
     # Legend: dedicated row below overview for single-column, inside map for double-column
     if args.single_column:
         handles = [
-            Patch(facecolor=col_for, edgecolor="#8A8A8A", linewidth=0.4, label="JRC 2020 forest"),
+            Patch(facecolor=col_for, edgecolor="#8AA893", linewidth=0.4, label="JRC 2020 forest"),
             Patch(facecolor=col_los, edgecolor="none", label="Hansen loss 2021 to 2025"),
             Patch(facecolor="none", edgecolor=col_prt, hatch="////", label="OSM protected"),
             Line2D([0], [0], marker="o", ls="none", mfc="#FFFFFF", mec="#111111", mew=1.2, ms=5.4, label="Pass (1)"),
