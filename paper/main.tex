@@ -116,7 +116,14 @@ Transfer, split, merge and retire on a flagged geospatial lot need a matching pl
 
 \section{Research Method and Benchmark Harness}
 
-This study follows Design Science Research \cite{peffers2007}, in which the contribution is a designed artefact and the knowledge gained from evaluating it. Because the artefact has no human users, we adopt the Purely Technical Artefact strategy of the Framework for Evaluation in Design Science (FEDS) \cite{venable2016}, assessing efficacy rather than effectiveness in production.
+This study follows the six activities of Design Science Research \cite{peffers2007}, shown in Fig.~\ref{fig:dsr}, in which the contribution is a designed artefact and the knowledge gained from evaluating it. Evaluation can return to design, and the last activity is communication through this paper and the public repository. Because the artefact has no human users, we adopt the Purely Technical Artefact strategy of the Framework for Evaluation in Design Science (FEDS) \cite{venable2016}, assessing efficacy rather than effectiveness in production.
+
+\begin{figure}[tb]
+\centering
+\input{figures/fig-dsr.tex}
+\caption{Design Science Research activities and the work done in each.}
+\label{fig:dsr}
+\end{figure}
 
 One interface runs lifecycle calls across all four designs, built with the same settings (Solidity 0.8.24, 200 optimizer runs, Cancun hard fork). Simplified prototype backends on a shared base preserve each standard's receiver gating (RQ1): ERC-1155 allows unrestricted transfers, ERC-1400 checks partition transfer approval, ERC-3643-style checks identity registry registration, and ERC-7518-style checks dynamic compliance (voucher verification paths remain unmeasured). Automated random tests (Foundry\footnote{\url{https://book.getfoundry.sh/}}, 10,000 runs, depth 32, 320,000 calls per invariant) check 16 invariants for mass conservation, holder balance sum, freeze immutability, unverified holder exclusion, and retired mass accounting.
 
