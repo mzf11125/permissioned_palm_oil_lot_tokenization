@@ -49,7 +49,7 @@ magick "$FIGTMP/p2.png" -crop 1040x500+200+915 +repage -fuzz 3% -trim +repage \
   -units PixelsPerInch -density 300 figures/fig-verdict-rules.png
 magick "$FIGTMP/p2.png" -crop 1035x565+1300+915 +repage -fuzz 3% -trim +repage \
   -units PixelsPerInch -density 300 figures/fig-claim-flow.png
-magick "$FIGTMP/p3.png" -crop 1050x305+190+180 +repage -fuzz 3% -trim +repage \
+magick "$FIGTMP/p3.png" -crop 1050x340+200+160 +repage -fuzz 3% -trim +repage \
   -units PixelsPerInch -density 300 figures/fig-dsr.png
 magick "$FIGTMP/p3.png" -crop 1055x620+1295+640 +repage -fuzz 3% -trim +repage \
   -units PixelsPerInch -density 300 figures/fig-gas-ops.png

@@ -1,15 +1,42 @@
 \begin{tikzpicture}[x=1cm, y=1cm]
-  \tikzset{dsr/.style={diagbox, font=\scriptsize, fill=white, minimum width=2.62cm, minimum height=0.84cm, inner sep=2pt, text width=2.5cm}}
-  \node[dsr, fill=black!8] (a1) at (1.40, 1.24) {1 Problem and motivation:\\EUDR plot traceability for palm oil batches};
-  \node[dsr, fill=black!8] (a2) at (4.40, 1.24) {2 Objectives:\\compare designs, test mass conservation, price the gate};
-  \node[dsr, fill=black!8] (a3) at (7.40, 1.24) {3 Design and development:\\4 token prototypes and the verdict gate};
-  \node[dsr] (a4) at (7.40, 0.00) {4 Demonstration:\\batch workload and testnet run};
-  \node[dsr] (a5) at (4.40, 0.00) {5 Evaluation:\\gas, fuzzing of mass conservation, gate tests};
-  \node[dsr] (a6) at (1.40, 0.00) {6 Communication:\\this paper and the public repository};
-  \draw[diagarrow] (a1.east) -- (a2.west);
-  \draw[diagarrow] (a2.east) -- (a3.west);
-  \draw[diagarrow] (a3.south) -- (a4.north);
-  \draw[diagarrow] (a4.west) -- (a5.east);
-  \draw[diagarrow] (a5.west) -- (a6.east);
-  \draw[claimarrow] (a5.north east) -- node[edgelabel, fill=white, inner sep=1pt, pos=0.45, font=\scriptsize] {iterate} (a3.south west);
+  % Local styles only adjust sizing. All shapes, fills, fonts and colours come
+  % from the shared \tikzset in the preamble, as in the other paper figures.
+  \tikzset{
+    dsrstep/.style={phasebox, align=center, text width=3.00cm,
+                    minimum height=0.40cm, inner sep=0.5pt},
+    dsrout/.style={onbox, align=center, text width=3.20cm,
+                   minimum height=0.40cm, inner sep=0.5pt},
+  }
+
+  % Centre column: the six Peffers et al. (2007) activities
+  \node[dsrstep] (s1) at (0.00, 2.40) {1 Problem identification};
+  \node[dsrstep] (s2) at (0.00, 1.92) {2 Objectives of a solution};
+  \node[dsrstep] (s3) at (0.00, 1.44) {3 Design and development};
+  \node[dsrstep] (s4) at (0.00, 0.96) {4 Demonstration};
+  \node[dsrstep] (s5) at (0.00, 0.48) {5 Evaluation};
+  \node[dsrstep] (s6) at (0.00, 0.00) {6 Communication};
+
+  % Right column: the concrete output of each activity, taken from the paper
+  \node[dsrout] (o1) at (3.72, 2.40) {RQ1 to RQ3};
+  \node[dsrout] (o2) at (3.72, 1.92) {four back ends compared};
+  \node[dsrout] (o3) at (3.72, 1.44) {geospatial verdict gate};
+  \node[dsrout] (o4) at (3.72, 0.96) {gas benchmark, testnet};
+  \node[dsrout] (o5) at (3.72, 0.48) {bounded checks, FEDS};
+  \node[dsrout] (o6) at (3.72, 0.00) {this paper, repository};
+
+  % Solid arrows: each activity produces its output
+  \draw[diagarrow] (s1.east) -- (o1.west);
+  \draw[diagarrow] (s2.east) -- (o2.west);
+  \draw[diagarrow] (s3.east) -- (o3.west);
+  \draw[diagarrow] (s4.east) -- (o4.west);
+  \draw[diagarrow] (s5.east) -- (o5.west);
+  \draw[diagarrow] (s6.east) -- (o6.west);
+
+  % Dashed iteration arrows on the left, like a circumscription loop.
+  % Draw the outer arrow first, mask the single crossing, then the inner arrow.
+  \draw[claimarrow] (-1.59, 0.96) -- (-2.42, 0.96) -- (-2.42, 1.92) -- (-1.59, 1.92);
+  \node[edgelabel, anchor=east] at (-2.52, 1.44) {refine};
+  \filldraw[fill=white, draw=none] (-1.82, 0.96) circle (2.5pt);
+  \draw[claimarrow] (-1.59, 0.48) -- (-1.82, 0.48) -- (-1.82, 1.44) -- (-1.59, 1.44);
+  \node[edgelabel, anchor=east] at (-1.92, 0.96) {iterate};
 \end{tikzpicture}
